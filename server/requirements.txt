@@ -13,3 +13,10 @@ sentence-transformers
 numpy
 huggingface-hub
 psycopg2-binary
+
+# Testing & Dev
+pytest
+pytest-asyncio
+httpx
+aiosqlite
+flake8

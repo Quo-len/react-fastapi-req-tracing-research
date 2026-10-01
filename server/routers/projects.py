@@ -93,7 +93,7 @@ async def upload_artifacts(project_id: str, file: UploadFile = File(...), db: As
     current_text = ""
     
     def get_req_batch():
-        nonlocal req_count, current_id, current_text
+        nonlocal req_count
         if current_text.strip():
             req_count += 1
             cid = current_id if current_id else f"REQ-{req_count:03d}"
