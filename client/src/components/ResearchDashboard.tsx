@@ -24,10 +24,60 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
     links: e.link_count,
     time: parseFloat(e.execution_time.toFixed(4)),
     threshold: e.threshold,
+    precision: e.precision ? parseFloat((e.precision * 100).toFixed(1)) : 0,
+    recall: e.recall ? parseFloat((e.recall * 100).toFixed(1)) : 0,
+    f1: e.f1 ? parseFloat((e.f1 * 100).toFixed(1)) : 0,
+    fdr: e.fdr ? parseFloat((e.fdr * 100).toFixed(1)) : 0,
   }));
+
+  const hasGroundTruth = data.some((d) => d.f1 > 0);
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {hasGroundTruth && (
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="text-xl font-bold text-gray-800">
+              Scientific Evaluation (Ground Truth Active)
+            </h3>
+            <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider">
+              Metrics Available
+            </span>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="h-[300px]">
+              <h4 className="text-sm font-bold text-gray-600 mb-2 text-center">F1-Score Comparison (%)</h4>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11 }} domain={[0, 100]} />
+                  <Tooltip contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }} />
+                  <Legend />
+                  <Bar dataKey="f1" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="F1-Score" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="h-[300px]">
+              <h4 className="text-sm font-bold text-gray-600 mb-2 text-center">Precision vs Recall (%)</h4>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11 }} domain={[0, 100]} />
+                  <Tooltip contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }} />
+                  <Legend />
+                  <Bar dataKey="precision" fill="#10b981" radius={[4, 4, 0, 0]} name="Precision" />
+                  <Bar dataKey="recall" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Recall" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="text-lg font-bold mb-4 text-gray-800">
@@ -45,12 +95,12 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: 11 }}
                 />
                 <Tooltip
                   contentStyle={{
@@ -62,7 +112,7 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                 <Legend />
                 <Bar
                   dataKey="links"
-                  fill="#3b82f6"
+                  fill="#f59e0b"
                   radius={[4, 4, 0, 0]}
                   name="Number of Links"
                 />
@@ -87,12 +137,12 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 12 }}
+                  tick={{ fontSize: 11 }}
                 />
                 <Tooltip
                   contentStyle={{
@@ -105,7 +155,7 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                 <Line
                   type="monotone"
                   dataKey="time"
-                  stroke="#10b981"
+                  stroke="#ef4444"
                   strokeWidth={3}
                   dot={{ r: 6 }}
                   name="Time (seconds)"
@@ -121,7 +171,7 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
         <p className="text-blue-100 text-sm leading-relaxed">
           Based on the collected data, you can analyze the "Precision-Recall"
           trade-off. Hybrid methods (Semantic + Structural) typically show
-          higher accuracy by filtering out lexical noise while maintaining
+          higher accuracy (F1-score) by filtering out lexical noise while maintaining
           semantic context. Lower execution time in Structural methods
           highlights their suitability for real-time impact analysis in large
           projects.

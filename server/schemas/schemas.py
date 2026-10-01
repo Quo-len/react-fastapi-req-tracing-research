@@ -89,8 +89,12 @@ class ExperimentOut(ExperimentBase):
     method: str
     threshold: float
     execution_time: float
+    precision: Optional[float] = 0.0
+    recall: Optional[float] = 0.0
+    f1: Optional[float] = 0.0
+    fdr: Optional[float] = 0.0
     created_at: datetime
-    link_count: int = 0
+    link_count: Optional[int] = 0
     links: Optional[List[LinkOut]] = None
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)

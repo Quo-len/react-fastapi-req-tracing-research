@@ -16,6 +16,34 @@ from datetime import datetime
 
 router = APIRouter(prefix="/tracing", tags=["tracing"])
 
+def normalize_pair(u, v):
+    return (u, v) if u < v else (v, u)
+
+async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_data: list):
+    gt_res = await db.execute(select(Link).where(and_(
+        Link.project_id == project_id,
+        Link.experiment_id == None,
+        Link.is_manual == True
+    )))
+    gt_links = gt_res.scalars().all()
+    
+    if not gt_links:
+        return 0.0, 0.0, 0.0, 0.0
+
+    gt_set = {normalize_pair(l.source_id, l.target_id) for l in gt_links}
+    pred_set = {normalize_pair(str(l["source_id"]), str(l["target_id"])) for l in predicted_links_data}
+    
+    tp = len(pred_set & gt_set)
+    fp = len(pred_set - gt_set)
+    fn = len(gt_set - pred_set)
+    
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+    fdr = fp / (tp + fp) if (tp + fp) > 0 else 0.0
+    
+    return precision, recall, f1, fdr
+
 @router.post("/{project_id}/run", response_model=schemas.ExperimentOut)
 async def run_tracing(project_id: str, method: str, threshold: float, alpha: float = 0.60, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     project = await projects_crud.get_project(db, project_id, current_user.id)
@@ -43,8 +71,11 @@ async def run_tracing(project_id: str, method: str, threshold: float, alpha: flo
     else:
         raise HTTPException(status_code=400, detail="Invalid tracing method")
         
+    p, r, f1_score, fdr = await calculate_metrics(db, project_id, links_data)
+    
     experiment = await experiments_crud.create_experiment(
-        db, project_id, method, threshold, execution_time, link_count=len(links_data)
+        db, project_id, method, threshold, execution_time, link_count=len(links_data),
+        precision=p, recall=r, f1=f1_score, fdr=fdr
     )
     
     db_links = []
@@ -292,7 +323,11 @@ async def batch_run_tracing(project_id: str, threshold: float, alpha: float = 0.
         elif m == "Hybrid (BERT+AOC)": links_data, t = tracing.hybrid_trace(reqs, threshold, alpha)
         else: continue
         
-        experiment = await experiments_crud.create_experiment(db, project_id, m, threshold, t, link_count=len(links_data))
+        p, r, f1_score, fdr = await calculate_metrics(db, project_id, links_data)
+        experiment = await experiments_crud.create_experiment(
+            db, project_id, m, threshold, t, link_count=len(links_data),
+            precision=p, recall=r, f1=f1_score, fdr=fdr
+        )
         db_links = [Link(
             source_id=str(l["source_id"]), target_id=str(l["target_id"]),
             similarity_score=float(l["similarity_score"]), method=str(l["method"]),
@@ -325,5 +360,52 @@ async def get_impact_analysis(project_id: str, requirement_id: str, db: AsyncSes
     
     if requirement_id in affected_ids: affected_ids.remove(requirement_id)
     return {"requirement_id": requirement_id, "affected_requirements": list(affected_ids), "links_count": len(links)}
+
+from pydantic import BaseModel
+class SimulateRequest(BaseModel):
+    text: str
+    threshold: float
+    alpha: float = 0.60
+
+@router.post("/{project_id}/impact/simulate")
+async def simulate_impact(project_id: str, payload: SimulateRequest, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    project = await projects_crud.get_project(db, project_id, current_user.id)
+    if not project: raise HTTPException(status_code=404, detail="Project not found")
+    
+    reqs = await requirements_crud.get_requirements(db, project_id)
+    if not reqs:
+        return {"affected_requirements": [], "reduction_percentage": 0}
+        
+    dummy_req = Requirement(id="SIMULATED", custom_id="SIM-1", text=payload.text, file_name="sim", project_id=project_id)
+    
+    all_reqs = reqs + [dummy_req]
+    links_data, _ = tracing.hybrid_trace(all_reqs, payload.threshold, payload.alpha)
+    
+    affected_ids = [str(l["target_id"]) for l in links_data if str(l["source_id"]) == "SIMULATED"] + \
+                   [str(l["source_id"]) for l in links_data if str(l["target_id"]) == "SIMULATED"]
+                   
+    affected_ids = list(set(affected_ids))
+    
+    total = len(reqs)
+    affected = len(affected_ids)
+    reduction = ((total - affected) / total * 100) if total > 0 else 0
+    
+    return {
+        "affected_requirements": affected_ids,
+        "reduction_percentage": round(reduction, 1),
+        "total_requirements": total,
+        "affected_count": affected
+    }
+
+import os
+
+@router.get("/report/academic")
+async def get_academic_report(current_user: User = Depends(get_current_user)):
+    report_path = os.path.join("server", "experiments", "results", "EXPERIMENT_RESULTS.md")
+    if not os.path.exists(report_path):
+        raise HTTPException(status_code=404, detail="Academic report not found")
+    with open(report_path, "r", encoding="utf-8") as f:
+        content = f.read()
+    return {"content": content}
 
 

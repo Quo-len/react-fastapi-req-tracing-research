@@ -29,6 +29,7 @@ const ProjectDetails: React.FC = () => {
   const [previewLinks, setPreviewLinks] = useState<any[] | null>(null);
   const [selectedMethod, setSelectedMethod] = useState("TF-IDF");
   const [threshold, setThreshold] = useState(0.1);
+  const [alpha, setAlpha] = useState(0.60);
   const [view, setView] = useState<"graph" | "matrix" | "stats" | "research">(
     "graph",
   );
@@ -78,6 +79,14 @@ const ProjectDetails: React.FC = () => {
   const [selectedReqs, setSelectedReqs] = useState<Set<string>>(new Set());
   const [selectedExps, setSelectedExps] = useState<Set<string>>(new Set());
 
+  const [showSimulateModal, setShowSimulateModal] = useState(false);
+  const [simulateText, setSimulateText] = useState("");
+  const [simulateResult, setSimulateResult] = useState<any>(null);
+  const [isSimulating, setIsSimulating] = useState(false);
+
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportContent, setReportContent] = useState("");
+
   useEffect(() => {
     if (id) {
       fetchData();
@@ -110,7 +119,7 @@ const ProjectDetails: React.FC = () => {
       return;
     setIsBatchRunning(true);
     try {
-      await tracingApi.runBatchTracing(id!, threshold);
+      await tracingApi.runBatchTracing(id!, threshold, alpha);
       alert("Batch processing complete! Methods compared.");
       fetchData();
     } catch (err) {
@@ -133,11 +142,41 @@ const ProjectDetails: React.FC = () => {
     }
   };
 
+  const handleSimulate = async () => {
+    if (!simulateText.trim()) return;
+    setIsSimulating(true);
+    try {
+      const res = await tracingApi.simulateImpact(id!, {
+        text: simulateText,
+        threshold,
+        alpha
+      });
+      setSimulateResult(res.data);
+      setImpactIds(res.data.affected_requirements);
+      setView("graph");
+    } catch (err) {
+      alert("Simulation failed");
+    } finally {
+      setIsSimulating(false);
+    }
+  };
+
+  const handleViewReport = async () => {
+    try {
+      const res = await tracingApi.getAcademicReport();
+      setReportContent(res.data.content);
+      setShowReportModal(true);
+    } catch (err) {
+      alert("Could not load academic report");
+    }
+  };
+
   const handleRunTracing = async () => {
     try {
       const response = await tracingApi.runTracing(id!, {
         method: selectedMethod,
         threshold,
+        alpha,
       });
       setPreviewLinks(response.data.links || []);
       const e = await tracingApi.getExperiments(id!);
@@ -504,6 +543,12 @@ const ProjectDetails: React.FC = () => {
             </button>
           )}
           <button
+            onClick={handleViewReport}
+            className="mt-4 md:mt-0 flex items-center gap-2 bg-purple-100 hover:bg-purple-200 p-2 px-4 rounded transition font-medium text-purple-800 border border-purple-200"
+          >
+            <TableIcon size={18} /> Academic Report
+          </button>
+          <button
             onClick={handleExport}
             className="mt-4 md:mt-0 flex items-center gap-2 bg-gray-100 hover:bg-gray-200 p-2 px-4 rounded transition font-medium text-gray-700"
           >
@@ -743,6 +788,7 @@ const ProjectDetails: React.FC = () => {
                   <option value="TF-IDF">TF-IDF analysis</option>
                   <option value="BERT">BERT (Transformer)</option>
                   <option value="Structural (AOC)">Structural (AOC)</option>
+                  <option value="Structural (RAE)">Structural (RAE)</option>
                   <option value="Hybrid (BERT+AOC)">
                     Hybrid (Semantic+Struct)
                   </option>
@@ -769,6 +815,29 @@ const ProjectDetails: React.FC = () => {
                   className="w-full"
                 />
               </div>
+              {selectedMethod === "Hybrid (BERT+AOC)" && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
+                    <span>Alpha (Semantic vs Structural)</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={alpha}
+                      onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                      className="w-20 border rounded p-1 text-center font-bold"
+                    />
+                  </label>
+                  <input
+                    type="range"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    value={alpha}
+                    onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                    className="w-full"
+                  />
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleRunTracing}
@@ -782,6 +851,12 @@ const ProjectDetails: React.FC = () => {
                   className="bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition shadow-sm disabled:bg-gray-400"
                 >
                   {isBatchRunning ? "Running..." : "Batch Run"}
+                </button>
+                <button
+                  onClick={() => { setShowSimulateModal(true); setSimulateResult(null); }}
+                  className="col-span-2 bg-purple-600 text-white p-2 rounded font-bold hover:bg-purple-700 transition shadow-sm"
+                >
+                  Simulate New Requirement Impact
                 </button>
               </div>
             </div>
@@ -966,6 +1041,108 @@ const ProjectDetails: React.FC = () => {
           ))}
         </div>
       </div>
+    </div>
+
+      {showSimulateModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <Zap className="text-purple-600" /> What-If Requirement Simulator
+              </h2>
+              <button onClick={() => setShowSimulateModal(false)} className="text-gray-500 hover:text-gray-800">
+                <X size={24} />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">Draft Requirement Text:</label>
+                <textarea
+                  className="w-full border-2 border-purple-100 rounded-lg p-3 h-32 focus:ring-2 focus:ring-purple-500 outline-none"
+                  placeholder="Enter the draft requirement you want to simulate..."
+                  value={simulateText}
+                  onChange={(e) => setSimulateText(e.target.value)}
+                />
+              </div>
+              
+              <button
+                onClick={handleSimulate}
+                disabled={isSimulating || !simulateText.trim()}
+                className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 text-white py-3 rounded-lg font-bold text-lg transition-colors"
+              >
+                {isSimulating ? "Running Hybrid Simulation..." : "Simulate Impact"}
+              </button>
+              
+              {simulateResult && (
+                <div className="mt-6 p-6 bg-purple-50 rounded-xl border border-purple-100 animate-in fade-in">
+                  <h3 className="text-lg font-bold text-purple-900 mb-4">Simulation Results</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="bg-white p-4 rounded-lg shadow-sm border border-purple-100 text-center">
+                      <div className="text-3xl font-black text-purple-600">{simulateResult.affected_count}</div>
+                      <div className="text-sm font-bold text-gray-500 uppercase">Affected Candidates</div>
+                    </div>
+                    <div className="bg-white p-4 rounded-lg shadow-sm border border-purple-100 text-center">
+                      <div className="text-3xl font-black text-green-600">{simulateResult.reduction_percentage}%</div>
+                      <div className="text-sm font-bold text-gray-500 uppercase">Search Space Reduction</div>
+                    </div>
+                  </div>
+                  
+                  <p className="text-sm text-purple-800 bg-white p-3 rounded-lg border border-purple-100">
+                    By simulating this requirement using the current Tracing Algorithm constraints (Threshold: {threshold}{selectedMethod === "Hybrid (BERT+AOC)" && `, Alpha: ${alpha}`}), the system automatically reduces the manual verification search space by <strong>{simulateResult.reduction_percentage}%</strong>. The {simulateResult.affected_count} affected candidates have been highlighted in the Graph view.
+                  </p>
+                  
+                  <button
+                    onClick={() => setShowSimulateModal(false)}
+                    className="mt-4 w-full bg-white text-purple-700 border-2 border-purple-200 hover:border-purple-300 py-2 rounded-lg font-bold transition-colors"
+                  >
+                    View Highlights on Graph
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showReportModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center p-6 border-b">
+              <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <TableIcon className="text-blue-600" /> Academic Report Results (DSTU 3008:2015)
+              </h2>
+              <button onClick={() => setShowReportModal(false)} className="text-gray-500 hover:text-gray-800">
+                <X size={24} />
+              </button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto p-6 bg-gray-50">
+              <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800 bg-white p-6 rounded-lg border shadow-sm leading-relaxed">
+                {reportContent}
+              </pre>
+            </div>
+            
+            <div className="p-4 border-t bg-gray-100 flex justify-end">
+              <button
+                onClick={() => {
+                  const blob = new Blob([reportContent], { type: "text/markdown" });
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "EXPERIMENT_RESULTS.md";
+                  a.click();
+                  window.URL.revokeObjectURL(url);
+                }}
+                className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded font-bold hover:bg-blue-700 transition-colors"
+              >
+                <Download size={18} /> Download Markdown
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

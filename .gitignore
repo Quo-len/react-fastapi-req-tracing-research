@@ -9,8 +9,4 @@ build/
 *.log
 venv/
 .venv/
-docs-examples-works
-CONTEXT_FOR_AI.md
-EXPERIMENT_IMPLEMENTATION_PROMPT.md
-СТРУКТУРА_ЗАПИСКИ.md
 server/experiments/results/

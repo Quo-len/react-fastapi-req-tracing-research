@@ -63,6 +63,10 @@ class Experiment(Base):
     threshold = Column(Float, nullable=False)
     link_count = Column(Integer, nullable=True)
     execution_time = Column(Float, nullable=False)
+    precision = Column(Float, nullable=True)
+    recall = Column(Float, nullable=True)
+    f1 = Column(Float, nullable=True)
+    fdr = Column(Float, nullable=True)
     feedback = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
