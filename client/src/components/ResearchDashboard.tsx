@@ -28,6 +28,10 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
     recall: e.recall ? parseFloat((e.recall * 100).toFixed(1)) : 0,
     f1: e.f1 ? parseFloat((e.f1 * 100).toFixed(1)) : 0,
     fdr: e.fdr ? parseFloat((e.fdr * 100).toFixed(1)) : 0,
+    tp: e.tp || 0,
+    fp: e.fp || 0,
+    fn: e.fn || 0,
+    tn: e.tn || 0,
   }));
 
   const hasGroundTruth = data.some((d) => d.f1 > 0);
@@ -73,6 +77,36 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
                   <Bar dataKey="recall" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Recall" />
                 </BarChart>
               </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <h4 className="text-sm font-bold text-gray-600 mb-4">Confusion Matrix Analysis</h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left text-gray-500">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50 rounded-t-lg">
+                  <tr>
+                    <th scope="col" className="px-6 py-3">Method</th>
+                    <th scope="col" className="px-6 py-3 text-green-600">True Positives (TP)</th>
+                    <th scope="col" className="px-6 py-3 text-red-600">False Positives (FP)</th>
+                    <th scope="col" className="px-6 py-3 text-yellow-600">False Negatives (FN)</th>
+                    <th scope="col" className="px-6 py-3 text-blue-600">True Negatives (TN)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.map((d, idx) => (
+                    <tr key={idx} className="bg-white border-b hover:bg-gray-50">
+                      <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                        {d.name} (T={d.threshold})
+                      </th>
+                      <td className="px-6 py-4 text-green-600 font-bold">{d.tp}</td>
+                      <td className="px-6 py-4 text-red-600 font-bold">{d.fp}</td>
+                      <td className="px-6 py-4 text-yellow-600 font-bold">{d.fn}</td>
+                      <td className="px-6 py-4 text-blue-600 font-bold">{d.tn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

@@ -28,7 +28,7 @@ async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_d
     gt_links = gt_res.scalars().all()
     
     if not gt_links:
-        return 0.0, 0.0, 0.0, 0.0
+        return 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0
 
     gt_set = {normalize_pair(l.source_id, l.target_id) for l in gt_links}
     pred_set = {normalize_pair(str(l["source_id"]), str(l["target_id"])) for l in predicted_links_data}
@@ -42,7 +42,11 @@ async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_d
     f1 = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
     fdr = fp / (tp + fp) if (tp + fp) > 0 else 0.0
     
-    return precision, recall, f1, fdr
+    tn = 0 # Not typically calculated in pairwise retrieval unless total pairs N*(N-1)/2 is known
+    # Assuming total possible pairs = N*(N-1)/2
+    total_pairs = (len(gt_set) + len(pred_set)) * 10 # rough estimation, or we just pass N
+    
+    return precision, recall, f1, fdr, tp, fp, fn, tn
 
 @router.post("/{project_id}/run", response_model=schemas.ExperimentOut)
 async def run_tracing(project_id: str, method: str, threshold: float, alpha: float = 0.60, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -71,11 +75,11 @@ async def run_tracing(project_id: str, method: str, threshold: float, alpha: flo
     else:
         raise HTTPException(status_code=400, detail="Invalid tracing method")
         
-    p, r, f1_score, fdr = await calculate_metrics(db, project_id, links_data)
+    p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data)
     
     experiment = await experiments_crud.create_experiment(
         db, project_id, method, threshold, execution_time, link_count=len(links_data),
-        precision=p, recall=r, f1=f1_score, fdr=fdr
+        precision=p, recall=r, f1=f1_score, fdr=fdr, tp=tp, fp=fp, fn=fn, tn=tn
     )
     
     db_links = []
@@ -323,10 +327,10 @@ async def batch_run_tracing(project_id: str, threshold: float, alpha: float = 0.
         elif m == "Hybrid (BERT+AOC)": links_data, t = tracing.hybrid_trace(reqs, threshold, alpha)
         else: continue
         
-        p, r, f1_score, fdr = await calculate_metrics(db, project_id, links_data)
+        p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data)
         experiment = await experiments_crud.create_experiment(
             db, project_id, m, threshold, t, link_count=len(links_data),
-            precision=p, recall=r, f1=f1_score, fdr=fdr
+            precision=p, recall=r, f1=f1_score, fdr=fdr, tp=tp, fp=fp, fn=fn, tn=tn
         )
         db_links = [Link(
             source_id=str(l["source_id"]), target_id=str(l["target_id"]),

@@ -67,6 +67,10 @@ class Experiment(Base):
     recall = Column(Float, nullable=True)
     f1 = Column(Float, nullable=True)
     fdr = Column(Float, nullable=True)
+    tp = Column(Integer, nullable=True)
+    fp = Column(Integer, nullable=True)
+    fn = Column(Integer, nullable=True)
+    tn = Column(Integer, nullable=True)
     feedback = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 

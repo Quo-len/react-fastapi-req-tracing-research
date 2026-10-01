@@ -93,6 +93,10 @@ class ExperimentOut(ExperimentBase):
     recall: Optional[float] = 0.0
     f1: Optional[float] = 0.0
     fdr: Optional[float] = 0.0
+    tp: Optional[int] = 0
+    fp: Optional[int] = 0
+    fn: Optional[int] = 0
+    tn: Optional[int] = 0
     created_at: datetime
     link_count: Optional[int] = 0
     links: Optional[List[LinkOut]] = None
