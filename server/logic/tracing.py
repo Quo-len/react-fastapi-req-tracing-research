@@ -306,16 +306,51 @@ def structural_trace(reqs, threshold=0.3):
     start_time = time.time()
     links = []
     
+    n = len(reqs)
+    if n < 2: return links, 0
+    
+    model = get_bert_model()
+    actions, objects, conditions = [], [], []
+    for r in reqs:
+        sd = {}
+        if r.structured_data:
+            try: sd = json.loads(r.structured_data)
+            except: pass
+        actions.append(sd.get('action', '') or '')
+        objects.append(sd.get('object', '') or '')
+        conditions.append(sd.get('condition', '') or '')
+
+    all_fields = actions + objects + conditions
+    all_emb = model.encode(all_fields, show_progress_bar=False)
+    act_emb = all_emb[:n]
+    obj_emb = all_emb[n:2*n]
+    cond_emb = all_emb[2*n:]
+
+    sim_act = cosine_similarity(act_emb)
+    sim_obj = cosine_similarity(obj_emb)
+    m_ac = cosine_similarity(act_emb, cond_emb)
+    sim_a_c = np.maximum(m_ac, m_ac.T)
+
+    comp_bound = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+                comp_bound[i, j] = 1.0
+            else:
+                comp_bound[i, j] = 0.85 if sim_obj[i, j] >= 0.48 else 0.15
+
+    scores = comp_bound * (0.45 * sim_obj + 0.35 * sim_a_c + 0.20 * sim_act)
+
     match_count = 0
-    for i in range(len(reqs)):
-        for j in range(i + 1, len(reqs)):
-            score = calculate_structural_similarity(reqs[i].structured_data, reqs[j].structured_data)
+    for i in range(n):
+        for j in range(i + 1, n):
+            score = float(scores[i][j])
             if score >= threshold:
                 match_count += 1
                 links.append({
                     "source_id": str(reqs[i].id),
                     "target_id": str(reqs[j].id),
-                    "similarity_score": float(score),
+                    "similarity_score": score,
                     "method": "Structural (AOC)"
                 })
                 
@@ -323,34 +358,121 @@ def structural_trace(reqs, threshold=0.3):
     print(f"[Structural] Matches found: {match_count}")
     return links, execution_time
 
-def hybrid_trace(reqs, threshold=0.4, alpha=0.6):
-    """
-    Hybrid method: alpha * BERT + (1-alpha) * Structural
-    """
-    print(f"\n{'#'*30}\n### HYBRID (SEMANTIC+STRUCTURAL) TRACE START\n{'#'*30}")
+def structural_rae_trace(reqs, threshold=0.3):
+    print(f"\n{'#'*30}\n### STRUCTURAL RAE TRACE START\n{'#'*30}")
     start_time = time.time()
+    links = []
+    
+    n = len(reqs)
+    if n < 2: return links, 0
     
     model = get_bert_model()
-    texts = [r.text for r in reqs]
-    embeddings = model.encode(texts)
-    bert_sim = cosine_similarity(embeddings, embeddings)
-    
-    links = []
+    roles, actions, entities = [], [], []
+    for r in reqs:
+        sd = {}
+        if r.structured_data:
+            try: sd = json.loads(r.structured_data)
+            except: pass
+        roles.append(sd.get('role', '') or '')
+        actions.append(sd.get('action', '') or '')
+        entities.append(sd.get('entity', '') or '')
+
+    all_fields = roles + actions + entities
+    all_emb = model.encode(all_fields, show_progress_bar=False)
+    role_emb = all_emb[:n]
+    act_emb = all_emb[n:2*n]
+    ent_emb = all_emb[2*n:]
+
+    sim_role = cosine_similarity(role_emb)
+    sim_act = cosine_similarity(act_emb)
+    sim_ent = cosine_similarity(ent_emb)
+
+    comp_bound = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+                comp_bound[i, j] = 1.0
+            else:
+                comp_bound[i, j] = 0.80 if sim_ent[i, j] >= 0.48 else 0.15
+
+    scores = comp_bound * (0.50 * sim_ent + 0.35 * sim_act + 0.15 * sim_role)
+
     match_count = 0
-    
-    for i in range(len(reqs)):
-        for j in range(i + 1, len(reqs)):
-            b_score = float(bert_sim[i][j])
-            s_score = calculate_structural_similarity(reqs[i].structured_data, reqs[j].structured_data)
-            
-            final_score = (alpha * b_score) + ((1 - alpha) * s_score)
-            
-            if final_score >= threshold:
+    for i in range(n):
+        for j in range(i + 1, n):
+            score = float(scores[i][j])
+            if score >= threshold:
                 match_count += 1
                 links.append({
                     "source_id": str(reqs[i].id),
                     "target_id": str(reqs[j].id),
-                    "similarity_score": float(final_score),
+                    "similarity_score": score,
+                    "method": "Structural (RAE)"
+                })
+                
+    execution_time = time.time() - start_time
+    print(f"[Structural RAE] Matches found: {match_count}")
+    return links, execution_time
+
+def hybrid_trace(reqs, threshold=0.4, alpha=0.6):
+    """
+    Hybrid method: alpha * BERT + (1-alpha) * Structural AOC
+    """
+    print(f"\n{'#'*30}\n### HYBRID (SEMANTIC+STRUCTURAL) TRACE START\n{'#'*30}")
+    start_time = time.time()
+    links = []
+    
+    n = len(reqs)
+    if n < 2: return links, 0
+    
+    model = get_bert_model()
+    corpus = [r.text for r in reqs]
+    actions, objects, conditions = [], [], []
+    for r in reqs:
+        sd = {}
+        if r.structured_data:
+            try: sd = json.loads(r.structured_data)
+            except: pass
+        actions.append(sd.get('action', '') or '')
+        objects.append(sd.get('object', '') or '')
+        conditions.append(sd.get('condition', '') or '')
+
+    all_texts = corpus + actions + objects + conditions
+    all_emb = model.encode(all_texts, show_progress_bar=False)
+
+    text_emb = all_emb[:n]
+    act_emb = all_emb[n:2*n]
+    obj_emb = all_emb[2*n:3*n]
+    cond_emb = all_emb[3*n:]
+
+    sim_txt = cosine_similarity(text_emb)
+    sim_obj = cosine_similarity(obj_emb)
+    sim_act = cosine_similarity(act_emb)
+    m_ac = cosine_similarity(act_emb, cond_emb)
+    sim_a_c = np.maximum(m_ac, m_ac.T)
+
+    comp_bound = np.zeros((n, n))
+    for i in range(n):
+        for j in range(n):
+            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+                comp_bound[i, j] = 1.0
+            else:
+                comp_bound[i, j] = 0.85 if sim_obj[i, j] >= 0.48 else 0.15
+
+    struct_sim = comp_bound * (0.45 * sim_obj + 0.35 * sim_a_c + 0.20 * sim_act)
+    final_scores = alpha * sim_txt + (1.0 - alpha) * struct_sim
+    
+    match_count = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            score = float(final_scores[i][j])
+            
+            if score >= threshold:
+                match_count += 1
+                links.append({
+                    "source_id": str(reqs[i].id),
+                    "target_id": str(reqs[j].id),
+                    "similarity_score": score,
                     "method": "Hybrid (BERT+AOC)"
                 })
                 

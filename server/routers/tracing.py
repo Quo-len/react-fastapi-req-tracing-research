@@ -17,7 +17,7 @@ from datetime import datetime
 router = APIRouter(prefix="/tracing", tags=["tracing"])
 
 @router.post("/{project_id}/run", response_model=schemas.ExperimentOut)
-async def run_tracing(project_id: str, method: str, threshold: float, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def run_tracing(project_id: str, method: str, threshold: float, alpha: float = 0.60, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     project = await projects_crud.get_project(db, project_id, current_user.id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -36,12 +36,16 @@ async def run_tracing(project_id: str, method: str, threshold: float, db: AsyncS
         links_data, execution_time = tracing.bert_trace(reqs, threshold)
     elif method == "Structural (AOC)":
         links_data, execution_time = tracing.structural_trace(reqs, threshold)
+    elif method == "Structural (RAE)":
+        links_data, execution_time = tracing.structural_rae_trace(reqs, threshold)
     elif method == "Hybrid (BERT+AOC)":
-        links_data, execution_time = tracing.hybrid_trace(reqs, threshold)
+        links_data, execution_time = tracing.hybrid_trace(reqs, threshold, alpha)
     else:
         raise HTTPException(status_code=400, detail="Invalid tracing method")
         
-    experiment = await experiments_crud.create_experiment(db, project_id, method, threshold, execution_time)
+    experiment = await experiments_crud.create_experiment(
+        db, project_id, method, threshold, execution_time, link_count=len(links_data)
+    )
     
     db_links = []
     for link in links_data:
@@ -61,6 +65,7 @@ async def run_tracing(project_id: str, method: str, threshold: float, db: AsyncS
         await db.commit()
             
     setattr(experiment, "links", db_links)
+    setattr(experiment, "link_count", len(db_links))
     return experiment
 
 @router.get("/{project_id}/links", response_model=List[schemas.LinkOut])
@@ -270,23 +275,24 @@ async def delete_experiment(project_id: str, experiment_id: str, db: AsyncSessio
         raise HTTPException(status_code=404, detail="Experiment not found")
         
 @router.post("/{project_id}/batch-run")
-async def batch_run_tracing(project_id: str, threshold: float, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def batch_run_tracing(project_id: str, threshold: float, alpha: float = 0.60, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Runs all available methods for comparison"""
     project = await projects_crud.get_project(db, project_id, current_user.id)
     if not project: raise HTTPException(status_code=404, detail="Project not found")
     
     reqs = await requirements_crud.get_requirements(db, project_id)
-    methods = ["TF-IDF", "BERT", "Structural (AOC)", "Hybrid (BERT+AOC)"]
+    methods = ["TF-IDF", "BERT", "Structural (AOC)", "Structural (RAE)", "Hybrid (BERT+AOC)"]
     summary = []
     
     for m in methods:
         if m == "TF-IDF": links_data, t = tracing.tfidf_trace(reqs, threshold)
         elif m == "BERT": links_data, t = tracing.bert_trace(reqs, threshold)
         elif m == "Structural (AOC)": links_data, t = tracing.structural_trace(reqs, threshold)
-        elif m == "Hybrid (BERT+AOC)": links_data, t = tracing.hybrid_trace(reqs, threshold)
+        elif m == "Structural (RAE)": links_data, t = tracing.structural_rae_trace(reqs, threshold)
+        elif m == "Hybrid (BERT+AOC)": links_data, t = tracing.hybrid_trace(reqs, threshold, alpha)
         else: continue
         
-        experiment = await experiments_crud.create_experiment(db, project_id, m, threshold, t)
+        experiment = await experiments_crud.create_experiment(db, project_id, m, threshold, t, link_count=len(links_data))
         db_links = [Link(
             source_id=str(l["source_id"]), target_id=str(l["target_id"]),
             similarity_score=float(l["similarity_score"]), method=str(l["method"]),
