@@ -22,7 +22,7 @@ if server_dir not in sys.path:
 
 
 from experiments.datasets import (
-    build_dataset_medium, build_dataset_large, 
+    build_dataset_english, build_dataset_large, 
     NEW_REQUIREMENT, EXPECTED_IMPACT_PAIRS, CROSS_CUTTING_REQUIREMENT_IDS
 )
 from experiments.engine import ExperimentEngine
@@ -38,8 +38,21 @@ def main():
     print(f"[Режим завантаження] {mode_str}")
 
     engine = ExperimentEngine()
-    reqs_m, gt_pairs_m = build_dataset_medium(from_raw=from_raw)
-    print(f"[Дані] Завантажено Dataset-M: {len(reqs_m)} вимог, {len(gt_pairs_m)} еталонних зв'язків (Ground Truth).")
+    reqs_m, gt_pairs_m = build_dataset_english(from_raw=from_raw)
+    print(f"[Дані] Завантажено Dataset-Eng: {len(reqs_m)} вимог, {len(gt_pairs_m)} еталонних зв'язків (Ground Truth).")
+
+    # We use a custom english requirement for Impact Analysis
+    from experiments.datasets import RequirementItem
+    eng_new_req = RequirementItem(
+        req_id="NEW-ENG-01",
+        text="The system shall block the transaction and require biometric scanning if an unusual IP address is detected during a transfer.",
+        component="Security"
+    )
+    eng_impact_pairs = [
+        ("NEW-ENG-01", "SEC-03"), # Biometric scanning
+        ("NEW-ENG-01", "SEC-06"), # Unusual IP address
+        ("NEW-ENG-01", "TXN-07")  # Fraudulent transaction review
+    ]
 
     # --------------------------------------------------------------------------
     # СЕРІЯ 1: A/B порівняння методів трасування (Dataset-M)

@@ -138,6 +138,17 @@ CROSS_CUTTING_REQUIREMENT_IDS = _data_m.get("cross_cutting_ids", [
     "REQ-S-13", "REQ-M-22", "REQ-M-40", "REQ-M-57", "REQ-NEW-01"
 ])
 
+_data_eng = _load_json("dataset_eng.json")
+
+def build_dataset_english(from_raw: bool = False) -> Tuple[List[RequirementItem], List[Tuple[str, str]]]:
+    """Повертає Dataset-Eng (50 вимог E-Banking)."""
+    reqs = [
+        RequirementItem(r["id"], r["text"], r.get("component", "Загальні"))
+        for r in _data_eng["requirements"]
+    ]
+    gt_pairs = [tuple(p) for p in _data_eng.get("ground_truth_pairs", [])]
+    return reqs, gt_pairs
+
 def build_dataset_medium(from_raw: bool = False) -> Tuple[List[RequirementItem], List[Tuple[str, str]]]:
     """Повертає Dataset-M (60 вимог) та розмітку еталонних системних зв'язків."""
     if from_raw:

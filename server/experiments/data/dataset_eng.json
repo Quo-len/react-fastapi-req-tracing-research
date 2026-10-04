@@ -1,0 +1,338 @@
+{
+  "name": "E-Banking Dataset (English)",
+  "requirements": [
+    {
+      "id": "SEC-01",
+      "text": "The system shall encrypt all user passwords using bcrypt.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-02",
+      "text": "Users must be automatically logged out after 15 minutes of inactivity.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-03",
+      "text": "The mobile app shall authenticate users via biometric scanning (FaceID/TouchID).",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-04",
+      "text": "All API traffic must be encrypted using TLS 1.3.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-05",
+      "text": "The system shall lock a user account after 5 failed login attempts.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-06",
+      "text": "A risk-based authentication engine must flag logins from unusual IP addresses.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-07",
+      "text": "The app shall implement certificate pinning to prevent Man-in-the-Middle attacks.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-08",
+      "text": "Admin passwords must be rotated every 60 days.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-09",
+      "text": "The system shall scrub sensitive data from application logs.",
+      "component": "Security"
+    },
+    {
+      "id": "SEC-10",
+      "text": "Multi-Factor Authentication (MFA) via SMS or Authenticator App is mandatory for transfers over $500.",
+      "component": "Security"
+    },
+    {
+      "id": "AUTH-01",
+      "text": "The backend API shall validate JSON Web Tokens for all protected routes.",
+      "component": "Authentication"
+    },
+    {
+      "id": "AUTH-02",
+      "text": "Users shall be able to reset their password via an email link.",
+      "component": "Authentication"
+    },
+    {
+      "id": "AUTH-03",
+      "text": "A JWT must expire exactly 60 minutes after generation.",
+      "component": "Authentication"
+    },
+    {
+      "id": "AUTH-04",
+      "text": "The system shall support OAuth2 login via Google and Apple.",
+      "component": "Authentication"
+    },
+    {
+      "id": "AUTH-05",
+      "text": "Users must verify their phone number via OTP during registration.",
+      "component": "Authentication"
+    },
+    {
+      "id": "TXN-01",
+      "text": "The system shall allow users to transfer funds between internal accounts instantly.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-02",
+      "text": "External bank transfers must be processed through the SWIFT network.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-03",
+      "text": "A transfer limit of $10,000 per day shall be enforced for standard accounts.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-04",
+      "text": "The system shall allow scheduling recurring monthly payments.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-05",
+      "text": "International transfers must include real-time currency conversion rates.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-06",
+      "text": "A 2% fee shall be applied to all international SWIFT transfers.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-07",
+      "text": "Transactions marked as fraudulent shall be placed in a 'Pending Review' state.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-08",
+      "text": "Users shall be able to download an account statement in PDF format.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-09",
+      "text": "The system must deduct transfer fees before crediting the destination account.",
+      "component": "Transactions"
+    },
+    {
+      "id": "TXN-10",
+      "text": "Users can cancel scheduled transactions up to 24 hours before execution.",
+      "component": "Transactions"
+    },
+    {
+      "id": "UI-01",
+      "text": "The dashboard shall display the user's current balance in their local currency.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-02",
+      "text": "The transaction history page must support infinite scrolling.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-03",
+      "text": "A biometric prompt should appear when opening the app.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-04",
+      "text": "The app shall fully support Dark Mode based on system settings.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-05",
+      "text": "Negative balances shall be displayed in bold red text.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-06",
+      "text": "The main navigation bar must be accessible at the bottom of the screen.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-07",
+      "text": "Input fields for credit cards must format the number with spaces every 4 digits.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "UI-08",
+      "text": "A loading skeleton shall be displayed while fetching account data.",
+      "component": "UI/UX"
+    },
+    {
+      "id": "NOTIF-01",
+      "text": "Users shall receive a push notification for any transaction exceeding $1,000.",
+      "component": "Notifications"
+    },
+    {
+      "id": "NOTIF-02",
+      "text": "The system shall send an email confirmation when a password reset is requested.",
+      "component": "Notifications"
+    },
+    {
+      "id": "NOTIF-03",
+      "text": "An SMS alert must be sent when a new payee is added.",
+      "component": "Notifications"
+    },
+    {
+      "id": "NOTIF-04",
+      "text": "Weekly spending summaries shall be sent via email on Sunday evenings.",
+      "component": "Notifications"
+    },
+    {
+      "id": "NOTIF-05",
+      "text": "Push notifications must be delivered within 3 seconds of a transaction.",
+      "component": "Notifications"
+    },
+    {
+      "id": "DB-01",
+      "text": "All financial transactions must be recorded in an append-only ledger table.",
+      "component": "Database"
+    },
+    {
+      "id": "DB-02",
+      "text": "The database shall maintain ACID compliance for all fund transfers.",
+      "component": "Database"
+    },
+    {
+      "id": "DB-03",
+      "text": "Database backups must be taken automatically every 12 hours.",
+      "component": "Database"
+    },
+    {
+      "id": "DB-04",
+      "text": "The ledger table must be partitioned by year to optimize read queries.",
+      "component": "Database"
+    },
+    {
+      "id": "DB-05",
+      "text": "User profile pictures must be stored in encrypted S3 buckets.",
+      "component": "Database"
+    },
+    {
+      "id": "DB-06",
+      "text": "The system shall retain transaction history for a minimum of 7 years.",
+      "component": "Database"
+    },
+    {
+      "id": "AUD-01",
+      "text": "The system shall comply with PCI-DSS standards for card data.",
+      "component": "Compliance"
+    },
+    {
+      "id": "AUD-02",
+      "text": "An audit log must record the IP address of every successful login.",
+      "component": "Compliance"
+    },
+    {
+      "id": "AUD-03",
+      "text": "Users must accept the Terms of Service before opening an account.",
+      "component": "Compliance"
+    },
+    {
+      "id": "AUD-04",
+      "text": "The system shall generate AML (Anti-Money Laundering) reports for transactions over $10,000.",
+      "component": "Compliance"
+    },
+    {
+      "id": "AUD-05",
+      "text": "Audit logs must not be modifiable by system administrators.",
+      "component": "Compliance"
+    },
+    {
+      "id": "AUD-06",
+      "text": "GDPR data deletion requests must be processed within 30 days.",
+      "component": "Compliance"
+    }
+  ],
+  "ground_truth_pairs": [
+    [
+      "SEC-01",
+      "AUTH-01"
+    ],
+    [
+      "SEC-05",
+      "AUTH-05"
+    ],
+    [
+      "SEC-10",
+      "TXN-03"
+    ],
+    [
+      "SEC-03",
+      "UI-03"
+    ],
+    [
+      "SEC-06",
+      "AUD-02"
+    ],
+    [
+      "AUTH-02",
+      "NOTIF-02"
+    ],
+    [
+      "TXN-01",
+      "DB-01"
+    ],
+    [
+      "TXN-02",
+      "DB-01"
+    ],
+    [
+      "TXN-01",
+      "DB-02"
+    ],
+    [
+      "TXN-06",
+      "DB-01"
+    ],
+    [
+      "TXN-03",
+      "NOTIF-01"
+    ],
+    [
+      "TXN-02",
+      "NOTIF-01"
+    ],
+    [
+      "TXN-08",
+      "UI-02"
+    ],
+    [
+      "AUD-01",
+      "DB-02"
+    ],
+    [
+      "AUD-04",
+      "TXN-03"
+    ],
+    [
+      "AUD-05",
+      "DB-01"
+    ],
+    [
+      "AUD-06",
+      "DB-06"
+    ],
+    [
+      "NOTIF-04",
+      "UI-01"
+    ]
+  ],
+  "components": [
+    "Transactions",
+    "Compliance",
+    "Authentication",
+    "UI/UX",
+    "Database",
+    "Notifications",
+    "Security"
+  ]
+}
