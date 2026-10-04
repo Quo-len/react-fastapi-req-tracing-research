@@ -115,7 +115,7 @@ def main():
     series_3_results = []
     for m_key, m_name in impact_methods:
         # Поріг відсікання tau=0.42 для забезпечення 100% покриття впливу (IDA)
-        imp = engine.evaluate_new_requirement_impact(reqs_m, NEW_REQUIREMENT, EXPECTED_IMPACT_PAIRS, method=m_key, threshold=0.42, alpha=0.6)
+        imp = engine.evaluate_new_requirement_impact(reqs_m, eng_new_req, eng_impact_pairs, method=m_key, threshold=0.42, alpha=0.6)
         series_3_results.append((m_name, imp))
         print(f"  > {m_name}: Знайдено зв'язків={imp['predicted_count']}, TP={imp['tp']}, FP={imp['fp']}, IDA={imp['ida']:.1%}, Економія часу={imp['time_saving_percent']}%")
 
