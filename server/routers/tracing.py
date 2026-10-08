@@ -19,7 +19,7 @@ router = APIRouter(prefix="/tracing", tags=["tracing"])
 def normalize_pair(u, v):
     return (u, v) if u < v else (v, u)
 
-async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_data: list):
+async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_data: list, total_reqs_count: int):
     gt_res = await db.execute(select(Link).where(and_(
         Link.project_id == project_id,
         Link.experiment_id == None,
@@ -42,9 +42,10 @@ async def calculate_metrics(db: AsyncSession, project_id: str, predicted_links_d
     f1 = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
     fdr = fp / (tp + fp) if (tp + fp) > 0 else 0.0
     
-    tn = 0 # Not typically calculated in pairwise retrieval unless total pairs N*(N-1)/2 is known
-    # Assuming total possible pairs = N*(N-1)/2
-    total_pairs = (len(gt_set) + len(pred_set)) * 10 # rough estimation, or we just pass N
+    # Exact TN calculation using N * (N - 1) / 2
+    total_pairs = (total_reqs_count * (total_reqs_count - 1)) // 2
+    tn = total_pairs - (tp + fp + fn)
+    if tn < 0: tn = 0
     
     return precision, recall, f1, fdr, tp, fp, fn, tn
 
@@ -74,8 +75,7 @@ async def run_tracing(project_id: str, method: str, threshold: float, alpha: flo
         links_data, execution_time = tracing.hybrid_trace(reqs, threshold, alpha)
     else:
         raise HTTPException(status_code=400, detail="Invalid tracing method")
-        
-    p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data)
+    p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data, len(reqs))
     
     experiment = await experiments_crud.create_experiment(
         db, project_id, method, threshold, execution_time, link_count=len(links_data),

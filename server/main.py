@@ -4,7 +4,6 @@ from routers import auth, projects, tracing, export
 from database import engine, Base
 from dotenv import load_dotenv
 import os
-import os
 from contextlib import asynccontextmanager
 
 load_dotenv()

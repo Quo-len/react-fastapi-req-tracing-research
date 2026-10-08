@@ -1,6 +1,6 @@
 import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 
 POSTGRES_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:password@localhost:5432/traceability_db")
 
