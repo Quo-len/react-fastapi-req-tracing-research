@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -6,6 +6,8 @@ import Projects from "./pages/Projects";
 import ProjectDetails from "./pages/ProjectDetails";
 import "./App.css";
 import { LogOut, Folders, GitPullRequestIcon } from "lucide-react";
+
+const Defense = lazy(() => import("./pages/Defense"));
 
 const PrivateRoute = ({
   children,
@@ -33,7 +35,7 @@ function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-gray-50 flex flex-col">
-        <nav className="bg-white border-b border-gray-200 shadow-sm px-6 py-3 flex justify-between items-center sticky top-0 z-50">
+        <nav className="bg-white border-b border-gray-200 shadow-sm px-4 py-3 flex flex-wrap gap-3 justify-between items-center sticky top-0 z-50">
           <div className="flex items-center gap-8">
             <Link to="/projects" className="flex items-center gap-2 group">
               <div className="bg-blue-600 p-1.5 rounded-lg text-white group-hover:bg-blue-700 transition">
@@ -58,6 +60,7 @@ function App() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Link to="/defense" className="px-3 py-2 text-sm font-bold text-blue-700 rounded-lg bg-blue-50 hover:bg-blue-100">Демонстрація захисту</Link>
             {isLoggedIn ? (
               <div className="flex items-center gap-3">
                 <div className="h-8 w-[1px] bg-gray-200 mx-2 hidden md:block"></div>
@@ -90,6 +93,7 @@ function App() {
 
         <main className="container mx-auto px-4 py-8 flex-1">
           <Routes>
+            <Route path="/defense" element={<Suspense fallback={<p role="status">Завантаження демонстрації…</p>}><Defense /></Suspense>} />
             <Route
               path="/login"
               element={<Login onLogin={(t) => setToken(t)} />}

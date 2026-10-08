@@ -327,7 +327,7 @@ async def batch_run_tracing(project_id: str, threshold: float, alpha: float = 0.
         elif m == "Hybrid (BERT+AOC)": links_data, t = tracing.hybrid_trace(reqs, threshold, alpha)
         else: continue
         
-        p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data)
+        p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data, len(reqs))
         experiment = await experiments_crud.create_experiment(
             db, project_id, m, threshold, t, link_count=len(links_data),
             precision=p, recall=r, f1=f1_score, fdr=fdr, tp=tp, fp=fp, fn=fn, tn=tn
