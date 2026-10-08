@@ -135,6 +135,7 @@ async def seed():
             ("AUD-06", "GDPR data deletion requests must be processed within 30 days.", "Compliance")
         ]
 
+        from logic.structuring import structure_requirement
         req_objects = []
         for custom_id, text, category in reqs_data:
             req = Requirement(
@@ -144,7 +145,8 @@ async def seed():
                 text=text,
                 file_name="SEED",
                 category=category,
-                priority="High"
+                priority="High",
+                structured_data=structure_requirement(text)
             )
             req_objects.append(req)
             
