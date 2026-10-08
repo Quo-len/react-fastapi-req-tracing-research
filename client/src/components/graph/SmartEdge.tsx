@@ -13,7 +13,7 @@ function getHandleCoords(node: Node, position: Position) {
   const { x, y } = node.positionAbsolute || node.position;
   const { width, height } = node;
 
-  if (width === undefined || height === undefined) {
+  if (width == null || height == null) {
     return { x: 0, y: 0 };
   }
 

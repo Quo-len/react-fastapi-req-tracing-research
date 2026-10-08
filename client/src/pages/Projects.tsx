@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { projectApi } from "../api/api";
-import { Trash2, Edit2, Plus } from "lucide-react";
+import { Trash2, Edit2 } from "lucide-react";
 import { usePageMetadata } from "../hooks/usePageMetadata";
 
 const Projects: React.FC = () => {

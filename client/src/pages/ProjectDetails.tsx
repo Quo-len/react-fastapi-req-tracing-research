@@ -520,8 +520,9 @@ const ProjectDetails: React.FC = () => {
     );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+    <>
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row justify-between items-start bg-white p-6 rounded-lg shadow-sm border border-gray-100">
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold text-gray-900">{project.name}</h1>
@@ -1143,7 +1144,7 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

@@ -1,9 +1,6 @@
 import { useCallback } from "react";
 import {
   useReactFlow,
-  ReactFlowNodesValidator,
-  Node,
-  Edge,
   Position,
 } from "reactflow";
 import dagre from "dagre";
@@ -15,11 +12,12 @@ const nodeWidth = 172;
 const nodeHeight = 36;
 
 export const useAutoLayout = () => {
-  const { setNodes, setEdges, fitView } = useReactFlow();
+  const { setNodes, setEdges, getNodes, getEdges, fitView } = useReactFlow();
 
   const onLayout = useCallback(
     (direction = "TB") => {
-      const { nodes, edges } = getNodesAndEdges();
+      const nodes = getNodes();
+      const edges = getEdges();
 
       dagreGraph.setGraph({ rankdir: direction });
 
@@ -52,12 +50,8 @@ export const useAutoLayout = () => {
 
       setTimeout(() => fitView({ duration: 800 }), 0);
     },
-    [setNodes, setEdges, fitView],
+    [setNodes, setEdges, getNodes, getEdges, fitView],
   );
-
-  const getNodesAndEdges = () => {
-    return { nodes: [] as Node[], edges: [] as Edge[] };
-  };
 
   return { onLayout };
 };

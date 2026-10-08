@@ -1,5 +1,5 @@
-import React, { useMemo, useState, useCallback } from "react";
-import { MousePointer2, Info } from "lucide-react";
+import React, { useState, useCallback } from "react";
+import { Info } from "lucide-react";
 
 interface MatrixProps {
   requirements: any[];
@@ -52,7 +52,7 @@ const TraceabilityMatrix: React.FC<MatrixProps> = ({
             </tr>
           </thead>
           <tbody>
-            {requirements.map((r1, rowIndex) => (
+            {requirements.map((r1) => (
               <tr
                 key={r1._id}
                 onMouseEnter={() => setHoveredRow(r1._id)}
