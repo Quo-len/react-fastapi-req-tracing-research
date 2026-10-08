@@ -19,6 +19,8 @@ import {
   Plus,
   Zap,
 } from "lucide-react";
+import SimulateImpactModal from "../components/modals/SimulateImpactModal";
+import AcademicReportModal from "../components/modals/AcademicReportModal";
 
 const ProjectDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +31,7 @@ const ProjectDetails: React.FC = () => {
   const [previewLinks, setPreviewLinks] = useState<any[] | null>(null);
   const [selectedMethod, setSelectedMethod] = useState("TF-IDF");
   const [threshold, setThreshold] = useState(0.1);
-  const [alpha, setAlpha] = useState(0.60);
+  const [alpha, setAlpha] = useState(0.6);
   const [view, setView] = useState<"graph" | "matrix" | "stats" | "research">(
     "graph",
   );
@@ -149,7 +151,7 @@ const ProjectDetails: React.FC = () => {
       const res = await tracingApi.simulateImpact(id!, {
         text: simulateText,
         threshold,
-        alpha
+        alpha,
       });
       setSimulateResult(res.data);
       setImpactIds(res.data.affected_requirements);
@@ -523,308 +525,288 @@ const ProjectDetails: React.FC = () => {
     <>
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold text-gray-900">{project.name}</h1>
-            <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider">
-              Research Mode
-            </span>
-          </div>
-          <p className="text-gray-500 mt-1 max-w-2xl">
-            {project.description || "No description"}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {previewLinks && (
-            <button
-              onClick={() => setPreviewLinks(null)}
-              className="mt-4 md:mt-0 flex items-center gap-2 bg-yellow-50 hover:bg-yellow-100 p-2 px-4 rounded transition font-bold text-yellow-700 border border-yellow-200"
-            >
-              <X size={18} /> Remove preview
-            </button>
-          )}
-          <button
-            onClick={handleViewReport}
-            className="mt-4 md:mt-0 flex items-center gap-2 bg-purple-100 hover:bg-purple-200 p-2 px-4 rounded transition font-medium text-purple-800 border border-purple-200"
-          >
-            <TableIcon size={18} /> Academic Report
-          </button>
-          <button
-            onClick={handleExport}
-            className="mt-4 md:mt-0 flex items-center gap-2 bg-gray-100 hover:bg-gray-200 p-2 px-4 rounded transition font-medium text-gray-700"
-          >
-            <Download size={18} /> Export CSV
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-            <div className="flex gap-4 mb-4 border-b overflow-x-auto scrollbar-hide justify-between items-center">
-              <div className="flex gap-4">
-                <button
-                  onClick={() => setView("graph")}
-                  className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "graph" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
-                >
-                  <Share2 size={18} /> Graph
-                </button>
-                <button
-                  onClick={() => setView("matrix")}
-                  className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "matrix" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
-                >
-                  <TableIcon size={18} /> Matrix
-                </button>
-                <button
-                  onClick={() => setView("stats")}
-                  className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "stats" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
-                >
-                  <BarChart2 size={18} /> Stats
-                </button>
-                <button
-                  onClick={() => setView("research")}
-                  className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "research" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
-                >
-                  <Zap size={18} /> Research
-                </button>
-              </div>
-
-              <div className="pb-2 flex gap-2">
-                {view === "stats" && selectedExps.size > 0 && (
-                  <button
-                    onClick={handleDeleteExpsBatch}
-                    className="flex items-center gap-1 text-xs bg-red-600 text-white p-1.5 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
-                  >
-                    <Trash2 size={14} /> Delete selected ({selectedExps.size})
-                  </button>
-                )}
-                {view === "stats" && experiments.length > 0 && (
-                  <button
-                    onClick={handleDeleteAllExperiments}
-                    className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                    title="Delete all experiments"
-                  >
-                    <Trash2 size={14} /> Delete all experiments
-                  </button>
-                )}
-                {impactIds.length > 0 && (
-                  <button
-                    onClick={() => setImpactIds([])}
-                    className="flex items-center gap-1 text-xs bg-orange-50 text-orange-600 p-1.5 px-3 rounded-lg hover:bg-orange-100 transition font-bold"
-                  >
-                    Clear Impact View
-                  </button>
-                )}
-                {links.length > 0 && (
-                  <button
-                    onClick={handleDeleteAllLinks}
-                    className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                    title="Delete all links"
-                  >
-                    <Trash2 size={14} /> Delete all links
-                  </button>
-                )}
-              </div>
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-bold text-gray-900">
+                {project.name}
+              </h1>
+              <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider">
+                Research Mode
+              </span>
             </div>
+            <p className="text-gray-500 mt-1 max-w-2xl">
+              {project.description || "No description"}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {previewLinks && (
+              <button
+                onClick={() => setPreviewLinks(null)}
+                className="mt-4 md:mt-0 flex items-center gap-2 bg-yellow-50 hover:bg-yellow-100 p-2 px-4 rounded transition font-bold text-yellow-700 border border-yellow-200"
+              >
+                <X size={18} /> Remove preview
+              </button>
+            )}
+            <button
+              onClick={handleViewReport}
+              className="mt-4 md:mt-0 flex items-center gap-2 bg-purple-100 hover:bg-purple-200 p-2 px-4 rounded transition font-medium text-purple-800 border border-purple-200"
+            >
+              <TableIcon size={18} /> Academic Report
+            </button>
+            <button
+              onClick={handleExport}
+              className="mt-4 md:mt-0 flex items-center gap-2 bg-gray-100 hover:bg-gray-200 p-2 px-4 rounded transition font-medium text-gray-700"
+            >
+              <Download size={18} /> Export CSV
+            </button>
+          </div>
+        </div>
 
-            <div className="min-h-[500px]">
-              {view === "graph" && (
-                <Graph
-                  nodes={nodes}
-                  edges={edges}
-                  onConnect={onConnect}
-                  onEdgeDelete={onEdgeDelete}
-                  onEdgeAccept={onEdgeAccept}
-                />
-              )}
-              {view === "matrix" && (
-                <TraceabilityMatrix
-                  requirements={requirements}
-                  links={allLinks}
-                  onToggleLink={onToggleLink}
-                  onAcceptLink={onEdgeAccept}
-                />
-              )}
-              {view === "stats" && (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-10">
-                          <Check size={14} />
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Method
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Threshold
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Time (s)
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Links found
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {experiments.map((e) => (
-                        <tr
-                          key={e._id}
-                          className={`hover:bg-gray-50 group ${selectedExps.has(e._id) ? "bg-blue-50/50" : ""}`}
-                        >
-                          <td className="px-4 py-2">
-                            <input
-                              type="checkbox"
-                              checked={selectedExps.has(e._id)}
-                              onChange={() => toggleExpSelect(e._id)}
-                              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                            />
-                          </td>
-                          <td className="px-4 py-2 text-sm text-gray-900 font-medium">
-                            {e.method}
-                          </td>
-                          <td className="px-4 py-2 text-sm text-gray-500">
-                            {e.threshold}
-                          </td>
-                          <td className="px-4 py-2 text-sm text-gray-500">
-                            {e.execution_time.toFixed(4)}
-                          </td>
-                          <td className="px-4 py-2 text-sm text-gray-500">
-                            <span className="bg-gray-100 px-2 py-0.5 rounded-full text-xs font-bold text-gray-600">
-                              {e.link_count}
-                            </span>
-                          </td>
-                          <td className="px-4 py-2 text-right">
-                            <div className="flex justify-end gap-2">
-                              <button
-                                onClick={async () => {
-                                  const response = await tracingApi.getLinks(
-                                    id!,
-                                    e._id,
-                                  );
-                                  setPreviewLinks(response.data);
-                                  setView("graph");
-                                }}
-                                className="flex items-center gap-1 text-xs bg-yellow-50 text-yellow-700 p-1.5 px-3 rounded-lg hover:bg-yellow-100 transition font-bold"
-                                title="View links on graph"
-                              >
-                                <Share2 size={14} /> View
-                              </button>
-                              <button
-                                onClick={() => handleApplyExperiment(e._id)}
-                                className="flex items-center gap-1 text-xs bg-blue-50 text-blue-600 p-1.5 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
-                                title="Make these links permanent"
-                              >
-                                <Check size={14} /> Apply
-                              </button>
-                              <button
-                                onClick={() => handleDeleteExperiment(e._id)}
-                                className="text-gray-400 hover:text-red-600 transition-colors p-1.5"
-                                title="Delete experiment"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+              <div className="flex gap-4 mb-4 border-b overflow-x-auto scrollbar-hide justify-between items-center">
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => setView("graph")}
+                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "graph" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                  >
+                    <Share2 size={18} /> Graph
+                  </button>
+                  <button
+                    onClick={() => setView("matrix")}
+                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "matrix" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                  >
+                    <TableIcon size={18} /> Matrix
+                  </button>
+                  <button
+                    onClick={() => setView("stats")}
+                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "stats" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                  >
+                    <BarChart2 size={18} /> Stats
+                  </button>
+                  <button
+                    onClick={() => setView("research")}
+                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "research" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                  >
+                    <Zap size={18} /> Research
+                  </button>
                 </div>
-              )}
-              {view === "research" && (
-                <ResearchDashboard experiments={experiments} />
-              )}
-            </div>
-          </div>
-        </div>
 
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-              <Upload size={20} /> Data Import
-            </h2>
-            <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-blue-300 transition-colors cursor-pointer relative">
-              <input
-                type="file"
-                onChange={(e) =>
-                  setUploadFile(e.target.files ? e.target.files[0] : null)
-                }
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <div className="flex flex-col items-center">
-                <Upload className="text-gray-400 mb-2" size={32} />
-                <p className="text-sm text-gray-500">
-                  {uploadFile ? uploadFile.name : "Upload artifact (.txt)"}
-                </p>
+                <div className="pb-2 flex gap-2">
+                  {view === "stats" && selectedExps.size > 0 && (
+                    <button
+                      onClick={handleDeleteExpsBatch}
+                      className="flex items-center gap-1 text-xs bg-red-600 text-white p-1.5 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
+                    >
+                      <Trash2 size={14} /> Delete selected ({selectedExps.size})
+                    </button>
+                  )}
+                  {view === "stats" && experiments.length > 0 && (
+                    <button
+                      onClick={handleDeleteAllExperiments}
+                      className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
+                      title="Delete all experiments"
+                    >
+                      <Trash2 size={14} /> Delete all experiments
+                    </button>
+                  )}
+                  {impactIds.length > 0 && (
+                    <button
+                      onClick={() => setImpactIds([])}
+                      className="flex items-center gap-1 text-xs bg-orange-50 text-orange-600 p-1.5 px-3 rounded-lg hover:bg-orange-100 transition font-bold"
+                    >
+                      Clear Impact View
+                    </button>
+                  )}
+                  {links.length > 0 && (
+                    <button
+                      onClick={handleDeleteAllLinks}
+                      className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
+                      title="Delete all links"
+                    >
+                      <Trash2 size={14} /> Delete all links
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-            <button
-              onClick={handleUpload}
-              disabled={!uploadFile}
-              className="mt-4 w-full bg-blue-600 text-white p-2 rounded font-bold disabled:bg-gray-300 hover:bg-blue-700 transition shadow-sm"
-            >
-              Process File
-            </button>
-          </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-              <Zap size={20} /> Scientific Control
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tracing Algorithm
-                </label>
-                <select
-                  value={selectedMethod}
-                  onChange={(e) => setSelectedMethod(e.target.value)}
-                  className="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none"
-                >
-                  <option value="TF-IDF">TF-IDF analysis</option>
-                  <option value="BERT">BERT (Transformer)</option>
-                  <option value="Structural (AOC)">Structural (AOC)</option>
-                  <option value="Structural (RAE)">Structural (RAE)</option>
-                  <option value="Hybrid (BERT+AOC)">
-                    Hybrid (Semantic+Struct)
-                  </option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
-                  <span>Threshold</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={threshold}
-                    onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                    className="w-20 border rounded p-1 text-center font-bold"
+              <div className="min-h-[500px]">
+                {view === "graph" && (
+                  <Graph
+                    nodes={nodes}
+                    edges={edges}
+                    onConnect={onConnect}
+                    onEdgeDelete={onEdgeDelete}
+                    onEdgeAccept={onEdgeAccept}
                   />
-                </label>
-                <input
-                  type="range"
-                  step="0.01"
-                  min="0"
-                  max="1"
-                  value={threshold}
-                  onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                  className="w-full"
-                />
+                )}
+                {view === "matrix" && (
+                  <TraceabilityMatrix
+                    requirements={requirements}
+                    links={allLinks}
+                    onToggleLink={onToggleLink}
+                    onAcceptLink={onEdgeAccept}
+                  />
+                )}
+                {view === "stats" && (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-10">
+                            <Check size={14} />
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Method
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Threshold
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Time (s)
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Links found
+                          </th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {experiments.map((e) => (
+                          <tr
+                            key={e._id}
+                            className={`hover:bg-gray-50 group ${selectedExps.has(e._id) ? "bg-blue-50/50" : ""}`}
+                          >
+                            <td className="px-4 py-2">
+                              <input
+                                type="checkbox"
+                                checked={selectedExps.has(e._id)}
+                                onChange={() => toggleExpSelect(e._id)}
+                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                              />
+                            </td>
+                            <td className="px-4 py-2 text-sm text-gray-900 font-medium">
+                              {e.method}
+                            </td>
+                            <td className="px-4 py-2 text-sm text-gray-500">
+                              {e.threshold}
+                            </td>
+                            <td className="px-4 py-2 text-sm text-gray-500">
+                              {e.execution_time.toFixed(4)}
+                            </td>
+                            <td className="px-4 py-2 text-sm text-gray-500">
+                              <span className="bg-gray-100 px-2 py-0.5 rounded-full text-xs font-bold text-gray-600">
+                                {e.link_count}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2 text-right">
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  onClick={async () => {
+                                    const response = await tracingApi.getLinks(
+                                      id!,
+                                      e._id,
+                                    );
+                                    setPreviewLinks(response.data);
+                                    setView("graph");
+                                  }}
+                                  className="flex items-center gap-1 text-xs bg-yellow-50 text-yellow-700 p-1.5 px-3 rounded-lg hover:bg-yellow-100 transition font-bold"
+                                  title="View links on graph"
+                                >
+                                  <Share2 size={14} /> View
+                                </button>
+                                <button
+                                  onClick={() => handleApplyExperiment(e._id)}
+                                  className="flex items-center gap-1 text-xs bg-blue-50 text-blue-600 p-1.5 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
+                                  title="Make these links permanent"
+                                >
+                                  <Check size={14} /> Apply
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteExperiment(e._id)}
+                                  className="text-gray-400 hover:text-red-600 transition-colors p-1.5"
+                                  title="Delete experiment"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {view === "research" && (
+                  <ResearchDashboard experiments={experiments} />
+                )}
               </div>
-              {selectedMethod === "Hybrid (BERT+AOC)" && (
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
+                <Upload size={20} /> Data Import
+              </h2>
+              <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-blue-300 transition-colors cursor-pointer relative">
+                <input
+                  type="file"
+                  onChange={(e) =>
+                    setUploadFile(e.target.files ? e.target.files[0] : null)
+                  }
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+                <div className="flex flex-col items-center">
+                  <Upload className="text-gray-400 mb-2" size={32} />
+                  <p className="text-sm text-gray-500">
+                    {uploadFile ? uploadFile.name : "Upload artifact (.txt)"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleUpload}
+                disabled={!uploadFile}
+                className="mt-4 w-full bg-blue-600 text-white p-2 rounded font-bold disabled:bg-gray-300 hover:bg-blue-700 transition shadow-sm"
+              >
+                Process File
+              </button>
+            </div>
+
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+              <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
+                <Zap size={20} /> Scientific Control
+              </h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Tracing Algorithm
+                  </label>
+                  <select
+                    value={selectedMethod}
+                    onChange={(e) => setSelectedMethod(e.target.value)}
+                    className="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+                  >
+                    <option value="TF-IDF">TF-IDF analysis</option>
+                    <option value="BERT">BERT (Transformer)</option>
+                    <option value="Structural (AOC)">Structural (AOC)</option>
+                    <option value="Structural (RAE)">Structural (RAE)</option>
+                    <option value="Hybrid (BERT+AOC)">
+                      Hybrid (Semantic+Struct)
+                    </option>
+                  </select>
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
-                    <span>Alpha (Semantic vs Structural)</span>
+                    <span>Threshold</span>
                     <input
                       type="number"
                       step="0.01"
-                      value={alpha}
-                      onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                      value={threshold}
+                      onChange={(e) => setThreshold(parseFloat(e.target.value))}
                       className="w-20 border rounded p-1 text-center font-bold"
                     />
                   </label>
@@ -833,316 +815,261 @@ const ProjectDetails: React.FC = () => {
                     step="0.01"
                     min="0"
                     max="1"
-                    value={alpha}
-                    onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                    value={threshold}
+                    onChange={(e) => setThreshold(parseFloat(e.target.value))}
                     className="w-full"
                   />
                 </div>
-              )}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={handleRunTracing}
-                  className="bg-green-600 text-white p-2 rounded font-bold hover:bg-green-700 transition shadow-sm"
-                >
-                  Run Single
-                </button>
-                <button
-                  onClick={handleBatchRun}
-                  disabled={isBatchRunning}
-                  className="bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition shadow-sm disabled:bg-gray-400"
-                >
-                  {isBatchRunning ? "Running..." : "Batch Run"}
-                </button>
-                <button
-                  onClick={() => { setShowSimulateModal(true); setSimulateResult(null); }}
-                  className="col-span-2 bg-purple-600 text-white p-2 rounded font-bold hover:bg-purple-700 transition shadow-sm"
-                >
-                  Simulate New Requirement Impact
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">
-            Requirement Base{" "}
-            <span className="text-sm font-normal text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
-              {requirements.length}
-            </span>
-          </h2>
-          <div className="flex gap-2">
-            {selectedReqs.size > 0 && (
-              <button
-                onClick={handleDeleteSelected}
-                className="flex items-center gap-1 text-sm bg-red-600 text-white p-2 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
-              >
-                <Trash2 size={16} /> Delete selected ({selectedReqs.size})
-              </button>
-            )}
-            {requirements.length > 0 && (
-              <button
-                onClick={handleDeleteAllRequirements}
-                className="flex items-center gap-1 text-sm bg-red-50 text-red-600 p-2 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                title="Delete all requirements"
-              >
-                <Trash2 size={16} /> Delete All
-              </button>
-            )}
-            <button
-              onClick={() => setShowAddForm(!showAddForm)}
-              className="flex items-center gap-1 text-sm bg-blue-50 text-blue-600 p-2 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
-            >
-              <Plus size={16} /> Add Manually
-            </button>
-          </div>
-        </div>
-
-        {showAddForm && (
-          <form
-            onSubmit={handleAddManual}
-            className="mb-6 p-6 border-2 border-blue-100 rounded-xl bg-blue-50/20 space-y-4"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-              <div className="md:col-span-1">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                  ID
-                </label>
-                <input
-                  className="w-full border p-2 rounded-lg bg-white"
-                  value={newReqCustomId}
-                  onChange={(e) => setNewReqCustomId(e.target.value)}
-                />
-              </div>
-              <div className="md:col-span-1">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                  Category
-                </label>
-                <select
-                  className="w-full border p-2 rounded-lg bg-white"
-                  onChange={(e) =>
-                    ((window as any).newReqCategory = e.target.value)
-                  }
-                >
-                  <option value="Functional">Functional</option>
-                  <option value="Non-functional">Non-functional</option>
-                </select>
-              </div>
-              <div className="md:col-span-4">
-                <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
-                  Text content
-                </label>
-                <input
-                  className="w-full border p-2 rounded-lg bg-white"
-                  value={newReqText}
-                  onChange={(e) => setNewReqText(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="submit"
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold"
-              >
-                Save
-              </button>
-            </div>
-          </form>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {requirements.map((r) => (
-            <div
-              key={r._id}
-              className={`p-4 border rounded-lg transition-all group shadow-sm bg-white relative flex flex-col justify-between ${impactIds.includes(r._id) ? "ring-2 ring-orange-500 bg-orange-50 border-orange-200" : "border-gray-100 hover:border-blue-200"}`}
-            >
-              {editingReqId === r._id ? (
-                <div className="space-y-2">
-                  <input
-                    className="w-full border p-1.5 text-sm font-bold rounded bg-white"
-                    value={editReqCustomId}
-                    onChange={(e) => setEditReqCustomId(e.target.value)}
-                    placeholder="ID"
-                  />
-                  <textarea
-                    className="w-full border p-1.5 text-sm rounded h-28 bg-white"
-                    value={editReqText}
-                    onChange={(e) => setEditReqText(e.target.value)}
-                    placeholder="Requirement text..."
-                  />
-                  <div className="flex justify-end gap-2 pt-1">
-                    <button
-                      onClick={handleUpdateReq}
-                      className="flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-green-700 transition"
-                    >
-                      <Check size={14} /> Save
-                    </button>
-                    <button
-                      onClick={() => setEditingId(null)}
-                      className="flex items-center gap-1 bg-gray-200 text-gray-700 px-3 py-1 rounded text-xs font-bold hover:bg-gray-300 transition"
-                    >
-                      <X size={14} /> Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="absolute top-2 left-2 z-10">
+                {selectedMethod === "Hybrid (BERT+AOC)" && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
+                      <span>Alpha (Semantic vs Structural)</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={alpha}
+                        onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                        className="w-20 border rounded p-1 text-center font-bold"
+                      />
+                    </label>
                     <input
-                      type="checkbox"
-                      checked={selectedReqs.has(r._id)}
-                      onChange={() => toggleSelect(r._id)}
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      type="range"
+                      step="0.01"
+                      min="0"
+                      max="1"
+                      value={alpha}
+                      onChange={(e) => setAlpha(parseFloat(e.target.value))}
+                      className="w-full"
                     />
                   </div>
-                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={() => startEditReq(r)}
-                      className="p-1.5 text-gray-400 hover:text-blue-600"
-                      title="Edit"
-                    >
-                      <Edit2 size={14} />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteReq(r._id)}
-                      className="p-1.5 text-gray-400 hover:text-red-600"
-                      title="Delete"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                  <div className="pl-6">
-                    <div className="font-bold text-blue-600 mb-1 flex justify-between items-center pr-10">
-                      <span>{r.custom_id}</span>
-                      <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${r.category === "Non-functional" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}
-                      >
-                        {r.category}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-gray-400 mb-2">
-                      Priority: {r.priority} | v{r.version}
-                    </div>
-                    <div className="text-sm text-gray-700 leading-relaxed line-clamp-3 group-hover:line-clamp-none">
-                      {r.text}
-                    </div>
-                    <button
-                      onClick={() => analyzeImpact(r._id)}
-                      className="mt-4 text-[10px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 uppercase tracking-widest border border-orange-200 p-1.5 px-3 rounded hover:bg-orange-100 transition-colors"
-                    >
-                      <Share2 size={12} /> Impact Analysis
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-
-      {showSimulateModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                <Zap className="text-purple-600" /> What-If Requirement Simulator
-              </h2>
-              <button onClick={() => setShowSimulateModal(false)} className="text-gray-500 hover:text-gray-800">
-                <X size={24} />
-              </button>
-            </div>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Draft Requirement Text:</label>
-                <textarea
-                  className="w-full border-2 border-purple-100 rounded-lg p-3 h-32 focus:ring-2 focus:ring-purple-500 outline-none"
-                  placeholder="Enter the draft requirement you want to simulate..."
-                  value={simulateText}
-                  onChange={(e) => setSimulateText(e.target.value)}
-                />
-              </div>
-              
-              <button
-                onClick={handleSimulate}
-                disabled={isSimulating || !simulateText.trim()}
-                className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 text-white py-3 rounded-lg font-bold text-lg transition-colors"
-              >
-                {isSimulating ? "Running Hybrid Simulation..." : "Simulate Impact"}
-              </button>
-              
-              {simulateResult && (
-                <div className="mt-6 p-6 bg-purple-50 rounded-xl border border-purple-100 animate-in fade-in">
-                  <h3 className="text-lg font-bold text-purple-900 mb-4">Simulation Results</h3>
-                  
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="bg-white p-4 rounded-lg shadow-sm border border-purple-100 text-center">
-                      <div className="text-3xl font-black text-purple-600">{simulateResult.affected_count}</div>
-                      <div className="text-sm font-bold text-gray-500 uppercase">Affected Candidates</div>
-                    </div>
-                    <div className="bg-white p-4 rounded-lg shadow-sm border border-purple-100 text-center">
-                      <div className="text-3xl font-black text-green-600">{simulateResult.reduction_percentage}%</div>
-                      <div className="text-sm font-bold text-gray-500 uppercase">Search Space Reduction</div>
-                    </div>
-                  </div>
-                  
-                  <p className="text-sm text-purple-800 bg-white p-3 rounded-lg border border-purple-100">
-                    By simulating this requirement using the current Tracing Algorithm constraints (Threshold: {threshold}{selectedMethod === "Hybrid (BERT+AOC)" && `, Alpha: ${alpha}`}), the system automatically reduces the manual verification search space by <strong>{simulateResult.reduction_percentage}%</strong>. The {simulateResult.affected_count} affected candidates have been highlighted in the Graph view.
-                  </p>
-                  
+                )}
+                <div className="grid grid-cols-2 gap-2">
                   <button
-                    onClick={() => setShowSimulateModal(false)}
-                    className="mt-4 w-full bg-white text-purple-700 border-2 border-purple-200 hover:border-purple-300 py-2 rounded-lg font-bold transition-colors"
+                    onClick={handleRunTracing}
+                    className="bg-green-600 text-white p-2 rounded font-bold hover:bg-green-700 transition shadow-sm"
                   >
-                    View Highlights on Graph
+                    Run Single
+                  </button>
+                  <button
+                    onClick={handleBatchRun}
+                    disabled={isBatchRunning}
+                    className="bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition shadow-sm disabled:bg-gray-400"
+                  >
+                    {isBatchRunning ? "Running..." : "Batch Run"}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowSimulateModal(true);
+                      setSimulateResult(null);
+                    }}
+                    className="col-span-2 bg-purple-600 text-white p-2 rounded font-bold hover:bg-purple-700 transition shadow-sm"
+                  >
+                    Simulate New Requirement Impact
                   </button>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
+
+        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-bold text-gray-800">
+              Requirement Base{" "}
+              <span className="text-sm font-normal text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                {requirements.length}
+              </span>
+            </h2>
+            <div className="flex gap-2">
+              {selectedReqs.size > 0 && (
+                <button
+                  onClick={handleDeleteSelected}
+                  className="flex items-center gap-1 text-sm bg-red-600 text-white p-2 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
+                >
+                  <Trash2 size={16} /> Delete selected ({selectedReqs.size})
+                </button>
+              )}
+              {requirements.length > 0 && (
+                <button
+                  onClick={handleDeleteAllRequirements}
+                  className="flex items-center gap-1 text-sm bg-red-50 text-red-600 p-2 px-3 rounded-lg hover:bg-red-100 transition font-bold"
+                  title="Delete all requirements"
+                >
+                  <Trash2 size={16} /> Delete All
+                </button>
+              )}
+              <button
+                onClick={() => setShowAddForm(!showAddForm)}
+                className="flex items-center gap-1 text-sm bg-blue-50 text-blue-600 p-2 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
+              >
+                <Plus size={16} /> Add Manually
+              </button>
+            </div>
+          </div>
+
+          {showAddForm && (
+            <form
+              onSubmit={handleAddManual}
+              className="mb-6 p-6 border-2 border-blue-100 rounded-xl bg-blue-50/20 space-y-4"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                    ID
+                  </label>
+                  <input
+                    className="w-full border p-2 rounded-lg bg-white"
+                    value={newReqCustomId}
+                    onChange={(e) => setNewReqCustomId(e.target.value)}
+                  />
+                </div>
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                    Category
+                  </label>
+                  <select
+                    className="w-full border p-2 rounded-lg bg-white"
+                    onChange={(e) =>
+                      ((window as any).newReqCategory = e.target.value)
+                    }
+                  >
+                    <option value="Functional">Functional</option>
+                    <option value="Non-functional">Non-functional</option>
+                  </select>
+                </div>
+                <div className="md:col-span-4">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                    Text content
+                  </label>
+                  <input
+                    className="w-full border p-2 rounded-lg bg-white"
+                    value={newReqText}
+                    onChange={(e) => setNewReqText(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {requirements.map((r) => (
+              <div
+                key={r._id}
+                className={`p-4 border rounded-lg transition-all group shadow-sm bg-white relative flex flex-col justify-between ${impactIds.includes(r._id) ? "ring-2 ring-orange-500 bg-orange-50 border-orange-200" : "border-gray-100 hover:border-blue-200"}`}
+              >
+                {editingReqId === r._id ? (
+                  <div className="space-y-2">
+                    <input
+                      className="w-full border p-1.5 text-sm font-bold rounded bg-white"
+                      value={editReqCustomId}
+                      onChange={(e) => setEditReqCustomId(e.target.value)}
+                      placeholder="ID"
+                    />
+                    <textarea
+                      className="w-full border p-1.5 text-sm rounded h-28 bg-white"
+                      value={editReqText}
+                      onChange={(e) => setEditReqText(e.target.value)}
+                      placeholder="Requirement text..."
+                    />
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        onClick={handleUpdateReq}
+                        className="flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded text-xs font-bold hover:bg-green-700 transition"
+                      >
+                        <Check size={14} /> Save
+                      </button>
+                      <button
+                        onClick={() => setEditingId(null)}
+                        className="flex items-center gap-1 bg-gray-200 text-gray-700 px-3 py-1 rounded text-xs font-bold hover:bg-gray-300 transition"
+                      >
+                        <X size={14} /> Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="absolute top-2 left-2 z-10">
+                      <input
+                        type="checkbox"
+                        checked={selectedReqs.has(r._id)}
+                        onChange={() => toggleSelect(r._id)}
+                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                    </div>
+                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => startEditReq(r)}
+                        className="p-1.5 text-gray-400 hover:text-blue-600"
+                        title="Edit"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteReq(r._id)}
+                        className="p-1.5 text-gray-400 hover:text-red-600"
+                        title="Delete"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                    <div className="pl-6">
+                      <div className="font-bold text-blue-600 mb-1 flex justify-between items-center pr-10">
+                        <span>{r.custom_id}</span>
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${r.category === "Non-functional" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}
+                        >
+                          {r.category}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-gray-400 mb-2">
+                        Priority: {r.priority} | v{r.version}
+                      </div>
+                      <div className="text-sm text-gray-700 leading-relaxed line-clamp-3 group-hover:line-clamp-none">
+                        {r.text}
+                      </div>
+                      <button
+                        onClick={() => analyzeImpact(r._id)}
+                        className="mt-4 text-[10px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 uppercase tracking-widest border border-orange-200 p-1.5 px-3 rounded hover:bg-orange-100 transition-colors"
+                      >
+                        <Share2 size={12} /> Impact Analysis
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {showSimulateModal && (
+        <SimulateImpactModal
+          onClose={() => setShowSimulateModal(false)}
+          simulateText={simulateText}
+          setSimulateText={setSimulateText}
+          handleSimulate={handleSimulate}
+          isSimulating={isSimulating}
+          simulateResult={simulateResult}
+          threshold={threshold}
+          selectedMethod={selectedMethod}
+          alpha={alpha}
+        />
       )}
 
       {showReportModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl h-[90vh] flex flex-col">
-            <div className="flex justify-between items-center p-6 border-b">
-              <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                <TableIcon className="text-blue-600" /> Academic Report Results (DSTU 3008:2015)
-              </h2>
-              <button onClick={() => setShowReportModal(false)} className="text-gray-500 hover:text-gray-800">
-                <X size={24} />
-              </button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto p-6 bg-gray-50">
-              <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800 bg-white p-6 rounded-lg border shadow-sm leading-relaxed">
-                {reportContent}
-              </pre>
-            </div>
-            
-            <div className="p-4 border-t bg-gray-100 flex justify-end">
-              <button
-                onClick={() => {
-                  const blob = new Blob([reportContent], { type: "text/markdown" });
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "EXPERIMENT_RESULTS.md";
-                  a.click();
-                  window.URL.revokeObjectURL(url);
-                }}
-                className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded font-bold hover:bg-blue-700 transition-colors"
-              >
-                <Download size={18} /> Download Markdown
-              </button>
-            </div>
-          </div>
-        </div>
+        <AcademicReportModal
+          onClose={() => setShowReportModal(false)}
+          reportContent={reportContent}
+        />
       )}
     </>
   );
