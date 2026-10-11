@@ -5,7 +5,7 @@ import Register from "./pages/Register";
 import Projects from "./pages/Projects";
 import ProjectDetails from "./pages/ProjectDetails";
 import "./App.css";
-import { LogOut, Folders, GitPullRequestIcon } from "lucide-react";
+import { LogOut, Folders, GitPullRequestIcon, FlaskConical } from "lucide-react";
 
 const Defense = lazy(() => import("./pages/Defense"));
 
@@ -60,7 +60,14 @@ function App() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link to="/defense" className="px-3 py-2 text-sm font-bold text-blue-700 rounded-lg bg-blue-50 hover:bg-blue-100">Демонстрація захисту</Link>
+            <Link
+              to="/benchmark"
+              className="flex items-center gap-2 px-3.5 py-1.5 text-sm font-bold text-blue-700 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 transition shadow-sm"
+              title="Експериментальний бенчмарк алгоритмів трасування"
+            >
+              <FlaskConical size={16} className="text-blue-600" />
+              <span>Експериментальний бенчмарк</span>
+            </Link>
             {isLoggedIn ? (
               <div className="flex items-center gap-3">
                 <div className="h-8 w-[1px] bg-gray-200 mx-2 hidden md:block"></div>
@@ -93,7 +100,15 @@ function App() {
 
         <main className="container mx-auto px-4 py-8 flex-1">
           <Routes>
-            <Route path="/defense" element={<Suspense fallback={<p role="status">Завантаження демонстрації…</p>}><Defense /></Suspense>} />
+            <Route
+              path="/benchmark"
+              element={
+                <Suspense fallback={<p role="status" className="p-8 text-center text-gray-500">Завантаження дослідницького бенчмарку…</p>}>
+                  <Defense />
+                </Suspense>
+              }
+            />
+            <Route path="/defense" element={<Navigate to="/benchmark" replace />} />
             <Route
               path="/login"
               element={<Login onLogin={(t) => setToken(t)} />}

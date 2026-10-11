@@ -416,6 +416,11 @@ const ProjectDetails: React.FC = () => {
     });
   }, [requirements, impactIds]);
 
+  const groundTruthCount = useMemo(
+    () => (links || []).filter((l) => l.is_manual).length,
+    [links]
+  );
+
   const onConnect = async (params: any) => {
     try {
       await tracingApi.addManualLink(id!, {
@@ -524,72 +529,89 @@ const ProjectDetails: React.FC = () => {
   return (
     <>
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+        <div className="flex flex-col md:flex-row justify-between items-start bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-bold text-gray-900">
+              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
                 {project.name}
               </h1>
-              <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-bold uppercase tracking-wider">
-                Research Mode
+              <span className="bg-blue-100 text-blue-700 text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                Робочий проєкт
               </span>
             </div>
-            <p className="text-gray-500 mt-1 max-w-2xl">
-              {project.description || "No description"}
+            <p className="text-gray-500 mt-1 max-w-2xl text-xs md:text-sm">
+              {project.description || "Опис відсутній"}
             </p>
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <span className="bg-gray-100 text-gray-700 text-xs px-2.5 py-1 rounded-full font-bold">
+                Вимог: {requirements.length}
+              </span>
+              <span className="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-bold">
+                Зв'язків у графі: {links.length}
+              </span>
+              {groundTruthCount > 0 ? (
+                <span className="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-extrabold flex items-center gap-1 shadow-2xs">
+                  <Check size={12} /> Ground Truth активний ({groundTruthCount} еталонних пар)
+                </span>
+              ) : (
+                <span className="bg-amber-50 text-amber-800 text-xs px-2.5 py-1 rounded-full font-medium">
+                  Без еталонної розмітки Ground Truth
+                </span>
+              )}
+            </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 mt-4 md:mt-0">
             {previewLinks && (
               <button
                 onClick={() => setPreviewLinks(null)}
-                className="mt-4 md:mt-0 flex items-center gap-2 bg-yellow-50 hover:bg-yellow-100 p-2 px-4 rounded transition font-bold text-yellow-700 border border-yellow-200"
+                className="flex items-center gap-1.5 bg-yellow-50 hover:bg-yellow-100 p-2 px-3.5 rounded-lg transition font-bold text-yellow-700 border border-yellow-200 text-xs"
               >
-                <X size={18} /> Remove preview
+                <X size={15} /> Скинути попередній перегляд
               </button>
             )}
             <button
               onClick={handleViewReport}
-              className="mt-4 md:mt-0 flex items-center gap-2 bg-purple-100 hover:bg-purple-200 p-2 px-4 rounded transition font-medium text-purple-800 border border-purple-200"
+              className="flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 p-2 px-3.5 rounded-lg transition font-bold text-purple-800 border border-purple-200 text-xs"
             >
-              <TableIcon size={18} /> Academic Report
+              <TableIcon size={15} /> Звіт (ДСТУ 3008)
             </button>
             <button
               onClick={handleExport}
-              className="mt-4 md:mt-0 flex items-center gap-2 bg-gray-100 hover:bg-gray-200 p-2 px-4 rounded transition font-medium text-gray-700"
+              className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 p-2 px-3.5 rounded-lg transition font-bold text-gray-700 text-xs"
             >
-              <Download size={18} /> Export CSV
+              <Download size={15} /> Експорт CSV
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
               <div className="flex gap-4 mb-4 border-b overflow-x-auto scrollbar-hide justify-between items-center">
-                <div className="flex gap-4">
+                <div className="flex gap-2 sm:gap-4">
                   <button
                     onClick={() => setView("graph")}
-                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "graph" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                    className={`pb-2 px-3 flex items-center gap-2 whitespace-nowrap transition-all text-xs sm:text-sm ${view === "graph" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700 font-medium"}`}
                   >
-                    <Share2 size={18} /> Graph
+                    <Share2 size={16} /> Граф зв'язків
                   </button>
                   <button
                     onClick={() => setView("matrix")}
-                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "matrix" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                    className={`pb-2 px-3 flex items-center gap-2 whitespace-nowrap transition-all text-xs sm:text-sm ${view === "matrix" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700 font-medium"}`}
                   >
-                    <TableIcon size={18} /> Matrix
+                    <TableIcon size={16} /> Матриця RTM
                   </button>
                   <button
                     onClick={() => setView("stats")}
-                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "stats" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                    className={`pb-2 px-3 flex items-center gap-2 whitespace-nowrap transition-all text-xs sm:text-sm ${view === "stats" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700 font-medium"}`}
                   >
-                    <BarChart2 size={18} /> Stats
+                    <BarChart2 size={16} /> Історія запусків ({experiments.length})
                   </button>
                   <button
                     onClick={() => setView("research")}
-                    className={`pb-2 px-4 flex items-center gap-2 whitespace-nowrap transition-all ${view === "research" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"}`}
+                    className={`pb-2 px-3 flex items-center gap-2 whitespace-nowrap transition-all text-xs sm:text-sm ${view === "research" ? "border-b-2 border-blue-600 text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700 font-medium"}`}
                   >
-                    <Zap size={18} /> Research
+                    <Zap size={16} /> Науковий аналіз
                   </button>
                 </div>
 
@@ -599,16 +621,16 @@ const ProjectDetails: React.FC = () => {
                       onClick={handleDeleteExpsBatch}
                       className="flex items-center gap-1 text-xs bg-red-600 text-white p-1.5 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
                     >
-                      <Trash2 size={14} /> Delete selected ({selectedExps.size})
+                      <Trash2 size={14} /> Видалити обрані ({selectedExps.size})
                     </button>
                   )}
                   {view === "stats" && experiments.length > 0 && (
                     <button
                       onClick={handleDeleteAllExperiments}
                       className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                      title="Delete all experiments"
+                      title="Видалити всі експерименти"
                     >
-                      <Trash2 size={14} /> Delete all experiments
+                      <Trash2 size={14} /> Видалити всі
                     </button>
                   )}
                   {impactIds.length > 0 && (
@@ -616,16 +638,16 @@ const ProjectDetails: React.FC = () => {
                       onClick={() => setImpactIds([])}
                       className="flex items-center gap-1 text-xs bg-orange-50 text-orange-600 p-1.5 px-3 rounded-lg hover:bg-orange-100 transition font-bold"
                     >
-                      Clear Impact View
+                      Скинути підсвітку впливу
                     </button>
                   )}
                   {links.length > 0 && (
                     <button
                       onClick={handleDeleteAllLinks}
                       className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-1.5 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                      title="Delete all links"
+                      title="Видалити всі зв'язки"
                     >
-                      <Trash2 size={14} /> Delete all links
+                      <Trash2 size={14} /> Очистити зв'язки
                     </button>
                   )}
                 </div>
@@ -748,123 +770,124 @@ const ProjectDetails: React.FC = () => {
           </div>
 
           <div className="space-y-6">
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-              <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-                <Upload size={20} /> Data Import
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
+              <h2 className="text-lg font-bold flex items-center gap-2 text-gray-800">
+                <Upload size={18} className="text-blue-600" /> Імпорт специфікацій
               </h2>
-              <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-blue-300 transition-colors cursor-pointer relative">
+              <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-blue-300 transition-colors cursor-pointer relative bg-gray-50/50">
                 <input
                   type="file"
+                  accept=".txt,.json"
                   onChange={(e) =>
                     setUploadFile(e.target.files ? e.target.files[0] : null)
                   }
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
                 <div className="flex flex-col items-center">
-                  <Upload className="text-gray-400 mb-2" size={32} />
-                  <p className="text-sm text-gray-500">
-                    {uploadFile ? uploadFile.name : "Upload artifact (.txt)"}
+                  <Upload className="text-gray-400 mb-2" size={28} />
+                  <p className="text-xs text-gray-600 font-medium">
+                    {uploadFile ? uploadFile.name : "Завантажити артефакти (.txt або .json)"}
+                  </p>
+                  <p className="text-[10px] text-gray-400 mt-1">
+                    Підтримуються як текстові файли, так і JSON-набори з Ground Truth
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleUpload}
                 disabled={!uploadFile}
-                className="mt-4 w-full bg-blue-600 text-white p-2 rounded font-bold disabled:bg-gray-300 hover:bg-blue-700 transition shadow-sm"
+                className="w-full bg-blue-600 text-white p-2.5 rounded-lg font-bold disabled:bg-gray-300 hover:bg-blue-700 transition shadow-sm text-sm"
               >
-                Process File
+                Обробити та імпортувати
               </button>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-              <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-gray-800">
-                <Zap size={20} /> Scientific Control
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
+              <h2 className="text-lg font-bold flex items-center gap-2 text-gray-800">
+                <Zap size={18} className="text-blue-600" /> Параметри трасування
               </h2>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Tracing Algorithm
+                  <label className="block text-xs font-bold text-gray-700 mb-1 uppercase">
+                    Алгоритм трасування
                   </label>
                   <select
                     value={selectedMethod}
                     onChange={(e) => setSelectedMethod(e.target.value)}
-                    className="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
                   >
-                    <option value="TF-IDF">TF-IDF analysis</option>
-                    <option value="BERT">BERT (Transformer)</option>
-                    <option value="Structural (AOC)">Structural (AOC)</option>
-                    <option value="Structural (RAE)">Structural (RAE)</option>
-                    <option value="Hybrid (BERT+AOC)">
-                      Hybrid (Semantic+Struct)
-                    </option>
+                    <option value="Hybrid (BERT+AOC)">Гібридний (BERT + AOC двоконтурний)</option>
+                    <option value="Structural (AOC)">Структурний (AOC компонентний)</option>
+                    <option value="Structural (RAE)">Структурний (RAE рольовий)</option>
+                    <option value="BERT">Семантичний (Sentence-BERT MiniLM)</option>
+                    <option value="TF-IDF">Лексичний (TF-IDF частотний)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
-                    <span>Threshold</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={threshold}
-                      onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                      className="w-20 border rounded p-1 text-center font-bold"
-                    />
+                  <label className="block text-xs font-bold text-gray-700 mb-1 flex justify-between items-center uppercase">
+                    <span>Поріг чутливості (τ)</span>
+                    <span className="font-mono text-sm font-black text-blue-700">{threshold.toFixed(2)}</span>
                   </label>
                   <input
                     type="range"
                     step="0.01"
-                    min="0"
-                    max="1"
+                    min="0.05"
+                    max="0.95"
                     value={threshold}
                     onChange={(e) => setThreshold(parseFloat(e.target.value))}
-                    className="w-full"
+                    className="w-full accent-blue-600"
                   />
+                  <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                    <span>0.05 (повнота)</span>
+                    <span>0.95 (точність)</span>
+                  </div>
                 </div>
                 {selectedMethod === "Hybrid (BERT+AOC)" && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
-                      <span>Alpha (Semantic vs Structural)</span>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={alpha}
-                        onChange={(e) => setAlpha(parseFloat(e.target.value))}
-                        className="w-20 border rounded p-1 text-center font-bold"
-                      />
+                    <label className="block text-xs font-bold text-gray-700 mb-1 flex justify-between items-center uppercase">
+                      <span>Баланс: Семантика / Структура (α)</span>
+                      <span className="font-mono text-sm font-black text-indigo-700">{alpha.toFixed(2)}</span>
                     </label>
                     <input
                       type="range"
-                      step="0.01"
+                      step="0.05"
                       min="0"
                       max="1"
                       value={alpha}
                       onChange={(e) => setAlpha(parseFloat(e.target.value))}
-                      className="w-full"
+                      className="w-full accent-indigo-600"
                     />
+                    <div className="flex justify-between text-[10px] text-gray-400 mt-0.5">
+                      <span>0.0 (лише AOC)</span>
+                      <span>0.6 (рекомендований)</span>
+                      <span>1.0 (лише BERT)</span>
+                    </div>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 pt-1">
                   <button
                     onClick={handleRunTracing}
-                    className="bg-green-600 text-white p-2 rounded font-bold hover:bg-green-700 transition shadow-sm"
+                    className="bg-emerald-600 text-white p-2.5 rounded-lg font-bold hover:bg-emerald-700 transition shadow-sm text-sm"
                   >
-                    Run Single
+                    Запуск алгоритму
                   </button>
                   <button
                     onClick={handleBatchRun}
                     disabled={isBatchRunning}
-                    className="bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition shadow-sm disabled:bg-gray-400"
+                    className="bg-blue-600 text-white p-2.5 rounded-lg font-bold hover:bg-blue-700 transition shadow-sm disabled:bg-gray-400 text-sm"
+                    title="Запустити всі 5 алгоритмів для порівняння"
                   >
-                    {isBatchRunning ? "Running..." : "Batch Run"}
+                    {isBatchRunning ? "Обчислення…" : "Пакетне порівняння"}
                   </button>
                   <button
                     onClick={() => {
                       setShowSimulateModal(true);
                       setSimulateResult(null);
                     }}
-                    className="col-span-2 bg-purple-600 text-white p-2 rounded font-bold hover:bg-purple-700 transition shadow-sm"
+                    className="col-span-2 bg-purple-600 text-white p-2.5 rounded-lg font-bold hover:bg-purple-700 transition shadow-sm text-sm flex items-center justify-center gap-2"
                   >
-                    Simulate New Requirement Impact
+                    <Zap size={16} />
+                    <span>Симуляція впливу нової вимоги</span>
                   </button>
                 </div>
               </div>
@@ -872,11 +895,11 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-gray-800">
-              Requirement Base{" "}
-              <span className="text-sm font-normal text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+            <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+              <span>База специфікацій вимог</span>
+              <span className="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-full">
                 {requirements.length}
               </span>
             </h2>
@@ -884,25 +907,25 @@ const ProjectDetails: React.FC = () => {
               {selectedReqs.size > 0 && (
                 <button
                   onClick={handleDeleteSelected}
-                  className="flex items-center gap-1 text-sm bg-red-600 text-white p-2 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
+                  className="flex items-center gap-1 text-xs bg-red-600 text-white p-2 px-3 rounded-lg hover:bg-red-700 transition font-bold shadow-sm"
                 >
-                  <Trash2 size={16} /> Delete selected ({selectedReqs.size})
+                  <Trash2 size={14} /> Видалити обрані ({selectedReqs.size})
                 </button>
               )}
               {requirements.length > 0 && (
                 <button
                   onClick={handleDeleteAllRequirements}
-                  className="flex items-center gap-1 text-sm bg-red-50 text-red-600 p-2 px-3 rounded-lg hover:bg-red-100 transition font-bold"
-                  title="Delete all requirements"
+                  className="flex items-center gap-1 text-xs bg-red-50 text-red-600 p-2 px-3 rounded-lg hover:bg-red-100 transition font-bold"
+                  title="Видалити всі вимоги"
                 >
-                  <Trash2 size={16} /> Delete All
+                  <Trash2 size={14} /> Видалити всі
                 </button>
               )}
               <button
                 onClick={() => setShowAddForm(!showAddForm)}
-                className="flex items-center gap-1 text-sm bg-blue-50 text-blue-600 p-2 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
+                className="flex items-center gap-1 text-xs bg-blue-50 text-blue-600 p-2 px-3 rounded-lg hover:bg-blue-100 transition font-bold"
               >
-                <Plus size={16} /> Add Manually
+                <Plus size={14} /> Додати вручну
               </button>
             </div>
           </div>

@@ -14,8 +14,8 @@ const AcademicReportModal: React.FC<AcademicReportModalProps> = ({
     <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center p-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl h-[90vh] flex flex-col">
         <div className="flex justify-between items-center p-6 border-b">
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <TableIcon className="text-blue-600" /> Academic Report Results (DSTU 3008:2015)
+          <h2 className="text-xl font-black text-gray-800 flex items-center gap-2">
+            <TableIcon className="text-blue-600" /> Науковий аналітичний звіт експериментів (ДСТУ 3008:2015)
           </h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-800">
             <X size={24} />
@@ -39,9 +39,9 @@ const AcademicReportModal: React.FC<AcademicReportModalProps> = ({
               a.click();
               window.URL.revokeObjectURL(url);
             }}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded font-bold hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-sm text-sm"
           >
-            <Download size={18} /> Download Markdown
+            <Download size={18} /> Завантажити звіт у форматі Markdown
           </button>
         </div>
       </div>

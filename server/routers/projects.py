@@ -18,6 +18,91 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 async def create_project(project: schemas.ProjectCreate, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     return await projects_crud.create_project(db, project.name, project.description, current_user.id)
 
+@router.post("/preset/{preset_name}", response_model=schemas.ProjectOut)
+async def create_preset_project(preset_name: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Ініціалізація еталонного наукового проєкту (Ground Truth) з каліброваного набору."""
+    import os, json
+    
+    file_map = {
+        "dataset-m": "dataset_m.json",
+        "dataset-s": "dataset_s.json",
+        "dataset-eng": "dataset_eng.json",
+        "dataset-rent": "dataset_rent.json"
+    }
+    filename = file_map.get(preset_name.lower())
+    if not filename:
+        raise HTTPException(status_code=400, detail="Невідомий пресет. Доступні: dataset-m, dataset-s, dataset-eng, dataset-rent")
+        
+    preset_path = os.path.join(os.path.dirname(__file__), "..", "experiments", "data", filename)
+    if not os.path.exists(preset_path):
+        raise HTTPException(status_code=404, detail="Файл даних бенчмарку не знайдено")
+        
+    with open(preset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+        
+    p_title = data.get("metadata", {}).get("title") or data.get("name") or f"Бенчмарк {preset_name.upper()}"
+    p_desc = data.get("metadata", {}).get("description") or data.get("description") or "Еталонний набір вимог з розміткою Ground Truth"
+    
+    project = await projects_crud.create_project(db, p_title, p_desc, current_user.id)
+    
+    cid_to_req = {}
+    db_reqs = []
+    for r in data.get("requirements", []):
+        cid = r.get("id")
+        text = r.get("text", "")
+        comp = r.get("component") or "Functional"
+        
+        struct = {}
+        if "aoc" in r: struct["aoc"] = r["aoc"]
+        if "rae" in r: struct["rae"] = r["rae"]
+        struct_json = json.dumps(struct, ensure_ascii=False) if struct else None
+        
+        req = Requirement(
+            custom_id=cid,
+            text=text,
+            project_id=project.id,
+            file_name=filename,
+            category=comp,
+            priority="Medium",
+            structured_data=struct_json
+        )
+        db_reqs.append(req)
+        
+    db.add_all(db_reqs)
+    await db.flush()
+    
+    for req in db_reqs:
+        cid_to_req[req.custom_id] = req
+        
+    gt_pairs = data.get("ground_truth_pairs", [])
+    db_links = []
+    seen = set()
+    for pair in gt_pairs:
+        if len(pair) == 2:
+            u_id, v_id = pair[0], pair[1]
+            u_req = cid_to_req.get(u_id)
+            v_req = cid_to_req.get(v_id)
+            if u_req and v_req:
+                norm = (min(u_req.id, v_req.id), max(u_req.id, v_req.id))
+                if norm not in seen:
+                    seen.add(norm)
+                    db_links.append(Link(
+                        source_id=u_req.id,
+                        target_id=v_req.id,
+                        similarity_score=1.0,
+                        method="Ground Truth",
+                        project_id=project.id,
+                        is_manual=True,
+                        experiment_id=None
+                    ))
+                    
+    if db_links:
+        db.add_all(db_links)
+        
+    await db.commit()
+    await db.refresh(project)
+    return project
+
 @router.get("/", response_model=List[schemas.ProjectOut])
 async def get_projects(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     return await projects_crud.get_projects(db, current_user.id)
@@ -80,7 +165,68 @@ async def upload_artifacts(project_id: str, file: UploadFile = File(...), db: As
             text = content.decode("cp1251")
         except UnicodeDecodeError:
             raise HTTPException(status_code=400, detail="Cannot read file. Please use UTF-8 or CP1251 encoding")
-    
+
+    # Якщо завантажено файл JSON бенчмарку (наприклад, dataset_m.json або експорт)
+    if file.filename.endswith(".json") or text.strip().startswith("{"):
+        import json
+        try:
+            data = json.loads(text)
+            reqs_data = data.get("requirements", [])
+            cid_to_req = {}
+            db_reqs = []
+            for r in reqs_data:
+                cid = r.get("id") or f"REQ-{len(db_reqs)+1:03d}"
+                r_text = r.get("text", "")
+                comp = r.get("component") or "Functional"
+                struct = {}
+                if "aoc" in r: struct["aoc"] = r["aoc"]
+                if "rae" in r: struct["rae"] = r["rae"]
+                struct_json = json.dumps(struct, ensure_ascii=False) if struct else None
+                req = Requirement(
+                    custom_id=cid,
+                    text=r_text,
+                    project_id=project_id,
+                    file_name=file.filename,
+                    category=comp,
+                    priority="Medium",
+                    structured_data=struct_json
+                )
+                db_reqs.append(req)
+                
+            if db_reqs:
+                db.add_all(db_reqs)
+                await db.flush()
+                for req in db_reqs:
+                    cid_to_req[req.custom_id] = req
+                    
+            gt_pairs = data.get("ground_truth_pairs", [])
+            db_links = []
+            seen = set()
+            for pair in gt_pairs:
+                if len(pair) == 2:
+                    u_id, v_id = pair[0], pair[1]
+                    u_req = cid_to_req.get(u_id)
+                    v_req = cid_to_req.get(v_id)
+                    if u_req and v_req:
+                        norm = (min(u_req.id, v_req.id), max(u_req.id, v_req.id))
+                        if norm not in seen:
+                            seen.add(norm)
+                            db_links.append(Link(
+                                source_id=u_req.id,
+                                target_id=v_req.id,
+                                similarity_score=1.0,
+                                method="Ground Truth",
+                                project_id=project_id,
+                                is_manual=True,
+                                experiment_id=None
+                            ))
+            if db_links:
+                db.add_all(db_links)
+            await db.commit()
+            return {"message": f"Успішно імпортовано {len(db_reqs)} вимог та {len(db_links)} еталонних зв'язків (Ground Truth)"}
+        except json.JSONDecodeError:
+            pass
+
     lines = text.split("\n")
     reqs = []
     

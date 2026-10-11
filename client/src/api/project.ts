@@ -4,6 +4,8 @@ export const projectApi = {
   getProjects: () => api.get("/projects/"),
   getProject: (id: string) => api.get(`/projects/${id}`),
   createProject: (data: any) => api.post("/projects/", data),
+  createPresetProject: (presetName: string) =>
+    api.post(`/projects/preset/${presetName}`),
   updateProject: (id: string, data: any) => api.put(`/projects/${id}`, data),
   deleteProject: (id: string) => api.delete(`/projects/${id}`),
   uploadArtifacts: (id: string, file: File) => {
