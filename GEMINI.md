@@ -23,9 +23,9 @@
      - **Series 1:** A/B comparison (TF-IDF, BERT, Struct AOC, Struct RAE, Hybrid BERT+AOC).
      - **Series 2:** Hyperparameter sweeps ($\tau \in [0.10, 0.90]$, $\alpha \in [0.0, 1.0]$).
      - **Series 3:** Impact Analysis simulation ($IDA=100\%$, 50% candidate reduction).
-     - **Series 4:** Subsystem clustering & cross-cutting requirements detection ($ARI=0.848$).
+     - **Series 4:** Subsystem clustering & cross-cutting requirements detection ($ARI=0.514$ on M-prepared, $ARI=0.397$ on M-auto).
      - **Series 5:** Scalability & latency stress testing ($N \in [20, 300]$).
-   - Dual-mode data loading: Calibrated benchmark (`dataset_m.json`) vs raw extractor (`--raw`).
+   - Dual-mode data evaluation: Calibrated benchmark (prepared fields) vs automatic extractor (auto).
    - Automated report generation conforming to DSTU 3008:2015: `server/experiments/results/EXPERIMENT_RESULTS.md`.
 
 2. **Schema & Tracing Fixes:**
@@ -80,9 +80,6 @@ uvicorn main:app --reload --port 8000
 cd client
 npm run dev
 
-# Run scientific experiment benchmark suite (calibrated)
-python -m server.experiments.run_all
-
-# Run experiments purely on raw text files with dynamic extraction
-python -m server.experiments.run_all --raw
+# Run scientific experiment benchmark suite (calibrated & auto protocols)
+python server/experiments/run_all.py
 ```

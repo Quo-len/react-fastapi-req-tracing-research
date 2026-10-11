@@ -366,39 +366,253 @@ async def get_impact_analysis(project_id: str, requirement_id: str, db: AsyncSes
     return {"requirement_id": requirement_id, "affected_requirements": list(affected_ids), "links_count": len(links)}
 
 from pydantic import BaseModel
+from typing import Optional
+import json
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+from logic.structuring import structure_requirement
+
 class SimulateRequest(BaseModel):
     text: str
-    threshold: float
+    threshold: float = 0.45
     alpha: float = 0.60
+    component: Optional[str] = None
+    target_requirement_id: Optional[str] = None
 
 @router.post("/{project_id}/impact/simulate")
 async def simulate_impact(project_id: str, payload: SimulateRequest, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """
+    Directional impact analysis (S_impact, Formula 2.7):
+    Simulates either adding a new requirement or modifying an existing requirement.
+    Uses sentence-level semantics + AOC field embeddings (DirectEnt, GuardLink, ActSim)
+    with intra-component and inter-component gating.
+    """
     project = await projects_crud.get_project(db, project_id, current_user.id)
-    if not project: raise HTTPException(status_code=404, detail="Project not found")
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
     
     reqs = await requirements_crud.get_requirements(db, project_id)
     if not reqs:
-        return {"affected_requirements": [], "reduction_percentage": 0}
+        return {
+            "affected_requirements": [],
+            "affected_details": [],
+            "reduction_percentage": 0.0,
+            "total_requirements": 0,
+            "affected_count": 0,
+            "structured_aoc": {},
+            "mode": "addition"
+        }
         
-    dummy_req = Requirement(id="SIMULATED", custom_id="SIM-1", text=payload.text, file_name="sim", project_id=project_id)
+    # If modifying an existing requirement, filter out that target from candidates
+    candidates = [r for r in reqs if str(r.id) != str(payload.target_requirement_id) and str(r.custom_id) != str(payload.target_requirement_id)]
+    if not candidates:
+        return {
+            "affected_requirements": [],
+            "affected_details": [],
+            "reduction_percentage": 0.0,
+            "total_requirements": len(reqs),
+            "affected_count": 0,
+            "structured_aoc": structure_requirement(payload.text),
+            "mode": "modification" if payload.target_requirement_id else "addition"
+        }
+
+    # 1. Structure the simulated requirement text
+    sim_aoc = structure_requirement(payload.text)
+    sim_component = payload.component
+    if not sim_component and payload.target_requirement_id:
+        for r in reqs:
+            if str(r.id) == str(payload.target_requirement_id) or str(r.custom_id) == str(payload.target_requirement_id):
+                sim_component = r.category or r.file_name or "General"
+                break
+    if not sim_component:
+        sim_component = "General"
+
+    # 2. Compute BERT semantic embeddings
+    bert_model = tracing.get_bert_model()
+    cand_texts = [r.text for r in candidates]
+    all_texts = cand_texts + [payload.text]
+    text_embs = bert_model.encode(all_texts, show_progress_bar=False)
+    sim_text_emb = text_embs[-1:]
+    cand_text_embs = text_embs[:-1]
+    bert_sims = cosine_similarity(sim_text_emb, cand_text_embs)[0]
+
+    # 3. Extract or parse AOC fields for all candidates
+    cand_aocs = []
+    for r in candidates:
+        aoc_data = None
+        if r.structured_data:
+            try:
+                aoc_data = json.loads(r.structured_data)
+            except Exception:
+                pass
+        if not aoc_data or not isinstance(aoc_data, dict):
+            aoc_data = structure_requirement(r.text)
+        cand_aocs.append(aoc_data)
+
+    cand_actions = [a.get("action", "") or "" for a in cand_aocs]
+    cand_objects = [a.get("object", "") or "" for a in cand_aocs]
+    cand_conditions = [a.get("condition", "") or "" for a in cand_aocs]
+
+    sim_act = sim_aoc.get("action", "") or ""
+    sim_obj = sim_aoc.get("object", "") or ""
+    sim_cond = sim_aoc.get("condition", "") or ""
+
+    all_actions = cand_actions + [sim_act]
+    all_objects = cand_objects + [sim_obj]
+    all_conditions = cand_conditions + [sim_cond]
+
+    field_embs = bert_model.encode(all_actions + all_objects + all_conditions, show_progress_bar=False)
+    m = len(all_actions)
+    act_embs = field_embs[:m]
+    obj_embs = field_embs[m:2*m]
+    cond_embs = field_embs[2*m:]
+
+    sim_act_emb = act_embs[-1:]
+    sim_obj_emb = obj_embs[-1:]
+    sim_cond_emb = cond_embs[-1:]
+
+    act_sims = cosine_similarity(sim_act_emb, act_embs[:-1])[0]
+    obj_sims = cosine_similarity(sim_obj_emb, obj_embs[:-1])[0]
+    cond_sims = cosine_similarity(sim_cond_emb, cond_embs[:-1])[0]
+    cond_act_sims = cosine_similarity(sim_cond_emb, act_embs[:-1])[0]
+    cond_obj_sims = cosine_similarity(sim_cond_emb, obj_embs[:-1])[0]
+
+    # 4. Evaluate directional Impact formula (2.7)
+    affected_items = []
+    threshold = float(payload.threshold)
+    alpha = float(payload.alpha)
+
+    for i, r in enumerate(candidates):
+        r_comp = r.category or r.file_name or "General"
+        same_comp = (sim_component == r_comp)
+        
+        direct_ent = max(float(obj_sims[i]), float(cond_obj_sims[i]))
+        guard_link = max(float(cond_act_sims[i]), 0.85 * float(cond_sims[i]))
+        rel = max(direct_ent, guard_link)
+        act_sim = float(act_sims[i])
+
+        if same_comp:
+            s_struct = 0.50 * direct_ent + 0.30 * guard_link + 0.20 * act_sim
+        else:
+            if rel >= 0.42:
+                s_struct = 0.65 * rel + 0.35 * max(act_sim, direct_ent)
+            else:
+                s_struct = 0.10 * rel
+
+        b_score = float(bert_sims[i])
+        final_score = alpha * b_score + (1.0 - alpha) * s_struct
+
+        if final_score >= threshold:
+            affected_items.append({
+                "id": str(r.id),
+                "custom_id": r.custom_id,
+                "text": r.text,
+                "score": round(float(final_score), 4),
+                "component": r_comp,
+                "direct_ent": round(float(direct_ent), 3),
+                "guard_link": round(float(guard_link), 3)
+            })
+
+    affected_items.sort(key=lambda x: x["score"], reverse=True)
+    affected_ids = [item["id"] for item in affected_items]
     
-    all_reqs = reqs + [dummy_req]
-    links_data, _ = tracing.hybrid_trace(all_reqs, payload.threshold, payload.alpha)
-    
-    affected_ids = [str(l["target_id"]) for l in links_data if str(l["source_id"]) == "SIMULATED"] + \
-                   [str(l["source_id"]) for l in links_data if str(l["target_id"]) == "SIMULATED"]
-                   
-    affected_ids = list(set(affected_ids))
-    
-    total = len(reqs)
+    total = len(candidates)
     affected = len(affected_ids)
-    reduction = ((total - affected) / total * 100) if total > 0 else 0
-    
+    reduction = ((total - affected) / total * 100.0) if total > 0 else 0.0
+
     return {
         "affected_requirements": affected_ids,
+        "affected_details": affected_items,
         "reduction_percentage": round(reduction, 1),
         "total_requirements": total,
-        "affected_count": affected
+        "affected_count": affected,
+        "structured_aoc": sim_aoc,
+        "mode": "modification" if payload.target_requirement_id else "addition"
+    }
+
+@router.get("/{project_id}/grouping")
+async def get_component_grouping(project_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """
+    Subsystem clustering & cross-cutting requirements detection.
+    Evaluates leave-one-out component profiling to measure ARI, homogeneity, and cross-module cohesion.
+    """
+    project = await projects_crud.get_project(db, project_id, current_user.id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    reqs = await requirements_crud.get_requirements(db, project_id)
+    if len(reqs) < 3:
+        raise HTTPException(status_code=400, detail="Need at least 3 requirements for component grouping")
+
+    components = [r.category or r.file_name or "General" for r in reqs]
+    unique_comps = sorted(list(set(components)))
+    if len(unique_comps) < 2:
+        return {
+            "message": "Single component found, clustering metrics require 2+ components",
+            "ari": 1.0,
+            "homogeneity": 1.0,
+            "accuracy": 100.0,
+            "components": unique_comps,
+            "cross_cutting_requirements": [],
+            "cross_cutting_count": 0
+        }
+
+    bert_model = tracing.get_bert_model()
+    profile_texts = []
+    for r in reqs:
+        aoc_obj = ""
+        if r.structured_data:
+            try:
+                aoc_data = json.loads(r.structured_data)
+                if isinstance(aoc_data, dict):
+                    aoc_obj = aoc_data.get("object", "") or ""
+            except Exception:
+                pass
+        if not aoc_obj:
+            aoc_obj = structure_requirement(r.text).get("object", "") or ""
+        profile_texts.append(f"{aoc_obj} {r.text}")
+
+    embs = bert_model.encode(profile_texts, show_progress_bar=False)
+    comp_to_idx = {name: idx for idx, name in enumerate(unique_comps)}
+    labels = np.array([comp_to_idx[c] for c in components])
+
+    predictions = []
+    cross_cutting = []
+
+    for i, req in enumerate(reqs):
+        profiles = []
+        for c_idx in range(len(unique_comps)):
+            members = [j for j in range(len(reqs)) if j != i and labels[j] == c_idx]
+            if members:
+                profiles.append(np.mean(embs[members], axis=0))
+            else:
+                profiles.append(embs[i])
+        
+        sims = cosine_similarity(embs[i:i+1], profiles)[0]
+        pred_comp_idx = int(np.argmax(sims))
+        predictions.append(pred_comp_idx)
+        
+        if int(np.sum(sims >= 0.58)) >= 2:
+            cross_cutting.append({
+                "id": str(req.id),
+                "custom_id": req.custom_id,
+                "text": req.text,
+                "assigned_component": components[i],
+                "matched_components": [unique_comps[k] for k, s in enumerate(sims) if s >= 0.58]
+            })
+
+    from sklearn.metrics import adjusted_rand_score, homogeneity_score
+    ari = float(adjusted_rand_score(labels, predictions))
+    homo = float(homogeneity_score(labels, predictions))
+    acc = float(np.mean(labels == predictions)) * 100.0
+
+    return {
+        "ari": round(ari, 3),
+        "homogeneity": round(homo, 3),
+        "accuracy": round(acc, 1),
+        "components": unique_comps,
+        "cross_cutting_requirements": cross_cutting,
+        "cross_cutting_count": len(cross_cutting)
     }
 
 import os

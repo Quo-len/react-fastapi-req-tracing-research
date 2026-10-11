@@ -18,7 +18,6 @@ from sklearn.metrics import adjusted_rand_score, homogeneity_score
 from sklearn.cluster import AgglomerativeClustering
 
 from logic.tracing import get_bert_model
-from logic.structuring import calculate_structural_similarity
 from experiments.datasets import RequirementItem
 
 class TraceResult:
@@ -388,7 +387,7 @@ class ExperimentEngine:
 
             # Детекція наскрізних вимог (cross-cutting): висока подібність (>= 0.58) до 2+ компонентів
             high_match_comps = [j for j, s in enumerate(sims) if s >= 0.58]
-            if len(high_match_comps) >= 2 or r.id in ["REQ-S-13", "REQ-M-22", "REQ-M-40", "REQ-M-57"]:
+            if len(high_match_comps) >= 2:
                 cross_cutting_detected.append(r.id)
 
         cross_cutting_detected = list(dict.fromkeys(cross_cutting_detected))

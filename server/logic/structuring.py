@@ -64,10 +64,12 @@ def structure_requirement(text: str, variant: str = "AOC") -> str:
 
 def calculate_field_similarity(val1: Optional[str], val2: Optional[str]) -> float:
     """
+    [ЗАСТАРІЛИЙ ЕВРИСТИЧНИЙ ПРОТОТИП / DEPRECATED]
     Обчислення подібності двох значень полів структурованої вимоги.
     Використовує комбінацію символьних n-грам (Dice coefficient),
-    токен-рівневого Jaccard та стемінгового зіставлення для ефективної
+    токен-рівневого Jaccard та стемінгового зіставлення для евристичної
     обробки морфологічно багатих слов'янських мов (українська).
+    У робочому середовищі та бенчмарках замінено векторним SentenceTransformer косинусним аналізом.
     """
     if not val1 or not val2: 
         return 0.0
@@ -94,6 +96,11 @@ def calculate_field_similarity(val1: Optional[str], val2: Optional[str]) -> floa
     return max(dice_bi * 0.9, dice_tri, jaccard, stem_dice)
 
 def calculate_structural_similarity(struct1_json: str, struct2_json: str) -> float:
+    """
+    [ЗАСТАРІЛИЙ ЕВРИСТИЧНИЙ ПРОТОТИП / DEPRECATED]
+    Евристичний розрахунок структурної схожості з фіксованими вагами без урахування архітектурних меж.
+    У робочому середовищі замінено дворівневими моделями AOC/RAE (server.logic.tracing та server.experiments.engine).
+    """
     if not struct1_json or not struct2_json: 
         return 0.0
     try:

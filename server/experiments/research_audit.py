@@ -141,7 +141,7 @@ def main():
         n = len(reqs)
         fields = [r.aoc.get(k) or '' for k in ['action','object','condition'] for r in reqs]
         emb = engine.bert_model.encode(fields, show_progress_bar=False)
-        reference = sum(w * cosine_similarity(emb[k*n:(k+1)*n]) for k,w in enumerate([.2,.45,.35]))
+        reference = sum(w * cosine_similarity(emb[k*n:(k+1)*n]) for k,w in enumerate([.35,.45,.20]))
         for label, scores in [('equation_2_1',reference),
                               ('equation_2_3',.6*matrices[name]['baseline_bert']+.4*reference)]:
             data[label] = best([evaluate(scores,reqs,gt,tau) for tau in TAUS])

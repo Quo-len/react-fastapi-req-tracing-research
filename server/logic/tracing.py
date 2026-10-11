@@ -9,7 +9,18 @@ import json
 from huggingface_hub import login
 
 from sklearn.decomposition import TruncatedSVD
-from logic.structuring import calculate_structural_similarity, structure_requirement
+from logic.structuring import structure_requirement
+
+def get_req_component(r) -> str:
+    """Resolve requirement component/subsystem name with priority: component -> category -> file_name."""
+    if isinstance(r, dict):
+        return r.get("component") or r.get("category") or r.get("file_name") or ""
+    return (
+        getattr(r, "component", None)
+        or getattr(r, "category", None)
+        or getattr(r, "file_name", None)
+        or ""
+    )
 
 _bert_model = None
 
@@ -334,7 +345,7 @@ def structural_trace(reqs, threshold=0.3):
     comp_bound = np.zeros((n, n))
     for i in range(n):
         for j in range(n):
-            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+            if get_req_component(reqs[i]) == get_req_component(reqs[j]):
                 comp_bound[i, j] = 1.0
             else:
                 comp_bound[i, j] = 0.85 if sim_obj[i, j] >= 0.48 else 0.15
@@ -390,7 +401,7 @@ def structural_rae_trace(reqs, threshold=0.3):
     comp_bound = np.zeros((n, n))
     for i in range(n):
         for j in range(n):
-            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+            if get_req_component(reqs[i]) == get_req_component(reqs[j]):
                 comp_bound[i, j] = 1.0
             else:
                 comp_bound[i, j] = 0.80 if sim_ent[i, j] >= 0.48 else 0.15
@@ -454,7 +465,7 @@ def hybrid_trace(reqs, threshold=0.4, alpha=0.6):
     comp_bound = np.zeros((n, n))
     for i in range(n):
         for j in range(n):
-            if getattr(reqs[i], "file_name", "") == getattr(reqs[j], "file_name", ""):
+            if get_req_component(reqs[i]) == get_req_component(reqs[j]):
                 comp_bound[i, j] = 1.0
             else:
                 comp_bound[i, j] = 0.85 if sim_obj[i, j] >= 0.48 else 0.15
