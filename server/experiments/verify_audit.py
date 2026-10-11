@@ -2,7 +2,10 @@
 import json
 import re
 from pathlib import Path
-from render_audit import build_tables
+try:
+    from server.experiments.render_audit import build_tables
+except ModuleNotFoundError:
+    from render_audit import build_tables
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'server/experiments/results/audit'

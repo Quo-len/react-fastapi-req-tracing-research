@@ -2,7 +2,10 @@
 import unittest
 from types import SimpleNamespace
 import numpy as np
-from experiments.research_audit import evaluate, best
+try:
+    from server.experiments.research_audit import evaluate, best
+except ModuleNotFoundError:
+    from experiments.research_audit import evaluate, best
 
 class ResearchMetricTests(unittest.TestCase):
     def setUp(self):

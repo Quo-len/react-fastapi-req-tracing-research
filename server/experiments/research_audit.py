@@ -101,13 +101,20 @@ def main():
         report['hashes'][str(Path(__file__).relative_to(ROOT))] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         (OUT / 'measurements.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         return
+    existing_timings = []
+    if (OUT / 'measurements.json').exists():
+        try:
+            existing_timings = json.loads((OUT / 'measurements.json').read_text(encoding='utf-8')).get('timings', [])
+        except Exception:
+            pass
     report = dict(started_utc=datetime.now(timezone.utc).isoformat(),
         environment=dict(python=sys.version, platform=platform.platform(),
             processor=platform.processor(), logical_cpus=os.cpu_count(),
             device=str(engine.bert_model.device), model='paraphrase-multilingual-MiniLM-L12-v2',
             packages={p: importlib.metadata.version(p) for p in
                       ['numpy', 'torch', 'sentence-transformers', 'scikit-learn', 'scipy']}),
-        tau_grid=TAUS, alpha_grid=ALPHAS, datasets={}, impact={}, timings=[], hashes={})
+        tau_grid=TAUS, alpha_grid=ALPHAS, datasets={}, impact={},
+        timings=existing_timings if '--skip-timings' in sys.argv else [], hashes={})
     for path in sorted((ROOT / 'server/experiments/data').rglob('*')):
         if path.is_file():
             report['hashes'][str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -156,9 +163,24 @@ def main():
         'The system shall block the transaction and require biometric scanning if an unusual IP address is detected during a transfer.', 'Security')
     eng_gt = [('NEW-ENG-01',r) for r in ['SEC-03','SEC-06','TXN-07']]
     new_auto = RequirementItem(NEW_REQUIREMENT.id, NEW_REQUIREMENT.text, NEW_REQUIREMENT.component)
-    for name,new_req,gt in [('M-prepared',NEW_REQUIREMENT,EXPECTED_IMPACT_PAIRS),
-                            ('M-auto',new_auto,EXPECTED_IMPACT_PAIRS), ('Eng-auto',new_eng,eng_gt)]:
-        reqs = dict(cases)[name][0]
+    mod_path = ROOT / 'server/experiments/data/modified_requirement.json'
+    mod_data = json.loads(mod_path.read_text(encoding='utf-8'))
+    mod_req = RequirementItem(
+        mod_data['requirement']['id'],
+        mod_data['requirement']['text'],
+        mod_data['requirement']['component'],
+        aoc=mod_data['requirement']['aoc'],
+        rae=mod_data['requirement']['rae']
+    )
+    mod_gt = [tuple(p) for p in mod_data['expected_impact_pairs']]
+    reqs_prep_no_s13 = [r for r in dict(cases)['M-prepared'][0] if r.id != 'REQ-S-13']
+
+    for name, new_req, gt, reqs in [
+        ('M-prepared', NEW_REQUIREMENT, EXPECTED_IMPACT_PAIRS, dict(cases)['M-prepared'][0]),
+        ('M-auto', new_auto, EXPECTED_IMPACT_PAIRS, dict(cases)['M-auto'][0]),
+        ('Eng-auto', new_eng, eng_gt, dict(cases)['Eng-auto'][0]),
+        ('M-mod-REQ-S-13', mod_req, mod_gt, reqs_prep_no_s13)
+    ]:
         report['impact'][name] = dict(new_requirement=new_req.to_dict(), expected_pairs=gt, methods={})
         for method in ['baseline_tfidf','baseline_bert','struct_aoc','hybrid_bert_aoc']:
             result = engine.evaluate_new_requirement_impact(reqs,new_req,gt,method,.42,.6)
@@ -166,7 +188,8 @@ def main():
             result['precision'] = result['tp']/result['predicted_count'] if result['predicted_count'] else 0
             report['impact'][name]['methods'][method] = result
         save()
-    measure_timings(engine, report)
+    if not report['timings']:
+        measure_timings(engine, report)
     report['completed_utc'] = datetime.now(timezone.utc).isoformat()
     save()
     print('COMPLETE', OUT / 'measurements.json', flush=True)
