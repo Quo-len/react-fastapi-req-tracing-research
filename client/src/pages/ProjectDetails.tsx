@@ -74,20 +74,38 @@ const ProjectDetails: React.FC = () => {
   const [editingReqId, setEditingId] = useState<string | null>(null);
   const [editReqText, setEditReqText] = useState("");
   const [editReqCustomId, setEditReqCustomId] = useState("");
+  const [editReqComponent, setEditReqComponent] = useState("Загальні");
+  const [editReqStructured, setEditReqStructured] = useState<any>(null);
+  const [showEditStruct, setShowEditStruct] = useState(false);
+
   const [showAddForm, setShowAddForm] = useState(false);
   const [newReqText, setNewReqText] = useState("");
   const [newReqCustomId, setNewReqCustomId] = useState("");
+  const [newReqComponent, setNewReqComponent] = useState("Загальні");
+  const [newReqCategory, setNewReqCategory] = useState("Functional");
 
   const [selectedReqs, setSelectedReqs] = useState<Set<string>>(new Set());
   const [selectedExps, setSelectedExps] = useState<Set<string>>(new Set());
 
   const [showSimulateModal, setShowSimulateModal] = useState(false);
+  const [simulateMode, setSimulateMode] = useState<"add" | "modify">("add");
+  const [targetReqId, setTargetReqId] = useState("");
+  const [simulateComponent, setSimulateComponent] = useState("Загальні");
   const [simulateText, setSimulateText] = useState("");
   const [simulateResult, setSimulateResult] = useState<any>(null);
   const [isSimulating, setIsSimulating] = useState(false);
 
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportContent, setReportContent] = useState("");
+
+  const availableComponents = useMemo(() => {
+    const set = new Set<string>();
+    requirements.forEach((r) => {
+      if (r.component) set.add(r.component);
+    });
+    if (set.size === 0) set.add("Загальні");
+    return Array.from(set);
+  }, [requirements]);
 
   useEffect(() => {
     if (id) {
@@ -101,10 +119,28 @@ const ProjectDetails: React.FC = () => {
       const r = await projectApi.getRequirements(id!);
       const e = await tracingApi.getExperiments(id!);
       const l = await tracingApi.getLinks(id!);
+      
+      const normReqs = (r.data || []).map((item: any) => ({
+        ...item,
+        _id: item.id || item._id,
+        id: item.id || item._id,
+        component: item.component || "Загальні",
+      }));
+      const normExps = (e.data || []).map((item: any) => ({
+        ...item,
+        _id: item.id || item._id,
+        id: item.id || item._id,
+      }));
+      const normLinks = (l.data || []).map((item: any) => ({
+        ...item,
+        _id: item.id || item._id,
+        id: item.id || item._id,
+      }));
+
       setProject(p.data);
-      setRequirements(r.data);
-      setExperiments(e.data);
-      setLinks(l.data);
+      setRequirements(normReqs);
+      setExperiments(normExps);
+      setLinks(normLinks);
       setSelectedReqs(new Set());
       setSelectedExps(new Set());
     } catch (err) {
@@ -152,6 +188,9 @@ const ProjectDetails: React.FC = () => {
         text: simulateText,
         threshold,
         alpha,
+        mode: simulateMode,
+        target_requirement_id: simulateMode === "modify" ? targetReqId : undefined,
+        component: simulateComponent || "Загальні",
       });
       setSimulateResult(res.data);
       setImpactIds(res.data.affected_requirements);
@@ -270,11 +309,13 @@ const ProjectDetails: React.FC = () => {
         text: newReqText,
         custom_id: newReqCustomId || `REQ-${requirements.length + 1}`,
         file_name: "Manual",
-        category: (window as any).newReqCategory || "Functional",
+        category: newReqCategory || "Functional",
+        component: newReqComponent || "Загальні",
         priority: "Medium",
       });
       setNewReqText("");
       setNewReqCustomId("");
+      setNewReqComponent("Загальні");
       setShowAddForm(false);
       fetchData();
     } catch (err) {
@@ -334,6 +375,9 @@ const ProjectDetails: React.FC = () => {
     setEditingId(r._id);
     setEditReqText(r.text);
     setEditReqCustomId(r.custom_id);
+    setEditReqComponent(r.component || "Загальні");
+    setEditReqStructured(r.structured_data || null);
+    setShowEditStruct(false);
   };
 
   const handleUpdateReq = async () => {
@@ -341,6 +385,8 @@ const ProjectDetails: React.FC = () => {
       await projectApi.updateRequirement(id!, editingReqId!, {
         text: editReqText,
         custom_id: editReqCustomId,
+        component: editReqComponent,
+        structured_data: editReqStructured,
         file_name: "Updated",
       });
       setEditingId(null);
@@ -944,6 +990,7 @@ const ProjectDetails: React.FC = () => {
                     className="w-full border p-2 rounded-lg bg-white"
                     value={newReqCustomId}
                     onChange={(e) => setNewReqCustomId(e.target.value)}
+                    placeholder="REQ-01"
                   />
                 </div>
                 <div className="md:col-span-1">
@@ -952,15 +999,31 @@ const ProjectDetails: React.FC = () => {
                   </label>
                   <select
                     className="w-full border p-2 rounded-lg bg-white"
-                    onChange={(e) =>
-                      ((window as any).newReqCategory = e.target.value)
-                    }
+                    value={newReqCategory}
+                    onChange={(e) => setNewReqCategory(e.target.value)}
                   >
                     <option value="Functional">Functional</option>
                     <option value="Non-functional">Non-functional</option>
                   </select>
                 </div>
-                <div className="md:col-span-4">
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
+                    Component
+                  </label>
+                  <input
+                    className="w-full border p-2 rounded-lg bg-white"
+                    value={newReqComponent}
+                    onChange={(e) => setNewReqComponent(e.target.value)}
+                    list="available-components-list"
+                    placeholder="Component"
+                  />
+                  <datalist id="available-components-list">
+                    {availableComponents.map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                </div>
+                <div className="md:col-span-3">
                   <label className="block text-xs font-bold text-gray-500 uppercase mb-1">
                     Text content
                   </label>
@@ -968,6 +1031,7 @@ const ProjectDetails: React.FC = () => {
                     className="w-full border p-2 rounded-lg bg-white"
                     value={newReqText}
                     onChange={(e) => setNewReqText(e.target.value)}
+                    placeholder="Вимога до функціональності..."
                     required
                   />
                 </div>
@@ -991,18 +1055,80 @@ const ProjectDetails: React.FC = () => {
               >
                 {editingReqId === r._id ? (
                   <div className="space-y-2">
-                    <input
-                      className="w-full border p-1.5 text-sm font-bold rounded bg-white"
-                      value={editReqCustomId}
-                      onChange={(e) => setEditReqCustomId(e.target.value)}
-                      placeholder="ID"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        className="w-1/3 border p-1.5 text-sm font-bold rounded bg-white"
+                        value={editReqCustomId}
+                        onChange={(e) => setEditReqCustomId(e.target.value)}
+                        placeholder="ID"
+                      />
+                      <input
+                        className="w-2/3 border p-1.5 text-sm rounded bg-white"
+                        value={editReqComponent}
+                        onChange={(e) => setEditReqComponent(e.target.value)}
+                        placeholder="Component"
+                      />
+                    </div>
                     <textarea
-                      className="w-full border p-1.5 text-sm rounded h-28 bg-white"
+                      className="w-full border p-1.5 text-sm rounded h-24 bg-white"
                       value={editReqText}
                       onChange={(e) => setEditReqText(e.target.value)}
                       placeholder="Requirement text..."
                     />
+                    {editReqStructured && (
+                      <div className="text-xs bg-gray-50 p-2 rounded border border-gray-200 space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => setShowEditStruct(!showEditStruct)}
+                          className="text-purple-700 font-bold hover:underline block"
+                        >
+                          {showEditStruct ? "Сховати структуровані поля" : "Редагувати поля структури (AOC)..."}
+                        </button>
+                        {showEditStruct && (
+                          <div className="space-y-1 pt-1">
+                            <div>
+                              <span className="text-[10px] text-gray-500">Action:</span>
+                              <input
+                                className="w-full border p-1 rounded bg-white text-xs"
+                                value={editReqStructured?.aoc?.action || ""}
+                                onChange={(e) =>
+                                  setEditReqStructured({
+                                    ...editReqStructured,
+                                    aoc: { ...(editReqStructured.aoc || {}), action: e.target.value },
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-gray-500">Object:</span>
+                              <input
+                                className="w-full border p-1 rounded bg-white text-xs"
+                                value={editReqStructured?.aoc?.object || ""}
+                                onChange={(e) =>
+                                  setEditReqStructured({
+                                    ...editReqStructured,
+                                    aoc: { ...(editReqStructured.aoc || {}), object: e.target.value },
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-gray-500">Condition:</span>
+                              <input
+                                className="w-full border p-1 rounded bg-white text-xs"
+                                value={editReqStructured?.aoc?.condition || ""}
+                                onChange={(e) =>
+                                  setEditReqStructured({
+                                    ...editReqStructured,
+                                    aoc: { ...(editReqStructured.aoc || {}), condition: e.target.value },
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         onClick={handleUpdateReq}
@@ -1047,11 +1173,16 @@ const ProjectDetails: React.FC = () => {
                     <div className="pl-6">
                       <div className="font-bold text-blue-600 mb-1 flex justify-between items-center pr-10">
                         <span>{r.custom_id}</span>
-                        <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${r.category === "Non-functional" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}
-                        >
-                          {r.category}
-                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {r.component || "Загальні"}
+                          </span>
+                          <span
+                            className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${r.category === "Non-functional" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}
+                          >
+                            {r.category}
+                          </span>
+                        </div>
                       </div>
                       <div className="text-[10px] text-gray-400 mb-2">
                         Priority: {r.priority} | v{r.version}
@@ -1059,6 +1190,15 @@ const ProjectDetails: React.FC = () => {
                       <div className="text-sm text-gray-700 leading-relaxed line-clamp-3 group-hover:line-clamp-none">
                         {r.text}
                       </div>
+                      {r.structured_data && (
+                        <div className="mt-2 text-[10px] bg-gray-50 p-1.5 rounded border border-gray-100 font-mono space-y-0.5">
+                          {r.structured_data.aoc && (
+                            <div className="text-gray-600 truncate" title={`AOC: [A: ${r.structured_data.aoc.action}] [O: ${r.structured_data.aoc.object}] [C: ${r.structured_data.aoc.condition}]`}>
+                              <span className="font-bold text-purple-700">AOC:</span> {r.structured_data.aoc.action || "-"} | {r.structured_data.aoc.object || "-"}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       <button
                         onClick={() => analyzeImpact(r._id)}
                         className="mt-4 text-[10px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 uppercase tracking-widest border border-orange-200 p-1.5 px-3 rounded hover:bg-orange-100 transition-colors"
@@ -1079,6 +1219,13 @@ const ProjectDetails: React.FC = () => {
           onClose={() => setShowSimulateModal(false)}
           simulateText={simulateText}
           setSimulateText={setSimulateText}
+          simulateMode={simulateMode}
+          setSimulateMode={setSimulateMode}
+          targetReqId={targetReqId}
+          setTargetReqId={setTargetReqId}
+          simulateComponent={simulateComponent}
+          setSimulateComponent={setSimulateComponent}
+          requirements={requirements}
           handleSimulate={handleSimulate}
           isSimulating={isSimulating}
           simulateResult={simulateResult}

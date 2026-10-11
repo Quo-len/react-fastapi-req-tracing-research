@@ -31,6 +31,7 @@ class Requirement(Base):
     text = Column(Text, nullable=False)
     project_id = Column(String, nullable=False)
     file_name = Column(String, nullable=False)
+    component = Column(String, default="Загальні", nullable=True)
     
     category = Column(String, default="Functional") 
     priority = Column(String, default="Medium")

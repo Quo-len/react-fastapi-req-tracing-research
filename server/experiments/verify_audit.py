@@ -7,8 +7,9 @@ try:
 except ModuleNotFoundError:
     from render_audit import build_tables
 
+import os
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT/'server/experiments/results/audit'
+OUT = Path(os.environ.get("AUDIT_OUT_DIR", str(ROOT / 'server/experiments/results/audit')))
 
 def main():
     chapter = ROOT/'docs/masters-thesis/part-4.md'

@@ -31,7 +31,8 @@ class ProjectOut(ProjectBase):
 class RequirementBase(BaseModel):
     custom_id: str
     text: str
-    file_name: str
+    file_name: Optional[str] = "manual"
+    component: Optional[str] = "Загальні"
     category: Optional[str] = "Functional"
     priority: Optional[str] = "Medium"
     structured_data: Optional[str] = None
@@ -40,6 +41,14 @@ class RequirementBase(BaseModel):
 
 class RequirementCreate(RequirementBase):
     project_id: str
+
+class RequirementUpdate(BaseModel):
+    custom_id: Optional[str] = None
+    text: Optional[str] = None
+    component: Optional[str] = None
+    structured_data: Optional[str] = None
+    category: Optional[str] = None
+    priority: Optional[str] = None
 
 class RequirementOut(RequirementBase):
     id: str = Field(alias="_id")
@@ -52,8 +61,8 @@ class RequirementOut(RequirementBase):
 class LinkBase(BaseModel):
     source_id: str
     target_id: str
-    similarity_score: float
-    method: str
+    similarity_score: float = 1.0
+    method: Optional[str] = "Manual"
     is_manual: bool = False
     is_applied: bool = False
     experiment_id: Optional[str] = None
@@ -109,3 +118,40 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+
+class SimulateCandidateOut(BaseModel):
+    requirement_id: str
+    id: Optional[str] = None
+    custom_id: str
+    text: str
+    component: Optional[str] = "Загальні"
+    similarity_score: float
+    bert_score: float = 0.0
+    struct_score: float = 0.0
+    direct_ent: float = 0.0
+    guard_link: float = 0.0
+    details: Optional[dict] = None
+
+    def model_post_init(self, __context: Any) -> None:
+        if not self.id:
+            self.id = self.requirement_id
+
+class SimulateRequest(BaseModel):
+    text: str
+    threshold: float = 0.42
+    alpha: float = 0.60
+    mode: Optional[str] = "add"  # "add" | "modify"
+    target_requirement_id: Optional[str] = None
+    component: Optional[str] = "Загальні"
+    method: Optional[str] = "hybrid_bert_aoc"
+
+class SimulateResponse(BaseModel):
+    affected_requirements: List[str]
+    candidates: List[SimulateCandidateOut] = []
+    affected_count: int
+    total_requirements: int
+    reduction_percentage: float
+    mode: str = "add"
+    method: str = "hybrid_bert_aoc"
+    threshold: float = 0.42
+    alpha: float = 0.60

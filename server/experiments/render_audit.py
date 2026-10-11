@@ -4,7 +4,7 @@ import csv
 import os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'server/experiments/results/audit'
+OUT = Path(os.environ.get("AUDIT_OUT_DIR", str(ROOT / 'server/experiments/results/audit')))
 FIG = ROOT / 'docs/masters-thesis/figures'
 NAMES = {'baseline_tfidf':'TF-IDF', 'baseline_bert':'BERT', 'struct_aoc':'AOC',
          'struct_rae':'RAE', 'hybrid_bert_aoc':'BERT + AOC'}
@@ -16,7 +16,7 @@ def table(headers, rows):
 def build_tables(r):
     ds = r['datasets']
     t = {}
-    t['datasets'] = table(['Набір / режим','Вимог','Компонентів','Пар','Еталонних зв’язків'],
+    t['datasets'] = table(['Набір / режим','Кількість вимог','Архітектурних компонентів','Кількість можливих пар','Еталонних зв’язків'],
         [[name,d['n'],len(d['components']),d['pairs'],d['positives']] for name,d in ds.items()])
     for name in ['M-prepared','M-auto','Eng-auto']:
         rows=[]

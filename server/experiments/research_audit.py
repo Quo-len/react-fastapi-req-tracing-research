@@ -24,7 +24,7 @@ from experiments.datasets import (build_dataset_small, build_dataset_medium,
     RequirementItem, NEW_REQUIREMENT, EXPECTED_IMPACT_PAIRS)
 from experiments.engine import ExperimentEngine, normalize_pair
 
-OUT = ROOT / 'server/experiments/results/audit'
+OUT = Path(os.environ.get("AUDIT_OUT_DIR", str(ROOT / 'server/experiments/results/audit')))
 METHODS = ['baseline_tfidf', 'baseline_bert', 'struct_aoc', 'struct_rae', 'hybrid_bert_aoc']
 TAUS = [round(i / 100, 2) for i in range(10, 91, 5)]
 ALPHAS = [round(i / 10, 1) for i in range(0, 11, 2)]

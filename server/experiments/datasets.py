@@ -51,7 +51,7 @@ class RequirementItem:
         else:
             self.rae = rae
             
-        self.structured_data = json.dumps(self.aoc, ensure_ascii=False)
+        self.structured_data = json.dumps({"aoc": self.aoc, "rae": self.rae}, ensure_ascii=False)
 
     def to_dict(self) -> Dict:
         return {
@@ -64,29 +64,25 @@ class RequirementItem:
 
 def load_raw_requirements_file(filepath: str) -> List[RequirementItem]:
     """
-    Зчитує повністю сирий текстовий файл вимог.
+    Зчитує повністю сирий текстовий файл вимог за допомогою спільного модуля імпорту.
     Розбирає структуру за секційними заголовками (# Модуль) та рядками (ID: Текст).
-    Для кожної вимоги система на льоту автоматично вилучає структуру AOC/RAE.
+    Для кожної вимоги система на льоту автоматично вилучає структури AOC та RAE.
     """
+    from logic.importer import parse_requirements_file_content
+    with open(filepath, "rb") as f:
+        parsed = parse_requirements_file_content(f.read(), os.path.basename(filepath))
+    
+    import json
     reqs = []
-    current_component = "Загальні"
-    with open(filepath, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith("#"):
-                current_component = line.lstrip("#").strip()
-                continue
-            
-            match = re.match(r"^([A-Za-z0-9\-_]+)\s*[:.]\s*(.+)$", line)
-            if match:
-                req_id = match.group(1).strip()
-                text = match.group(2).strip()
-                reqs.append(RequirementItem(req_id=req_id, text=text, component=current_component))
-            else:
-                req_count = len(reqs) + 1
-                reqs.append(RequirementItem(req_id=f"REQ-{req_count:03d}", text=line, component=current_component))
+    for p in parsed:
+        sdata = json.loads(p["structured_data"])
+        reqs.append(RequirementItem(
+            req_id=p["custom_id"],
+            text=p["text"],
+            component=p["component"],
+            aoc=sdata.get("aoc"),
+            rae=sdata.get("rae")
+        ))
     return reqs
 
 def load_ground_truth(filepath: str) -> Tuple[List[Tuple[str, str]], List[str]]:
