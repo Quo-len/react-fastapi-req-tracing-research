@@ -1,18 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import auth, projects, tracing, export
+from routers import projects, tracing, export
 from database import engine, Base
-from dotenv import load_dotenv
-import os
+from migrations import migrate_schema
 from contextlib import asynccontextmanager
 
-load_dotenv()
-
 tags_metadata = [
-    {
-        "name": "auth",
-        "description": "Operations with users. The **login** logic is also here.",
-    },
     {
         "name": "projects",
         "description": "Manage traceability projects and bulk-upload software requirements.",
@@ -23,7 +16,7 @@ tags_metadata = [
     },
     {
         "name": "export",
-        "description": "Export traceability links to external formats (CSV, PDF).",
+        "description": "Export traceability links as CSV and research datasets as JSON.",
     },
 ]
 
@@ -31,9 +24,10 @@ tags_metadata = [
 async def lifespan(app: FastAPI):
     # Startup
     async with engine.begin() as conn:
+        await conn.run_sync(migrate_schema)
         await conn.run_sync(Base.metadata.create_all)
     yield
-    # Shutdown
+    await engine.dispose()
 
 app = FastAPI(
     title="Requirements Traceability API",
@@ -41,7 +35,7 @@ app = FastAPI(
 A research-grade API for automated software requirements traceability.
 
 ### Core Capabilities
-* **Lexical & Semantic NLP:** TF-IDF, LSA, BERT (SentenceTransformers).
+* **Lexical & Semantic NLP:** TF-IDF, BERT (SentenceTransformers).
 * **Structural Extractors:** AOC (Action-Object-Condition), RAE (Role-Action-Entity).
 * **Hybrid Approach:** Seamlessly blend semantic meaning with structural exactness ($\alpha$ parameter).
 * **Interactive Impact Analysis:** Simulate changes and evaluate search-space reduction in real-time.
@@ -54,12 +48,10 @@ A research-grade API for automated software requirements traceability.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], 
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(tracing.router)
 app.include_router(export.router)

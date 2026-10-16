@@ -1,8 +1,7 @@
 import os
 import pytest
 import numpy as np
-from httpx import AsyncClient, ASGITransport
-from main import app
+from httpx import AsyncClient
 
 from logic.importer import parse_requirements_file_content
 from logic.structuring import AOCExtractor, RAEExtractor, extract_all_variants
@@ -14,9 +13,6 @@ from logic.core_tracing import (
     normalize_pair
 )
 from schemas.schemas import RequirementUpdate, SimulateRequest
-from models.models import User
-from auth import create_access_token
-from tests.conftest import pwd_context
 
 
 # -----------------------------------------------------------------------------
@@ -199,15 +195,15 @@ def test_metrics_no_ground_truth():
 # G. API Integration & Isolation Tests (FastAPI Client)
 # -----------------------------------------------------------------------------
 @pytest.mark.asyncio
-async def test_api_project_ownership_and_link_scoping(authenticated_client: AsyncClient, test_db):
+async def test_api_project_and_link_scoping(async_client: AsyncClient, test_db):
     # 1. Create Project
-    p_resp = await authenticated_client.post("/projects/", json={"name": "Test Audit Project", "description": "Desc"})
+    p_resp = await async_client.post("/projects/", json={"name": "Test Audit Project", "description": "Desc"})
     assert p_resp.status_code == 200
     p_data = p_resp.json()
     p_id = p_data.get("id") or p_data.get("_id")
 
     # 2. Add Requirements with Component
-    r1_resp = await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+    r1_resp = await async_client.post(f"/projects/{p_id}/requirements", json={
         "custom_id": "REQ-T-01",
         "text": "Система здійснює вхід користувача з автентифікацією через пароль.",
         "component": "Автентифікація",
@@ -219,7 +215,7 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
     assert r1["component"] == "Автентифікація"
     assert r1["version"] == "1.0.0"
 
-    r2_resp = await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+    r2_resp = await async_client.post(f"/projects/{p_id}/requirements", json={
         "custom_id": "REQ-T-02",
         "text": "Система генерує токен доступу після успішного входу користувача.",
         "component": "Автентифікація",
@@ -230,7 +226,7 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
     r2_id = r2.get("id") or r2.get("_id")
 
     # 3. Update Requirement text -> version bump and structure update
-    r1_up_resp = await authenticated_client.put(f"/projects/{p_id}/requirements/{r1_id}", json={
+    r1_up_resp = await async_client.put(f"/projects/{p_id}/requirements/{r1_id}", json={
         "text": "Система здійснює вхід користувача з автентифікацією через одноразовий код SMS.",
         "component": "Автентифікація"
     })
@@ -239,7 +235,7 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
     assert r1_updated["version"] == "1.0.1"
 
     # 4. Simulate Impact (mode='modify' excludes self)
-    sim_resp = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+    sim_resp = await async_client.post(f"/tracing/{p_id}/impact/simulate", json={
         "text": "Система здійснює вхід користувача з автентифікацією через одноразовий код SMS.",
         "threshold": 0.20,
         "alpha": 0.60,
@@ -254,7 +250,7 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
 
     # 5. Delete link scoping test
     # Add manual link between r1 and r2
-    l_resp = await authenticated_client.post(f"/tracing/{p_id}/links/manual", json={
+    l_resp = await async_client.post(f"/tracing/{p_id}/links/manual", json={
         "source_id": r1_id,
         "target_id": r2_id,
         "similarity_score": 1.0
@@ -262,26 +258,26 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
     assert l_resp.status_code == 200
 
     # Delete requirement r1 -> links should be cleaned up
-    del_resp = await authenticated_client.delete(f"/projects/{p_id}/requirements/{r1_id}")
+    del_resp = await async_client.delete(f"/projects/{p_id}/requirements/{r1_id}")
     assert del_resp.status_code == 200
 
     # Check links list
-    links_resp = await authenticated_client.get(f"/tracing/{p_id}/links")
+    links_resp = await async_client.get(f"/tracing/{p_id}/links")
     assert links_resp.status_code == 200
     assert len(links_resp.json()) == 0
 
 
 # -----------------------------------------------------------------------------
-# H. Modify Validation, User Isolation & Outdated State Tests
+# H. Modify Validation, Project Scoping & Outdated State Tests
 # -----------------------------------------------------------------------------
 @pytest.mark.asyncio
-async def test_simulate_modify_validation(authenticated_client: AsyncClient):
+async def test_simulate_modify_validation(async_client: AsyncClient):
     # Створюємо проєкт
-    p_resp = await authenticated_client.post("/projects/", json={"name": "Val Project"})
+    p_resp = await async_client.post("/projects/", json={"name": "Val Project"})
     p_id = p_resp.json().get("id") or p_resp.json().get("_id")
 
     # Додаємо вимогу
-    r_resp = await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+    r_resp = await async_client.post(f"/projects/{p_id}/requirements", json={
         "custom_id": "REQ-V-01",
         "text": "Система надає доступ за токеном авторизації.",
         "component": "Безпека"
@@ -289,7 +285,7 @@ async def test_simulate_modify_validation(authenticated_client: AsyncClient):
     r_id = r_resp.json().get("id") or r_resp.json().get("_id")
 
     # 1. Помилка: mode="modify", але target_requirement_id не вказано
-    sim_err1 = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+    sim_err1 = await async_client.post(f"/tracing/{p_id}/impact/simulate", json={
         "text": "Оновлений текст",
         "mode": "modify"
     })
@@ -297,7 +293,7 @@ async def test_simulate_modify_validation(authenticated_client: AsyncClient):
     assert "target_requirement_id" in sim_err1.json()["detail"]
 
     # 2. Помилка: mode="modify", але вказано неіснуючий target_requirement_id
-    sim_err2 = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+    sim_err2 = await async_client.post(f"/tracing/{p_id}/impact/simulate", json={
         "text": "Оновлений текст",
         "mode": "modify",
         "target_requirement_id": "non-existent-uuid"
@@ -305,7 +301,7 @@ async def test_simulate_modify_validation(authenticated_client: AsyncClient):
     assert sim_err2.status_code == 404
 
     # 3. Успіх: передано коректні параметри
-    sim_ok = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+    sim_ok = await async_client.post(f"/tracing/{p_id}/impact/simulate", json={
         "text": "Оновлений текст",
         "mode": "modify",
         "target_requirement_id": r_id,
@@ -323,48 +319,20 @@ async def test_simulate_modify_validation(authenticated_client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_multi_user_isolation(authenticated_client: AsyncClient, test_db):
-    # Користувач 1 створює проєкт
-    p_resp = await authenticated_client.post("/projects/", json={"name": "User1 Project"})
-    p_id = p_resp.json().get("id") or p_resp.json().get("_id")
-
-    # Створюємо користувача 2
-    user2 = User(username="user2", hashed_password=pwd_context.hash("pass2"))
-    test_db.add(user2)
-    await test_db.commit()
-    await test_db.refresh(user2)
-
-    token2 = create_access_token({"sub": user2.username})
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client2:
-        client2.headers.update({"Authorization": f"Bearer {token2}"})
-
-        # Користувач 2 не повинен бачити проєкт користувача 1
-        get_resp = await client2.get(f"/projects/{p_id}")
-        assert get_resp.status_code == 404
-
-        # Користувач 2 не може запускати симуляцію для проєкту користувача 1
-        sim_resp = await client2.post(f"/tracing/{p_id}/impact/simulate", json={
-            "text": "Тест",
-            "mode": "add"
-        })
-        assert sim_resp.status_code == 404
-
-
-@pytest.mark.asyncio
-async def test_experiment_alpha_and_snapshot_history(authenticated_client: AsyncClient):
-    p_resp = await authenticated_client.post("/projects/", json={"name": "History Project"})
+async def test_tracing_run_alpha_and_snapshot_history(async_client: AsyncClient):
+    p_resp = await async_client.post("/projects/", json={"name": "History Project"})
     p_id = p_resp.json().get("id") or p_resp.json().get("_id")
 
     # Додаємо дві вимоги
-    r1 = (await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+    r1 = (await async_client.post(f"/projects/{p_id}/requirements", json={
         "custom_id": "REQ-H-01", "text": "Авторизація через логін та пароль.", "component": "Auth"
     })).json()
-    r2 = (await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+    r2 = (await async_client.post(f"/projects/{p_id}/requirements", json={
         "custom_id": "REQ-H-02", "text": "Генерація сесії після авторизації користувача.", "component": "Auth"
     })).json()
 
     # Запускаємо експеримент з alpha=0.45
-    exp_resp = await authenticated_client.post(f"/tracing/{p_id}/run?method=Hybrid%20(BERT%2BAOC)&threshold=0.30&alpha=0.45")
+    exp_resp = await async_client.post(f"/tracing/{p_id}/run?method=Hybrid%20(BERT%2BAOC)&threshold=0.30&alpha=0.45")
     assert exp_resp.status_code == 200
     exp_data = exp_resp.json()
     assert exp_data["alpha"] == 0.45
@@ -372,13 +340,13 @@ async def test_experiment_alpha_and_snapshot_history(authenticated_client: Async
 
     # Оновлюємо вимогу r1
     r1_id = r1.get("id") or r1.get("_id")
-    up_resp = await authenticated_client.put(f"/projects/{p_id}/requirements/{r1_id}", json={
+    up_resp = await async_client.put(f"/projects/{p_id}/requirements/{r1_id}", json={
         "text": "Авторизація через OAuth2 провайдер Google."
     })
     assert up_resp.status_code == 200
 
     # Перевіряємо, що експерименти проєкту стали неактуальними (is_outdated=True)
-    all_exps = (await authenticated_client.get(f"/tracing/{p_id}/experiments")).json()
+    all_exps = (await async_client.get(f"/tracing/{p_id}/runs")).json()
     assert len(all_exps) >= 1
     assert all_exps[0]["is_outdated"] is True
 

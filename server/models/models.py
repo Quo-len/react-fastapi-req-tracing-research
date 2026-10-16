@@ -6,21 +6,12 @@ from database import Base
 def generate_uuid():
     return str(uuid.uuid4())
 
-class User(Base):
-    __tablename__ = "users"
-    
-    id = Column(String, primary_key=True, index=True, default=generate_uuid)
-    username = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
-    is_active = Column(Boolean, default=True)
-
 class Project(Base):
     __tablename__ = "projects"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
     name = Column(String, nullable=False)
     description = Column(String, nullable=True)
-    owner_id = Column(String, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 class Requirement(Base):
@@ -36,7 +27,6 @@ class Requirement(Base):
     category = Column(String, default="Functional") 
     priority = Column(String, default="Medium")
     structured_data = Column(Text, nullable=True) 
-    parent_id = Column(String, nullable=True) 
     version = Column(String, default="1.0.0")
     previous_snapshot = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -52,11 +42,11 @@ class Link(Base):
     method = Column(String, nullable=False)
     is_manual = Column(Boolean, default=False)
     is_applied = Column(Boolean, default=False)
-    experiment_id = Column(String, nullable=True)
+    tracing_run_id = Column(String, nullable=True)
     project_id = Column(String, nullable=False)
 
-class Experiment(Base):
-    __tablename__ = "experiments"
+class TracingRun(Base):
+    __tablename__ = "tracing_runs"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
     project_id = Column(String, nullable=False)

@@ -1,18 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional
+from typing import Any, List, Optional
 from datetime import datetime
-
-class UserBase(BaseModel):
-    username: str
-
-class UserCreate(UserBase):
-    password: str = Field(..., min_length=8, max_length=72)
-
-class UserOut(UserBase):
-    id: str = Field(alias="_id")
-    is_active: bool
-
-    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 class ProjectBase(BaseModel):
     name: str
@@ -23,7 +11,6 @@ class ProjectCreate(ProjectBase):
 
 class ProjectOut(ProjectBase):
     id: str = Field(alias="_id")
-    owner_id: str
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
@@ -36,7 +23,6 @@ class RequirementBase(BaseModel):
     category: Optional[str] = "Functional"
     priority: Optional[str] = "Medium"
     structured_data: Optional[str] = None
-    parent_id: Optional[str] = None
     version: Optional[str] = "1.0.0"
 
 class RequirementCreate(RequirementBase):
@@ -65,7 +51,7 @@ class LinkBase(BaseModel):
     method: Optional[str] = "Manual"
     is_manual: bool = False
     is_applied: bool = False
-    experiment_id: Optional[str] = None
+    tracing_run_id: Optional[str] = None
     project_id: Optional[str] = None
 
 class LinkCreate(LinkBase):
@@ -79,21 +65,21 @@ class LinkOut(LinkBase):
     method: str
     is_manual: bool
     is_applied: bool
-    experiment_id: Optional[str]
+    tracing_run_id: Optional[str]
     project_id: str
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
-class ExperimentBase(BaseModel):
+class TracingRunBase(BaseModel):
     method: str
     threshold: float
     alpha: Optional[float] = 0.60
 
-class ExperimentCreate(ExperimentBase):
+class TracingRunCreate(TracingRunBase):
     project_id: str
     execution_time: float
 
-class ExperimentOut(ExperimentBase):
+class TracingRunOut(TracingRunBase):
     id: str = Field(alias="_id")
     project_id: str
     method: str
@@ -114,13 +100,6 @@ class ExperimentOut(ExperimentBase):
     links: Optional[List[LinkOut]] = None
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
-
-class Token(BaseModel):
-    access_token: str
-    token_type: str
-
-class TokenData(BaseModel):
-    username: Optional[str] = None
 
 class SimulateCandidateOut(BaseModel):
     requirement_id: str

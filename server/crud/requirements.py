@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import delete, or_, and_
 from models.models import Requirement, Link
-from crud.experiments import mark_experiments_outdated
+from crud.tracing_runs import mark_tracing_runs_outdated
 from typing import List, Optional
 from datetime import datetime
 from logic.structuring import extract_all_variants
@@ -39,7 +39,7 @@ async def create_requirement(
         version="1.0.0"
     )
     db.add(req)
-    await mark_experiments_outdated(db, project_id)
+    await mark_tracing_runs_outdated(db, project_id)
     await db.commit()
     await db.refresh(req)
     return req
@@ -105,7 +105,7 @@ async def update_requirement(
     req.updated_at = datetime.utcnow()
     
     if text_changed or comp_changed:
-        await mark_experiments_outdated(db, project_id)
+        await mark_tracing_runs_outdated(db, project_id)
 
     await db.commit()
     await db.refresh(req)
@@ -121,5 +121,5 @@ async def delete_all_requirements(db: AsyncSession, project_id: str):
             Link.project_id == project_id,
             or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids))
         )))
-    await mark_experiments_outdated(db, project_id)
+    await mark_tracing_runs_outdated(db, project_id)
     await db.commit()

@@ -4,8 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import and_
 from database import get_db
-from models.models import User, Link
-from auth import get_current_user
+from models.models import Link
 from crud import projects as projects_crud
 from crud import requirements as requirements_crud
 from crud import links as links_crud
@@ -15,15 +14,15 @@ import csv
 router = APIRouter(prefix="/export", tags=["export"])
 
 @router.get("/{project_id}/csv")
-async def export_csv(project_id: str, experiment_id: str = None, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    project = await projects_crud.get_project(db, project_id, current_user.id)
+async def export_csv(project_id: str, tracing_run_id: str = None, db: AsyncSession = Depends(get_db)):
+    project = await projects_crud.get_project(db, project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
     reqs = await requirements_crud.get_requirements(db, project_id)
     req_map = {r.id: r.custom_id for r in reqs}
     
-    links = await links_crud.get_links(db, project_id, experiment_id)
+    links = await links_crud.get_links(db, project_id, tracing_run_id)
 
     output = io.StringIO()
     writer = csv.writer(output)
@@ -48,8 +47,8 @@ async def export_csv(project_id: str, experiment_id: str = None, db: AsyncSessio
     )
 
 @router.get("/{project_id}/json")
-async def export_json(project_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    project = await projects_crud.get_project(db, project_id, current_user.id)
+async def export_json(project_id: str, db: AsyncSession = Depends(get_db)):
+    project = await projects_crud.get_project(db, project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 

@@ -22,7 +22,7 @@
 
 import re
 import json
-from typing import Dict, Optional, Tuple, Any
+from typing import Dict, Tuple, Any
 
 class AOCExtractor:
     """Вилучення структури Action-Object-Condition (AOC) із тексту вимог."""
@@ -401,60 +401,3 @@ def get_requirement_component(req: Any) -> str:
             return clean
 
     return "Загальні"
-
-
-def calculate_field_similarity(val1: Optional[str], val2: Optional[str]) -> float:
-    """
-    Обчислення подібності двох текстових значень структурних полів.
-    Застосовує маскування: якщо будь-яке зі значень порожнє, подібність строго дорівнює 0.0.
-    """
-    if not val1 or not val2:
-        return 0.0
-    s1, s2 = val1.strip().lower(), val2.strip().lower()
-    if not s1 or not s2:
-        return 0.0
-    if s1 == s2:
-        return 1.0
-    if s1 in s2 or s2 in s1:
-        return 0.85
-
-    def char_ngrams(text, n):
-        return set(text[i:i+n] for i in range(max(len(text) - n + 1, 0)))
-
-    bi1, bi2 = char_ngrams(s1, 2), char_ngrams(s2, 2)
-    tri1, tri2 = char_ngrams(s1, 3), char_ngrams(s2, 3)
-    dice_bi = (2.0 * len(bi1 & bi2)) / (len(bi1) + len(bi2)) if (bi1 and bi2) else 0.0
-    dice_tri = (2.0 * len(tri1 & tri2)) / (len(tri1) + len(tri2)) if (tri1 and tri2) else 0.0
-
-    t1 = set(re.findall(r'\w+', s1))
-    t2 = set(re.findall(r'\w+', s2))
-    jaccard = len(t1 & t2) / len(t1 | t2) if (t1 and t2) else 0.0
-
-    stems1 = {w[:4] for w in t1 if len(w) >= 3}
-    stems2 = {w[:4] for w in t2 if len(w) >= 3}
-    stem_dice = (2.0 * len(stems1 & stems2)) / (len(stems1) + len(stems2)) if (stems1 and stems2) else 0.0
-    return max(dice_bi * 0.9, dice_tri, jaccard, stem_dice)
-
-
-def calculate_structural_similarity(struct1_json: str, struct2_json: str) -> float:
-    """Застарілий евристичний розрахунок структурної близькості для зворотної сумісності."""
-    if not struct1_json or not struct2_json:
-        return 0.0
-    try:
-        s1 = json.loads(struct1_json) if isinstance(struct1_json, str) else struct1_json
-        s2 = json.loads(struct2_json) if isinstance(struct2_json, str) else struct2_json
-    except Exception:
-        return 0.0
-
-    if not isinstance(s1, dict) or not isinstance(s2, dict):
-        return 0.0
-
-    aoc1 = s1.get("aoc", s1)
-    aoc2 = s2.get("aoc", s2)
-
-    sim_act = calculate_field_similarity(aoc1.get("action"), aoc2.get("action"))
-    sim_obj = calculate_field_similarity(aoc1.get("object"), aoc2.get("object"))
-    sim_cond = calculate_field_similarity(aoc1.get("condition"), aoc2.get("condition"))
-
-    # Ваги формули (2.1)
-    return 0.45 * sim_obj + 0.35 * sim_cond + 0.20 * sim_act

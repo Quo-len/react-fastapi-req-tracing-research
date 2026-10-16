@@ -1,25 +1,25 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import update
-from models.models import Experiment
+from models.models import TracingRun
 from typing import List, Optional
 
-async def get_experiments(db: AsyncSession, project_id: str) -> List[Experiment]:
-    result = await db.execute(select(Experiment).where(Experiment.project_id == project_id))
+async def get_tracing_runs(db: AsyncSession, project_id: str) -> List[TracingRun]:
+    result = await db.execute(select(TracingRun).where(TracingRun.project_id == project_id))
     return list(result.scalars().all())
 
-async def mark_experiments_outdated(db: AsyncSession, project_id: str) -> int:
-    """Позначає всі попередні експерименти проєкту як застарілі при зміні набору вимог."""
+async def mark_tracing_runs_outdated(db: AsyncSession, project_id: str) -> int:
+    """Позначає попередні запуски трасування як застарілі при зміні набору вимог."""
     stmt = (
-        update(Experiment)
-        .where(Experiment.project_id == project_id)
+        update(TracingRun)
+        .where(TracingRun.project_id == project_id)
         .values(is_outdated=True)
     )
     res = await db.execute(stmt)
     await db.commit()
     return res.rowcount or 0
 
-async def create_experiment(
+async def create_tracing_run(
     db: AsyncSession, 
     project_id: str, 
     method: str, 
@@ -35,8 +35,8 @@ async def create_experiment(
     fp: Optional[int] = 0, 
     fn: Optional[int] = 0, 
     tn: Optional[int] = 0
-) -> Experiment:
-    exp = Experiment(
+) -> TracingRun:
+    run = TracingRun(
         project_id=project_id, 
         method=method, 
         threshold=threshold, 
@@ -53,7 +53,7 @@ async def create_experiment(
         fn=fn,
         tn=tn
     )
-    db.add(exp)
+    db.add(run)
     await db.commit()
-    await db.refresh(exp)
-    return exp
+    await db.refresh(run)
+    return run
