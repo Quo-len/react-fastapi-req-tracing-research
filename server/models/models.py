@@ -38,6 +38,7 @@ class Requirement(Base):
     structured_data = Column(Text, nullable=True) 
     parent_id = Column(String, nullable=True) 
     version = Column(String, default="1.0.0")
+    previous_snapshot = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -62,6 +63,8 @@ class Experiment(Base):
     name = Column(String, nullable=True)
     method = Column(String, nullable=False)
     threshold = Column(Float, nullable=False)
+    alpha = Column(Float, nullable=True, default=0.60)
+    is_outdated = Column(Boolean, default=False)
     link_count = Column(Integer, nullable=True)
     execution_time = Column(Float, nullable=False)
     precision = Column(Float, nullable=True)

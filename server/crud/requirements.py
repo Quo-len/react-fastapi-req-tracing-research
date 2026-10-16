@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import delete, or_, and_
 from models.models import Requirement, Link
+from crud.experiments import mark_experiments_outdated
 from typing import List, Optional
 from datetime import datetime
 from logic.structuring import extract_all_variants
@@ -38,6 +39,7 @@ async def create_requirement(
         version="1.0.0"
     )
     db.add(req)
+    await mark_experiments_outdated(db, project_id)
     await db.commit()
     await db.refresh(req)
     return req
@@ -60,7 +62,19 @@ async def update_requirement(
     if not req:
         return None
 
+    # Знімок попереднього стану перед оновленням
+    snapshot_data = {
+        "version": req.version,
+        "text": req.text,
+        "custom_id": req.custom_id,
+        "component": req.component,
+        "structured_data": req.structured_data,
+        "updated_at": req.updated_at.isoformat() if req.updated_at else None
+    }
+    req.previous_snapshot = json.dumps(snapshot_data, ensure_ascii=False)
+
     text_changed = (text is not None and text.strip() != req.text.strip())
+    comp_changed = (component is not None and component.strip() != (req.component or "").strip())
     
     if text is not None:
         req.text = text.strip()
@@ -89,6 +103,10 @@ async def update_requirement(
         req.version = "1.0.1"
 
     req.updated_at = datetime.utcnow()
+    
+    if text_changed or comp_changed:
+        await mark_experiments_outdated(db, project_id)
+
     await db.commit()
     await db.refresh(req)
     return req
@@ -103,4 +121,5 @@ async def delete_all_requirements(db: AsyncSession, project_id: str):
             Link.project_id == project_id,
             or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids))
         )))
+    await mark_experiments_outdated(db, project_id)
     await db.commit()

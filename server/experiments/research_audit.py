@@ -98,7 +98,9 @@ def main():
         report['timing_rerun_reason'] = 'Repeat after plotting dependency installation completed; initial timing run had concurrent installation.'
         measure_timings(engine, report)
         report['completed_utc'] = datetime.now(timezone.utc).isoformat()
-        report['hashes'][str(Path(__file__).relative_to(ROOT))] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        for path in [Path(__file__), ROOT/'server/experiments/engine.py', ROOT/'server/experiments/datasets.py', ROOT/'server/logic/structuring.py', ROOT/'server/logic/tracing.py', ROOT/'server/logic/core_tracing.py', ROOT/'server/logic/importer.py']:
+            if path.exists():
+                report['hashes'][str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
         (OUT / 'measurements.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
         return
     existing_timings = []
@@ -111,6 +113,7 @@ def main():
         environment=dict(python=sys.version, platform=platform.platform(),
             processor=platform.processor(), logical_cpus=os.cpu_count(),
             device=str(engine.bert_model.device), model='paraphrase-multilingual-MiniLM-L12-v2',
+            model_revision='main',
             packages={p: importlib.metadata.version(p) for p in
                       ['numpy', 'torch', 'sentence-transformers', 'scikit-learn', 'scipy']}),
         tau_grid=TAUS, alpha_grid=ALPHAS, datasets={}, impact={},
@@ -118,8 +121,18 @@ def main():
     for path in sorted((ROOT / 'server/experiments/data').rglob('*')):
         if path.is_file():
             report['hashes'][str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
-    for path in [Path(__file__), ROOT/'server/experiments/engine.py', ROOT/'server/logic/structuring.py', ROOT/'server/logic/tracing.py']:
-        report['hashes'][str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest_files = [
+        Path(__file__),
+        ROOT / 'server/experiments/engine.py',
+        ROOT / 'server/experiments/datasets.py',
+        ROOT / 'server/logic/structuring.py',
+        ROOT / 'server/logic/tracing.py',
+        ROOT / 'server/logic/core_tracing.py',
+        ROOT / 'server/logic/importer.py'
+    ]
+    for path in manifest_files:
+        if path.exists():
+            report['hashes'][str(path.relative_to(ROOT))] = hashlib.sha256(path.read_bytes()).hexdigest()
     def save():
         (OUT / 'measurements.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     cases = [('S-prepared', build_dataset_small()), ('M-prepared', build_dataset_medium()),
@@ -144,14 +157,11 @@ def main():
             for tau in TAUS:
                 data['grid'].append(dict(alpha=alpha, **evaluate(scores, reqs, gt, tau)))
         data['grouping'] = grouping(engine, reqs)
-        # Direct implementation of equation (2.1), without component/cross-field extensions.
-        n = len(reqs)
-        fields = [r.aoc.get(k) or '' for k in ['action','object','condition'] for r in reqs]
-        emb = engine.bert_model.encode(fields, show_progress_bar=False)
-        reference = sum(w * cosine_similarity(emb[k*n:(k+1)*n]) for k,w in enumerate([.35,.45,.20]))
-        for label, scores in [('equation_2_1',reference),
-                              ('equation_2_3',.6*matrices[name]['baseline_bert']+.4*reference)]:
-            data[label] = best([evaluate(scores,reqs,gt,tau) for tau in TAUS])
+        # Пряма реалізація базової формули (2.1) без компонентного шлюзу через спільне ядро (ваги: obj 0.45, cond 0.35, act 0.20)
+        reference = engine._compute_pairwise_scores(reqs, 'struct_aoc_baseline')
+        for label, scores in [('equation_2_1', reference),
+                              ('equation_2_3', .6 * matrices[name]['baseline_bert'] + .4 * reference)]:
+            data[label] = best([evaluate(scores, reqs, gt, tau) for tau in TAUS])
         save()
     # Transfer thresholds chosen on M-auto; no tuning on target ground truth.
     for name in ['Eng-auto', 'Rent-auto']:

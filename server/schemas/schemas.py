@@ -87,6 +87,7 @@ class LinkOut(LinkBase):
 class ExperimentBase(BaseModel):
     method: str
     threshold: float
+    alpha: Optional[float] = 0.60
 
 class ExperimentCreate(ExperimentBase):
     project_id: str
@@ -97,6 +98,8 @@ class ExperimentOut(ExperimentBase):
     project_id: str
     method: str
     threshold: float
+    alpha: Optional[float] = 0.60
+    is_outdated: Optional[bool] = False
     execution_time: float
     precision: Optional[float] = 0.0
     recall: Optional[float] = 0.0
@@ -152,6 +155,7 @@ class SimulateResponse(BaseModel):
     total_requirements: int
     reduction_percentage: float
     mode: str = "add"
+    target_requirement_id: Optional[str] = None
     method: str = "hybrid_bert_aoc"
     threshold: float = 0.42
     alpha: float = 0.60

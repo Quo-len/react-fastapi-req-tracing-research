@@ -1,7 +1,8 @@
 import os
 import pytest
 import numpy as np
-from httpx import AsyncClient
+from httpx import AsyncClient, ASGITransport
+from main import app
 
 from logic.importer import parse_requirements_file_content
 from logic.structuring import AOCExtractor, RAEExtractor, extract_all_variants
@@ -13,6 +14,9 @@ from logic.core_tracing import (
     normalize_pair
 )
 from schemas.schemas import RequirementUpdate, SimulateRequest
+from models.models import User
+from auth import create_access_token
+from tests.conftest import pwd_context
 
 
 # -----------------------------------------------------------------------------
@@ -165,19 +169,30 @@ def test_impact_analysis_add_vs_modify():
 
 
 # -----------------------------------------------------------------------------
-# F. Metrics Empty Set (Clean Non-fake behavior)
+# F. Metrics Empty Set vs Missing Ground Truth
 # -----------------------------------------------------------------------------
 def test_metrics_no_ground_truth():
     predicted_pairs = {normalize_pair("R1", "R2"), normalize_pair("R2", "R3")}
-    ground_truth_pairs = set()
+    
+    # Випадок 1: Еталон не заданий взагалі (None)
+    metrics_none = compute_confusion_and_metrics(predicted_pairs, None, total_requirements=3)
+    assert metrics_none["evaluated"] is False
+    assert metrics_none["precision"] is None
+    assert metrics_none["recall"] is None
+    assert metrics_none["f1"] is None
+    assert metrics_none["fdr"] is None
 
-    metrics = compute_confusion_and_metrics(predicted_pairs, ground_truth_pairs, total_requirements=3)
-
-    assert metrics["evaluated"] is False
-    assert metrics["precision"] is None
-    assert metrics["recall"] is None
-    assert metrics["f1"] is None
-    assert metrics["fdr"] is None
+    # Випадок 2: Еталон заданий як порожня множина (0 позитивних зв'язків)
+    ground_truth_empty = set()
+    metrics_empty = compute_confusion_and_metrics(predicted_pairs, ground_truth_empty, total_requirements=3)
+    assert metrics_empty["evaluated"] is True
+    assert metrics_empty["tp"] == 0
+    assert metrics_empty["fp"] == 2
+    assert metrics_empty["fn"] == 0
+    assert metrics_empty["precision"] == 0.0
+    assert metrics_empty["recall"] == 0.0
+    assert metrics_empty["f1"] == 0.0
+    assert metrics_empty["fdr"] == 1.0
 
 
 # -----------------------------------------------------------------------------
@@ -254,3 +269,144 @@ async def test_api_project_ownership_and_link_scoping(authenticated_client: Asyn
     links_resp = await authenticated_client.get(f"/tracing/{p_id}/links")
     assert links_resp.status_code == 200
     assert len(links_resp.json()) == 0
+
+
+# -----------------------------------------------------------------------------
+# H. Modify Validation, User Isolation & Outdated State Tests
+# -----------------------------------------------------------------------------
+@pytest.mark.asyncio
+async def test_simulate_modify_validation(authenticated_client: AsyncClient):
+    # Створюємо проєкт
+    p_resp = await authenticated_client.post("/projects/", json={"name": "Val Project"})
+    p_id = p_resp.json().get("id") or p_resp.json().get("_id")
+
+    # Додаємо вимогу
+    r_resp = await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+        "custom_id": "REQ-V-01",
+        "text": "Система надає доступ за токеном авторизації.",
+        "component": "Безпека"
+    })
+    r_id = r_resp.json().get("id") or r_resp.json().get("_id")
+
+    # 1. Помилка: mode="modify", але target_requirement_id не вказано
+    sim_err1 = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+        "text": "Оновлений текст",
+        "mode": "modify"
+    })
+    assert sim_err1.status_code == 422
+    assert "target_requirement_id" in sim_err1.json()["detail"]
+
+    # 2. Помилка: mode="modify", але вказано неіснуючий target_requirement_id
+    sim_err2 = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+        "text": "Оновлений текст",
+        "mode": "modify",
+        "target_requirement_id": "non-existent-uuid"
+    })
+    assert sim_err2.status_code == 404
+
+    # 3. Успіх: передано коректні параметри
+    sim_ok = await authenticated_client.post(f"/tracing/{p_id}/impact/simulate", json={
+        "text": "Оновлений текст",
+        "mode": "modify",
+        "target_requirement_id": r_id,
+        "threshold": 0.35,
+        "alpha": 0.55,
+        "method": "hybrid_bert_aoc"
+    })
+    assert sim_ok.status_code == 200
+    res_data = sim_ok.json()
+    assert res_data["threshold"] == 0.35
+    assert res_data["alpha"] == 0.55
+    assert res_data["method"] == "hybrid_bert_aoc"
+    assert res_data["mode"] == "modify"
+    assert res_data["target_requirement_id"] == r_id
+
+
+@pytest.mark.asyncio
+async def test_multi_user_isolation(authenticated_client: AsyncClient, test_db):
+    # Користувач 1 створює проєкт
+    p_resp = await authenticated_client.post("/projects/", json={"name": "User1 Project"})
+    p_id = p_resp.json().get("id") or p_resp.json().get("_id")
+
+    # Створюємо користувача 2
+    user2 = User(username="user2", hashed_password=pwd_context.hash("pass2"))
+    test_db.add(user2)
+    await test_db.commit()
+    await test_db.refresh(user2)
+
+    token2 = create_access_token({"sub": user2.username})
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client2:
+        client2.headers.update({"Authorization": f"Bearer {token2}"})
+
+        # Користувач 2 не повинен бачити проєкт користувача 1
+        get_resp = await client2.get(f"/projects/{p_id}")
+        assert get_resp.status_code == 404
+
+        # Користувач 2 не може запускати симуляцію для проєкту користувача 1
+        sim_resp = await client2.post(f"/tracing/{p_id}/impact/simulate", json={
+            "text": "Тест",
+            "mode": "add"
+        })
+        assert sim_resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_experiment_alpha_and_snapshot_history(authenticated_client: AsyncClient):
+    p_resp = await authenticated_client.post("/projects/", json={"name": "History Project"})
+    p_id = p_resp.json().get("id") or p_resp.json().get("_id")
+
+    # Додаємо дві вимоги
+    r1 = (await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+        "custom_id": "REQ-H-01", "text": "Авторизація через логін та пароль.", "component": "Auth"
+    })).json()
+    r2 = (await authenticated_client.post(f"/projects/{p_id}/requirements", json={
+        "custom_id": "REQ-H-02", "text": "Генерація сесії після авторизації користувача.", "component": "Auth"
+    })).json()
+
+    # Запускаємо експеримент з alpha=0.45
+    exp_resp = await authenticated_client.post(f"/tracing/{p_id}/run?method=Hybrid%20(BERT%2BAOC)&threshold=0.30&alpha=0.45")
+    assert exp_resp.status_code == 200
+    exp_data = exp_resp.json()
+    assert exp_data["alpha"] == 0.45
+    assert exp_data["is_outdated"] is False
+
+    # Оновлюємо вимогу r1
+    r1_id = r1.get("id") or r1.get("_id")
+    up_resp = await authenticated_client.put(f"/projects/{p_id}/requirements/{r1_id}", json={
+        "text": "Авторизація через OAuth2 провайдер Google."
+    })
+    assert up_resp.status_code == 200
+
+    # Перевіряємо, що експерименти проєкту стали неактуальними (is_outdated=True)
+    all_exps = (await authenticated_client.get(f"/tracing/{p_id}/experiments")).json()
+    assert len(all_exps) >= 1
+    assert all_exps[0]["is_outdated"] is True
+
+
+def test_prepared_structure_impact_directional():
+    from experiments.datasets import RequirementItem
+    r_cand = RequirementItem(
+        "R-01",
+        "Користувач надсилає запит на скидання пароля на електронну пошту.",
+        "Автентифікація",
+        aoc={"action": "скинути пароль", "object": "запит", "condition": "на пошту"}
+    )
+    # Передаємо явно ручну/підготовлену структуру цільової вимоги
+    target_aoc = {
+        "action": "скинути пароль",
+        "object": "запит",
+        "condition": "через посилання"
+    }
+    res = evaluate_impact_directional(
+        existing_reqs=[r_cand],
+        target_text="Довільний інший заголовок вимоги, який екстрактор розібрав би інакше",
+        target_component="Автентифікація",
+        target_aoc=target_aoc,
+        mode="add",
+        threshold=0.30,
+        alpha=0.60
+    )
+    assert len(res["candidates"]) == 1
+    # direct_ent та guard_link повинні рахуватися на базі переданого target_aoc
+    dt = res["candidates"][0]["details"]
+    assert dt["direct_ent"] > 0.0

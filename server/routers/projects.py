@@ -9,6 +9,7 @@ from sqlalchemy import or_, and_, delete
 from auth import get_current_user
 from crud import projects as projects_crud
 from crud import requirements as requirements_crud
+from crud import experiments as experiments_crud
 from datetime import datetime
 import re
 
@@ -180,6 +181,7 @@ async def delete_requirements_batch(project_id: str, req_ids: List[str], db: Asy
         Link.project_id == project_id,
         or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids))
     )))
+    await experiments_crud.mark_experiments_outdated(db, project_id)
     await db.commit()
     return {"message": f"Deleted {len(req_ids)} requirements and their links"}
 
@@ -199,7 +201,6 @@ async def delete_requirement(project_id: str, req_id: str, db: AsyncSession = De
         Link.project_id == project_id,
         or_(Link.source_id == req_id, Link.target_id == req_id)
     )))
-    await db.commit()
-    return {"message": "Requirement and its links deleted"}
+    await experiments_crud.mark_experiments_outdated(db, project_id)
     await db.commit()
     return {"message": "Requirement and its links deleted"}

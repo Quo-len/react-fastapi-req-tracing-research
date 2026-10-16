@@ -82,10 +82,21 @@ class ExperimentEngine:
             fp = len(predicted_pairs.difference(normalized_gt))
             fn = len(normalized_gt.difference(predicted_pairs))
             
-            precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-            recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+            p_denom = tp + fp
+            r_denom = tp + fn
+            if r_denom > 0:
+                recall = tp / r_denom
+            else:
+                recall = 1.0 if fn == 0 and len(predicted_pairs) == 0 else 0.0
+
+            if p_denom > 0:
+                precision = tp / p_denom
+                fdr = fp / p_denom
+            else:
+                precision = 1.0 if len(normalized_gt) == 0 else 0.0
+                fdr = None
+
             f1 = (2.0 * tp / (2.0 * tp + fp + fn)) if (2.0 * tp + fp + fn) > 0 else 0.0
-            fdr = (fp / (tp + fp)) if (tp + fp) > 0 else None
 
         return TraceResult(
             method=method, threshold=threshold, execution_time=exec_time,
@@ -144,10 +155,12 @@ class ExperimentEngine:
         """
         start_time = time.perf_counter()
         
+        target_aoc = getattr(new_req, 'aoc', None)
         res = evaluate_impact_directional(
             existing_reqs=existing_reqs,
             target_text=new_req.text,
             target_component=new_req.component,
+            target_aoc=target_aoc,
             mode="add",
             method=method,
             threshold=threshold,

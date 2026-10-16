@@ -66,6 +66,7 @@ async def run_tracing(project_id: str, method: str, threshold: float, alpha: flo
     
     experiment = await experiments_crud.create_experiment(
         db, project_id, method, threshold, execution_time, link_count=len(links_data),
+        alpha=alpha,
         precision=p, recall=r, f1=f1_score, fdr=fdr, tp=tp, fp=fp, fn=fn, tn=tn
     )
     
@@ -317,6 +318,7 @@ async def batch_run_tracing(project_id: str, threshold: float, alpha: float = 0.
         p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(db, project_id, links_data, len(reqs))
         experiment = await experiments_crud.create_experiment(
             db, project_id, m, threshold, t, link_count=len(links_data),
+            alpha=alpha,
             precision=p, recall=r, f1=f1_score, fdr=fdr, tp=tp, fp=fp, fn=fn, tn=tn
         )
         db_links = [Link(
@@ -385,10 +387,36 @@ async def simulate_impact(
         raise HTTPException(status_code=422, detail="Mode must be either 'add' or 'modify'")
 
     reqs = await requirements_crud.get_requirements(db, project_id)
+
+    target_aoc = None
+    if payload.mode == "modify":
+        if not payload.target_requirement_id or not payload.target_requirement_id.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="Field 'target_requirement_id' is required when mode is 'modify'"
+            )
+        target_req = next(
+            (r for r in reqs if r.id == payload.target_requirement_id or r.custom_id == payload.target_requirement_id),
+            None
+        )
+        if not target_req:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Target requirement '{payload.target_requirement_id}' not found in project"
+            )
+        # Якщо текст не зазнав кардинальних змін і структура вже існує, використовуємо наявну
+        if target_req.text.strip() == payload.text.strip() and target_req.structured_data:
+            target_aoc = core_tracing.get_requirement_aoc(target_req)
+
+    chosen_method = payload.method or "hybrid_bert_aoc"
+
     if not reqs:
         return schemas.SimulateResponse(
             mode=payload.mode,
             target_requirement_id=payload.target_requirement_id,
+            method=chosen_method,
+            threshold=payload.threshold,
+            alpha=payload.alpha,
             affected_requirements=[],
             candidates=[],
             reduction_percentage=0.0,
@@ -404,7 +432,8 @@ async def simulate_impact(
         alpha=payload.alpha,
         mode=payload.mode,
         target_req_id=payload.target_requirement_id,
-        method="hybrid_bert_aoc"
+        target_aoc=target_aoc,
+        method=chosen_method
     )
 
     candidates_out = []
@@ -427,6 +456,9 @@ async def simulate_impact(
     return schemas.SimulateResponse(
         mode=payload.mode,
         target_requirement_id=payload.target_requirement_id,
+        method=chosen_method,
+        threshold=payload.threshold,
+        alpha=payload.alpha,
         affected_requirements=eval_result.get("affected_requirements", []),
         candidates=candidates_out,
         reduction_percentage=float(eval_result.get("reduction_percentage", 0.0)),

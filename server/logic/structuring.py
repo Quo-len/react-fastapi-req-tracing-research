@@ -457,4 +457,4 @@ def calculate_structural_similarity(struct1_json: str, struct2_json: str) -> flo
     sim_cond = calculate_field_similarity(aoc1.get("condition"), aoc2.get("condition"))
 
     # Ваги формули (2.1)
-    return 0.45 * sim_obj + 0.35 * sim_act + 0.20 * sim_cond
+    return 0.45 * sim_obj + 0.35 * sim_cond + 0.20 * sim_act

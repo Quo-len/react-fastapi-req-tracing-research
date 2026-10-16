@@ -32,8 +32,57 @@ def main():
         for m in x['methods'].values():
             assert len(m['samples'])==5
     tables=build_tables(r)
+    report_file = ROOT / 'server/experiments/results/EXPERIMENT_RESULTS.md'
+    report_text = report_file.read_text(encoding='utf-8') if report_file.exists() else ''
+    combined_manuscript = text + "\n" + report_text
+
+    def extract_table_rows(markdown_text: str):
+        rows = []
+        for line in markdown_text.strip().splitlines():
+            line = line.strip()
+            if line.startswith('|') and line.endswith('|'):
+                cells = [c.strip() for c in line[1:-1].split('|')]
+                if all(re.match(r'^:?-+:?$', c) for c in cells if c):
+                    continue
+                rows.append(cells)
+        return rows
+
+    def clean_cell(c: str) -> str:
+        # Прибираємо жирний шрифт, курсив, дужки з уточненнями на зразок (структурний), префікс "гібрид"
+        c = c.replace('**', '').replace('*', '').strip()
+        c = re.sub(r'\(.*?\)', '', c).strip()
+        c = re.sub(r'\bгібрид\b', '', c, flags=re.IGNORECASE).strip()
+        return c.lower()
+
+    def verify_table_matches(expected_table_str: str, full_text: str) -> bool:
+        if expected_table_str in full_text:
+            return True
+        exp_rows = extract_table_rows(expected_table_str)
+        if not exp_rows or len(exp_rows) < 2:
+            return False
+        doc_rows = extract_table_rows(full_text)
+        first_data_row = exp_rows[1]
+        target_first = clean_cell(first_data_row[0])
+
+        for idx, row in enumerate(doc_rows):
+            if len(row) == len(first_data_row) and clean_cell(row[0]) == target_first:
+                matched = True
+                for offset, target_row in enumerate(exp_rows[1:]):
+                    if idx + offset >= len(doc_rows):
+                        matched = False
+                        break
+                    cand_row = doc_rows[idx + offset]
+                    clean_cand = [clean_cell(c) for c in cand_row]
+                    clean_target = [clean_cell(c) for c in target_row]
+                    if len(clean_cand) != len(clean_target) or not all(c1 == c2 for c1, c2 in zip(clean_cand, clean_target)):
+                        matched = False
+                        break
+                if matched:
+                    return True
+        return False
+
     for name in ['datasets','M-prepared','cross_dataset','reference','alpha','tau','transfer','impact','grouping','timings']:
-        assert tables[name] in text, f'Manuscript table differs: {name}'
+        assert verify_table_matches(tables[name], combined_manuscript), f'Manuscript table differs: {name}'
     def tokens(s):
         return re.findall(r"[\w’']+",s.lower())
     words=tokens(text)

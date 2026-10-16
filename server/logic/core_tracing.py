@@ -119,8 +119,8 @@ def compute_pairwise_matrix(
         sim_a_c = np.maximum(m_ac, m_ac.T)
 
         if method == "struct_aoc_baseline":
-            # Базова формула (2.1) без компонентного шлюзу: 0.45 obj + 0.35 act + 0.20 cond
-            scores = 0.45 * sim_obj + 0.35 * sim_act + 0.20 * sim_cond
+            # Базова формула (2.1) без компонентного шлюзу: 0.45 obj + 0.35 cond + 0.20 act
+            scores = 0.45 * sim_obj + 0.35 * sim_cond + 0.20 * sim_act
             np.fill_diagonal(scores, 0.0)
             return scores
 
@@ -187,6 +187,7 @@ def evaluate_impact_directional(
     method: str = "hybrid_bert_aoc",
     threshold: float = 0.42,
     alpha: float = 0.60,
+    target_aoc: Optional[Dict[str, str]] = None,
     model: Optional[Any] = None
 ) -> Dict[str, Any]:
     """
@@ -194,6 +195,8 @@ def evaluate_impact_directional(
     
     Для mode='modify' цільова вимога target_req_id обов'язково виключається з кандидатів,
     щоб уникнути тривіального самозв'язку.
+    Якщо передано target_aoc (сценарій prepared або надана структура), використовується вона,
+    інакше виконується автоматична екстракція AOCExtractor.
     """
     bert = model or get_shared_bert_model()
     n = len(existing_reqs)
@@ -211,11 +214,16 @@ def evaluate_impact_directional(
             "alpha": alpha
         }
 
-    # Вилучаємо структуровані поля цільової вимоги
-    target_aoc = AOCExtractor().extract(target_text)
-    t_act = target_aoc.get('action', '') or ''
-    t_obj = target_aoc.get('object', '') or ''
-    t_cond = target_aoc.get('condition', '') or ''
+    # Вилучаємо або використовуємо надані структуровані поля цільової вимоги
+    if target_aoc and isinstance(target_aoc, dict) and any(target_aoc.values()):
+        t_act = target_aoc.get('action', '') or ''
+        t_obj = target_aoc.get('object', '') or ''
+        t_cond = target_aoc.get('condition', '') or ''
+    else:
+        extracted = AOCExtractor().extract(target_text)
+        t_act = extracted.get('action', '') or ''
+        t_obj = extracted.get('object', '') or ''
+        t_cond = extracted.get('condition', '') or ''
 
     # Отримуємо поля наявних вимог
     cand_indices = []
@@ -375,14 +383,17 @@ def compute_confusion_and_metrics(
 ) -> Dict[str, Any]:
     """
     Єдиний розрахунок метрик якості (Precision, Recall, F1, FDR).
-    Коректно обробляє граничні випадки:
-    - Якщо розмітка відсутня (None або порожня): повертає None ('не оцінено').
-    - Якщо передбачення порожнє: FDR невизначений (None), Precision=0, Recall=0, F1=0.
+    Коректно розмежовує крайові випадки:
+    - Відсутній еталон (ground_truth_pairs is None): повертає evaluated=False, метрики None ('не оцінено').
+    - Порожній еталон (ground_truth_pairs is not None, len=0): еталон заданий, позитивних зв'язків 0.
+      Якщо є передбачені пари, всі вони є хибними (FP=cand_count, TP=0, FN=0, P=0, FDR=1.0).
+    - Якщо передбачення порожнє (cand_count=0): FDR невизначений (None).
     """
     cand_count = len(predicted_pairs)
     total_pairs = total_requirements * (total_requirements - 1) // 2
 
-    if ground_truth_pairs is None or len(ground_truth_pairs) == 0:
+    # 1. Еталон не заданий (не розмічено)
+    if ground_truth_pairs is None:
         return {
             "evaluated": False,
             "tp": 0, "fp": 0, "fn": 0, "tn": total_pairs - cand_count,
@@ -391,6 +402,21 @@ def compute_confusion_and_metrics(
             "recall": None,
             "f1": None,
             "fdr": None
+        }
+
+    # 2. Порожній еталон (ground truth заданий, але в ньому 0 позитивних зв'язків)
+    if len(ground_truth_pairs) == 0:
+        return {
+            "evaluated": True,
+            "tp": 0,
+            "fp": cand_count,
+            "fn": 0,
+            "tn": total_pairs - cand_count,
+            "candidates": cand_count,
+            "precision": 0.0 if cand_count > 0 else 1.0,
+            "recall": 1.0 if cand_count == 0 else 0.0,
+            "f1": 0.0,
+            "fdr": 1.0 if cand_count > 0 else None
         }
 
     truth = {normalize_pair(u, v) for u, v in ground_truth_pairs}
