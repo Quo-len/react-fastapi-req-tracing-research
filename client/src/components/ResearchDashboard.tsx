@@ -14,13 +14,13 @@ import {
 import { Info, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface ResearchDashboardProps {
-  experiments: any[];
+  tracingRuns: any[];
 }
 
 const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
-  experiments,
+  tracingRuns,
 }) => {
-  const data = experiments.map((e) => {
+  const data = tracingRuns.map((e) => {
     const hasPrecision = e.precision !== null && e.precision !== undefined;
     const hasRecall = e.recall !== null && e.recall !== undefined;
     const hasF1 = e.f1 !== null && e.f1 !== undefined;
@@ -244,7 +244,7 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
           <Info size={18} /> Науковий аналіз результатів
         </h3>
         <p className="text-blue-100 text-xs leading-relaxed">
-          На основі зібраних експериментальних вимірювань аналізується компроміс між повнотою та точністю (Precision-Recall). Гібридні семантично-структурні моделі поєднують BERT та лінгвістичну типізацію (AOC/RAE), що дозволяє фільтрувати лексичний шум за рахунок міжкомпонентного бар'єра та узгодження дієслівно-іменникових компонентів.
+          На основі збережених результатів запусків трасування вимог аналізується компроміс між повнотою та точністю (Precision-Recall). Гібридні семантично-структурні моделі поєднують BERT та лінгвістичну типізацію (AOC/RAE), що дозволяє фільтрувати лексичний шум за рахунок міжкомпонентного бар'єра та узгодження дієслівно-іменникових компонентів.
         </p>
       </div>
     </div>

@@ -19,7 +19,6 @@ The frontend of the Requirements Traceability Tool is a modern React application
 - **Dynamic Dashboards:** Overview of projects and tracing stats.
 - **Interactive Matrix:** Filterable and editable traceability matrix.
 - **Advanced Graphing:** Auto-layout graph visualization of requirement dependencies.
-- **Authentication:** Secure login and registration flows.
 - **Responsive Design:** Built with a mobile-first approach using Tailwind.
 
 ## 🚀 Getting Started

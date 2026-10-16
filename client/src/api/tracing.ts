@@ -3,21 +3,21 @@ import api from "./base";
 export const tracingApi = {
   runTracing: (id: string, params: any) =>
     api.post(`/tracing/${id}/run`, null, { params }),
-  getLinks: (id: string, experimentId?: string) =>
+  getLinks: (id: string, tracingRunId?: string) =>
     api.get(`/tracing/${id}/links`, {
-      params: { experiment_id: experimentId },
+      params: { tracing_run_id: tracingRunId },
     }),
-  getExperiments: (id: string) => api.get(`/tracing/${id}/experiments`),
-  deleteExperiment: (projectId: string, experimentId: string) =>
-    api.delete(`/tracing/${projectId}/experiments/${experimentId}`),
-  deleteExperimentsBatch: (projectId: string, experimentIds: string[]) =>
-    api.delete(`/tracing/${projectId}/experiments/batch`, {
-      data: experimentIds,
+  getTracingRuns: (id: string) => api.get(`/tracing/${id}/runs`),
+  deleteTracingRun: (projectId: string, tracingRunId: string) =>
+    api.delete(`/tracing/${projectId}/runs/${tracingRunId}`),
+  deleteTracingRunsBatch: (projectId: string, tracingRunIds: string[]) =>
+    api.delete(`/tracing/${projectId}/runs/batch`, {
+      data: tracingRunIds,
     }),
-  deleteAllExperiments: (projectId: string) =>
-    api.delete(`/tracing/${projectId}/experiments/all`),
-  applyExperiment: (projectId: string, experimentId: string) =>
-    api.post(`/tracing/${projectId}/experiments/${experimentId}/apply`),
+  deleteAllTracingRuns: (projectId: string) =>
+    api.delete(`/tracing/${projectId}/runs/all`),
+  applyTracingRun: (projectId: string, tracingRunId: string) =>
+    api.post(`/tracing/${projectId}/runs/${tracingRunId}/apply`),
   acceptLink: (projectId: string, linkId: string) =>
     api.post(`/tracing/${projectId}/links/${linkId}/accept`),
   addManualLink: (id: string, data: any) =>

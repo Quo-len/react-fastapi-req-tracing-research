@@ -74,7 +74,7 @@ const TraceabilityMatrix: React.FC<MatrixProps> = ({
                   const hasLink = !!link;
                   const isPreview =
                     hasLink &&
-                    link.experiment_id !== null &&
+                    link.tracing_run_id !== null &&
                     link.is_applied !== true;
                   const isSame = r1._id === r2._id;
 
@@ -194,7 +194,7 @@ const TraceabilityMatrix: React.FC<MatrixProps> = ({
               </div>
             )}
             {tooltipData.link?.is_applied === false &&
-              tooltipData.link?.experiment_id && (
+              tooltipData.link?.tracing_run_id && (
                 <div className="pt-1 text-[10px] text-amber-400 font-bold animate-pulse">
                   Click to accept this suggested link
                 </div>
