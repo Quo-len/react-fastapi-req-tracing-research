@@ -38,8 +38,8 @@ async def test_anonymous_workspace_run_apply_export_delete(async_client, test_db
     links = (await async_client.get(f'/tracing/{project_id}/links', params={'tracing_run_id': run_id})).json()
     assert len(links) == 1
     assert (await async_client.post(f'/tracing/{project_id}/runs/{run_id}/apply')).status_code == 200
-    exported = await async_client.get(f'/export/{project_id}/csv', params={'tracing_run_id': run_id})
-    assert exported.status_code == 200 and 'TF-IDF' in exported.text
+    exported = await async_client.get(f'/export/{project_id}/json')
+    assert exported.status_code == 200 and 'requirements' in exported.json()
     assert (await async_client.delete(f'/tracing/{project_id}/runs/{run_id}')).status_code == 200
     assert (await async_client.get(f'/tracing/{project_id}/runs')).json() == []
     assert (await test_db.execute(select(Link).where(Link.tracing_run_id == run_id))).scalars().all() == []

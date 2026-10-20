@@ -68,3 +68,20 @@ class TracingRun(Base):
     feedback = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
+class Run(Base):
+    __tablename__ = "runs"
+    
+    id = Column(String, primary_key=True, index=True, default=generate_uuid)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    dataset = Column(String, nullable=False)
+    mode = Column(String, nullable=False)  # 'prepared' | 'auto'
+    method = Column(String, nullable=False)  # 'tfidf' | 'bert' | 'aoc' | 'rae' | 'hybrid'
+    alpha = Column(Float, nullable=True)
+    tau = Column(Float, nullable=False)
+    tau_source = Column(String, default="manual")  # 'manual' | 'calibrated' | 'transferred'
+    model_name = Column(String, default="paraphrase-multilingual-MiniLM-L12-v2")
+    metrics = Column(Text, nullable=False)  # JSON
+    runtime_ms = Column(Float, nullable=False)
+    n_links = Column(Integer, nullable=False)
+
+

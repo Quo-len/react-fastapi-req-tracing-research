@@ -35,6 +35,7 @@ class RequirementItem:
         rae: Optional[Dict[str, str]] = None
     ):
         self.id = req_id
+        self.custom_id = req_id
         self.text = text
         self.component = component
         

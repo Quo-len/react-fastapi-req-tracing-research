@@ -59,3 +59,26 @@ async def test_delete_project(async_client: AsyncClient):
     # Verify it is deleted
     response2 = await async_client.get(f"/projects/{project_id}")
     assert response2.status_code == 404
+
+@pytest.mark.asyncio
+async def test_load_preset_dataset_and_ground_truth(async_client: AsyncClient):
+    create_res = await async_client.post(
+        "/projects/",
+        json={"name": "Preset Test", "description": "Testing preset loading"}
+    )
+    assert create_res.status_code == 200
+    p_id = create_res.json()["_id"]
+
+    preset_res = await async_client.post(
+        f"/projects/{p_id}/load-preset",
+        params={"preset_name": "dataset_s"}
+    )
+    assert preset_res.status_code == 200
+    data = preset_res.json()
+    assert data["count"] == 20
+
+    gt_res = await async_client.get(f"/projects/{p_id}/ground-truth")
+    assert gt_res.status_code == 200
+    gt_data = gt_res.json()
+    assert gt_data["count"] > 0
+    assert gt_data["has_ground_truth"] is True

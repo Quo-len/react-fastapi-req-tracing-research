@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 
 import pytest
@@ -9,12 +9,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 
 from database import Base, get_db
+from models import models  # Register all ORM models before create_all
 from main import app
 
-
 @pytest.fixture
-async def test_db(tmp_path):
-    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'test.db'}")
+async def test_db():
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     sessions = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -23,7 +23,6 @@ async def test_db(tmp_path):
             yield session
     finally:
         await engine.dispose()
-
 
 @pytest.fixture
 async def async_client(test_db):

@@ -66,7 +66,7 @@ def test_fresh_schema_has_no_accounts_or_legacy_names(tmp_path):
             migrate_schema(conn)
             Base.metadata.create_all(conn)
             migrate_schema(conn)
-            assert set(inspect(conn).get_table_names()) == {'projects', 'requirements', 'links', 'tracing_runs'}
+            assert set(inspect(conn).get_table_names()) == {'projects', 'requirements', 'links', 'tracing_runs', 'runs'}
             assert 'owner_id' not in {c['name'] for c in inspect(conn).get_columns('projects')}
             assert 'tracing_run_id' in {c['name'] for c in inspect(conn).get_columns('links')}
     finally:

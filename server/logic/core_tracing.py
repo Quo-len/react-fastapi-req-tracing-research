@@ -188,7 +188,9 @@ def evaluate_impact_directional(
     threshold: float = 0.42,
     alpha: float = 0.60,
     target_aoc: Optional[Dict[str, str]] = None,
-    model: Optional[Any] = None
+    model: Optional[Any] = None,
+    guard_link_enabled: bool = True,
+    guard_link_threshold: float = 0.0,
 ) -> Dict[str, Any]:
     """
     Спрямоване моделювання впливу при зміненні (modify) або додаванні (add) вимоги.
@@ -215,7 +217,7 @@ def evaluate_impact_directional(
         }
 
     # Вилучаємо або використовуємо надані структуровані поля цільової вимоги
-    if target_aoc and isinstance(target_aoc, dict) and any(target_aoc.values()):
+    if target_aoc is not None and isinstance(target_aoc, dict):
         t_act = target_aoc.get('action', '') or ''
         t_obj = target_aoc.get('object', '') or ''
         t_cond = target_aoc.get('condition', '') or ''
@@ -307,6 +309,8 @@ def evaluate_impact_directional(
             d_ent = float(max(sim_obj_obj[i], sim_cond_obj[i], sim_obj_cond[i]))
             # Покриває обидва напрями динамічного зв'язку (подія-тригер та guard-обмеження)
             g_link = float(max(sim_cond_act[i], sim_act_cond[i], 0.85 * sim_cond_cond[i]))
+            if not guard_link_enabled or g_link < guard_link_threshold:
+                g_link = 0.0
             a_sim = float(sim_act_act[i])
 
             direct_ents[i] = d_ent
