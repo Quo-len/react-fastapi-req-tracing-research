@@ -1,0 +1,14 @@
+{
+  "name": "master-req-tracing-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Research environment for automated software requirements traceability",
+  "scripts": {
+    "dev:server": "cd server && venv\\Scripts\\python -m uvicorn main:app --reload --port 8000",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently -k -n \"API,WEB\" -c \"bgBlue.bold,bgGreen.bold\" \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

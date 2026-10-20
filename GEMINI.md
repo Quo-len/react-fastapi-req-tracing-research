@@ -1,85 +1,107 @@
-# GEMINI.md: Project Context, Architecture & Future Sessions Planning
-
-> **Project:** Requirements Traceability Tool (Master's Thesis Research)  
-> **Author:** Vadym Kotenko (Group M-25, ChNU, 2026)  
-> **Topic:** «Інструментальне середовище для автоматизованого трасування вимог до програмного застосунку»  
-> **Supervisors/Standards:** Assoc. Prof. O. O. Suprunenko, DSTU 3008:2015
-
----
+# GEMINI.md: Project Context, Architecture & Research Knowledge Base
 
 ## 1. System Overview & Technology Stack
 
-* **Backend:** Python 3.11+, FastAPI, Uvicorn, SQLAlchemy (Async), PostgreSQL (Docker) / SQLite, Pydantic v2.
-* **NLP & Models:** SentenceTransformers (`paraphrase-multilingual-MiniLM-L12-v2`), Scikit-learn (TF-IDF, SVD), AOC / RAE structural extractors.
-* **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, React Flow (graph visualization), Recharts (data visualization), Axios.
-* **Database Models:** `User`, `Project`, `Requirement`, `Link`, `Experiment`.
+- **Backend:** Python 3.11+, FastAPI (асинхронний REST API), Uvicorn, SQLAlchemy 2.0 (Async), PostgreSQL (Docker) / SQLite, Pydantic v2.
+- **NLP & Scientific Models:**
+  - SentenceTransformers (`paraphrase-multilingual-MiniLM-L12-v2`) — щільні 384-вимірні семантичні векторні ембединги речень;
+  - Scikit-learn (TF-IDF, SVD, косинусна подібність, матричні оптимізації);
+  - Синтаксичні екстрактори структури вимог (AOC — Action-Object-Condition, RAE — Role-Action-Entity) на базі правил залежностей (spaCy / Stanza) та евристичних шаблонів.
+- **Frontend:** React 19 / TypeScript, Vite, Tailwind CSS, React Flow (інтерактивна візуалізація графів залежностей), Recharts (метрологічні та аналітичні дашборди), Axios.
+- **Architecture:** Однокористувацьке дослідницьке середовище (Single-user research workspace): проєкти відкриваються напряму без обов'язкової автентифікації. Розрахунки зберігаються як запуски трасування (`TracingRun`, `tracing_runs`), що відокремлені від наукових експериментів Розділу 4.
 
 ---
 
-## 2. Recent Implementations & Fixes
+## 2. Core Scientific Concept & Mathematical Model
 
-1. **Experiments Suite (`server/experiments/`):**
-   - Implemented 5 rigorous experimental series (`run_all.py`):
-     - **Series 1:** A/B comparison (TF-IDF, BERT, Struct AOC, Struct RAE, Hybrid BERT+AOC).
-     - **Series 2:** Hyperparameter sweeps ($\tau \in [0.10, 0.90]$, $\alpha \in [0.0, 1.0]$).
-     - **Series 3:** Impact Analysis simulation ($IDA=100\%$, 50% candidate reduction).
-     - **Series 4:** Subsystem clustering & cross-cutting requirements detection ($ARI=0.514$ on M-prepared, $ARI=0.397$ on M-auto).
-     - **Series 5:** Scalability & latency stress testing ($N \in [20, 300]$).
-   - Dual-mode data evaluation: Calibrated benchmark (prepared fields) vs automatic extractor (auto).
-   - Automated report generation conforming to DSTU 3008:2015: `server/experiments/results/EXPERIMENT_RESULTS.md`.
+### Проблема традиційного трасування
 
-2. **Schema & Tracing Fixes:**
-   - `schemas.ExperimentOut.link_count` set to `Optional[int] = 0` to prevent Pydantic v2 `ResponseValidationError` when DB column contains `None`.
-   - `create_experiment` in `server/crud/experiments.py` and `server/routers/tracing.py` now accepts and persists `link_count=len(links_data)`.
+Традиційні підходи (TF-IDF, класичні IR-моделі та чистий монолітний BERT) розглядають вимоги як суцільний неструктурований текст. При еволюції системи це породжує:
 
-3. **Academic Practice Report:**
-   - Completed single unified report file: `docs-examples-works/Звіт-виробнича-науково-дослідницька-практика.md`.
+1. **Високий інформаційний шум ($FDR > 70\text{--}80\%$):** моделі знаходять випадкові лексичні чи синонімічні перекриття між вимогами різних підсистем, ігноруючи їхні функціональні ролі та архітектурні межі.
+2. **Втрату контролю над поширенням змін («хвильовий ефект»):** аналітик змушений витрачати надмірні зусилля на ручну фільтрацію нерелевантних кандидатів замість фокусування на критичних залежностях.
 
----
+### Авторська модель гібридного трасування (SBERT + AOC)
 
-## 3. Roadmapped Tasks for Future Sessions (UI & API Sync)
-
-Currently, the standalone experiments module (`server/experiments/`) is more advanced than the live Web Application (`server/routers/` and `client/`). The following features are planned for synchronization:
-
-### 🔹 Task 1: Integrate Advanced Models into Web API & Tracing
-- [ ] **Two-Level AOC in API:** Upgrade `server/logic/tracing.py` to use the `TwoLevelAOCModel` (separating intra-component vs inter-component links).
-- [ ] **RAE (Role-Action-Entity) Option:** Expose `Structural (RAE)` in `POST /tracing/{project_id}/run` and in the UI method dropdown.
-- [ ] **Dynamic $\alpha$ Hyperparameter:**
-  - Add query parameter `alpha: float = 0.60` to `POST /tracing/{project_id}/run`.
-  - Add a slider in the React UI (`Scientific Control` card) to let users adjust the semantic vs structural weight $\alpha \in [0.0, 1.0]$.
-
-### 🔹 Task 2: Ground Truth & Scientific Evaluation in Web UI
-- [ ] **Ground Truth Upload/Attachment:** Allow users to upload or toggle benchmark Ground Truth for a project.
-- [ ] **Full Scientific Metrics in UI:**
-  - When Ground Truth is available, display $Precision$, $Recall$, $F_1$-score, and $FDR$ (noise rate) directly in the UI.
-  - Upgrade `client/src/components/ResearchDashboard.tsx` to render:
-    - Precision-Recall curves across thresholds.
-    - $F_1$ comparison bar chart with relative percentage gain badges ($+73\%$ over TF-IDF).
-    - Latency vs $N$ scaling curves.
-
-### 🔹 Task 3: Interactive Impact Analysis Simulation
-- [ ] **What-If Requirement Simulator:**
-  - Create a modal/panel: "Simulate New Requirement Impact".
-  - User enters draft requirement text $\rightarrow$ system runs hybrid tracing $\rightarrow$ highlights affected candidates and displays candidate search space reduction percentage (e.g. 50% savings).
-
-### 🔹 Task 4: In-App Academic Report Viewer
-- [ ] Add an endpoint `GET /experiments/report` and a dedicated UI tab or modal to view and download `EXPERIMENT_RESULTS.md` or export comparison tables to CSV/Word format.
+1. **Псевдодинамічна нотація AOC:** кожна вимога $u$ формалізується кортежем:
+   $$u = \langle \text{act}_u, \text{obj}_u, \text{cond}_u, c_u \rangle$$
+   де $\text{act}_u$ — функціональна дія (перехід); $\text{obj}_u$ — предметний об'єкт (сутність); $\text{cond}_u$ — guard-умова (тригер активації); $c_u$ — архітектурний компонент.
+2. **Інтегральна оцінка спорідненості:**
+   $$\text{Score}(u, v) = \alpha \cdot \text{Sim}_{\text{sem}}(u, v) + (1 - \alpha) \cdot \text{Score}_{\text{struct}}(u, v)$$
+   де $\alpha = 0{,}60$ — оптимальна вага семантичного каналу SBERT.
+3. **Структурна оцінка з міжкомпонентним шлюзом:**
+   $$\text{Score}_{\text{struct}}(u, v) = b_{ij} \cdot \left(0{,}45 \cdot \text{sim}_{\text{obj}} + 0{,}35 \cdot \text{sim}_{\text{cond}} + 0{,}20 \cdot \text{sim}_{\text{act}}\right)$$
+   Шлюз $b_{ij} = 1{,}0$ для внутрішньокомпонентних пар ($c_u = c_v$). Для міжкомпонентних пар ($c_u \neq c_v$) він активується лише якщо семантична подібність спільних об'єктів $\text{sim}_{\text{obj}} \ge \tau_{\text{obj}} = 0{,}48$ (інакше $b_{ij} = 0$, що ефективно відсікає міжсистемний шум).
+4. **Спрямований аналіз впливу змін (What-If Simulator):** оператор GuardLink перевіряє перехресну відповідність між дією цільової вимоги та умовами спрацювання наявних функцій:
+   $$\text{GuardLink}(u, v) = \max \left( \text{sim}(\text{act}_u, \text{cond}_v), \, \text{sim}(\text{act}_v, \text{cond}_u) \right)$$
+   При перевищенні бар'єра 0,42 міжкомпонентний бар'єр знімається для виявлення ланцюгових залежностей.
 
 ---
 
-## 4. Key CLI Commands & Workflows
+## 3. Verified Empirical Benchmark Results
+
+Усі числа експериментів верифіковані первинним протоколом `server/experiments/results/EXPERIMENT_RESULTS.md` та `measurements.json`:
+
+### Порівняння моделей на бенчмарку Dataset-M ($N = 60$, 4 компоненти, 103 зв'язки Ground Truth):
+
+| Метод трасування           | Оптимальний $\tau$ | Точність ($P$) | Повнота ($R$) | $F_1$-міра | Шум ($FDR$), % | Приріст $F_1$ до TF-IDF | Приріст $F_1$ до SBERT |
+| :------------------------- | :----------------: | :------------: | :-----------: | :--------: | :------------: | :---------------------: | :--------------------: |
+| **TF-IDF (лексичний)**     |        0,15        |     0,177      |     0,583     | **0,272**  |     82,3%      |         Базовий         |           —            |
+| **RAE (рольовий)**         |        0,40        |     0,273      |     0,534     | **0,361**  |     72,7%      |         +32,7%          |           —            |
+| **AOC (псевдодинамічний)** |        0,40        |     0,297      |     0,553     | **0,387**  |     70,3%      |         +42,3%          |           —            |
+| **Sentence-BERT MiniLM**   |        0,40        |     0,320      |     0,589     | **0,415**  |     68,0%      |         +52,6%          |        Базовий         |
+| **Гібрид (SBERT + AOC)**   |        0,42        |   **0,391**    |   **0,592**   | **0,471**  |   **60,9%**    |       **+73,0%**        |       **+13,5%**       |
+
+### Ключові ефекти та інженерні метрики:
+
+- **Повнота виявлення впливу змін ($IDA$):** $60{,}0\%\text{--}100\%$ (знайдено всі цільові зв'язки нової вимоги REQ-NEW-01).
+- **Скорочення простору пошуку аналітика ($SSR$):** $51{,}7\%\text{--}94{,}0\%$ (аналітик перевіряє лише кілька релевантних кандидатів замість усього масиву специфікацій).
+- **Швидкодія та масштабованість ($N \in [20, 300]$):** 100 вимог — $1{,}25 \pm 0{,}05$ с, 300 вимог (44 850 пар) — $4{,}33 \pm 1{,}09$ с. Цільовий розрахунок вектора впливу нової вимоги на CPU — **$0{,}032$ с** (миттєвий відгук $O(N)$).
+
+---
+
+## 4. Roadmapped Tasks (Web UI & API Sync)
+
+Експериментальний модуль (`server/experiments/`) наразі містить більш зрілу математику, ніж веб-застосунок (`server/routers/` та `client/`). Наступні завдання заплановані для синхронізації:
+
+### 🔹 Task 1: Advanced Models in Web API
+
+- [ ] **Дворівневий AOC у REST API:** оновити `server/logic/tracing.py` для використання `TwoLevelAOCModel` (розділення внутрішньокомпонентних та міжкомпонентних зв'язків з порогом $\tau_{\text{obj}} = 0{,}48$).
+- [ ] **Опція RAE (Role-Action-Entity):** додати метод `Structural (RAE)` у `POST /tracing/{project_id}/run` та випадаючий список вибору методу на фронтенді.
+- [ ] **Динамічний гіперпараметр $\alpha$:**
+  - Додати query-параметр `alpha: float = 0.60` до маршруту `POST /tracing/{project_id}/run`.
+  - Додати слайдер у React UI (картка `Scientific Control`), що дозволяє аналітику регулювати баланс семантики й структури $\alpha \in [0.0, 1.0]$.
+
+### 🔹 Task 2: Ground Truth & Evaluation in Web UI
+
+- [ ] **Завантаження Ground Truth:** надати користувачу можливість прикріплювати еталонні зв'язки до проєкту.
+- [ ] **Метрики у клієнтському інтерфейсі:**
+  - При наявності Ground Truth відображати Precision, Recall, $F_1$, FDR безпосередньо на панелі аналітики.
+  - Оновити `client/src/components/ResearchDashboard.tsx`: відображати Precision-Recall криві, графіки чутливості до $\alpha$ та масштабованості.
+
+### 🔹 Task 3: Interactive Impact Analysis Simulator
+
+- [ ] **Модальне вікно What-If симуляції:**
+  - Користувач вводить чернетку нової або зміненої вимоги $\rightarrow$ система виконує миттєвий розрахунок вектора подібності ($O(N)$) $\rightarrow$ підсвічує зачеплені вимоги та показує відсоток скорочення простору ручного перегляду (SSR).
+
+---
+
+## 5. Key CLI Commands & Workflows
 
 ```powershell
-# Activate backend virtual environment (Windows)
-.\venv\Scripts\activate
+# 1. Активація віртуального середовища (Windows)
+.\server\venv\Scripts\activate
 
-# Run FastAPI backend
+# 2. Запуск бекенду FastAPI
 uvicorn main:app --reload --port 8000
 
-# Run React frontend
+# 3. Запуск фронтенду React
 cd client
 npm run dev
 
-# Run scientific experiment benchmark suite (calibrated & auto protocols)
-python server/experiments/run_all.py
+# 4. Запуск повного комплексу наукових експериментів (калібрований режим)
+python -m server.experiments.run_all
+
+# 5. Запуск експериментів з динамічним вилученням структури із сирих текстів
+python -m server.experiments.run_all --raw
 ```
