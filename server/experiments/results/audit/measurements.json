@@ -1,12 +1,13 @@
 {
-  "started_utc": "2026-11-08T15:07:31.007323+00:00",
+  "started_utc": "2026-11-18T20:36:48.112097+00:00",
   "environment": {
     "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "platform": "Windows-11-10.0.26300-SP0",
     "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
     "logical_cpus": 12,
     "device": "cpu",
     "model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "main",
     "packages": {
       "numpy": "2.5.3",
       "torch": "2.14.1",
@@ -7467,28 +7468,28 @@
         "protocol": "leave-one-out labelled component profiles, no hardcoded IDs"
       },
       "equation_2_1": {
-        "tau": 0.65,
-        "tp": 33,
-        "fp": 177,
-        "fn": 70,
-        "tn": 1490,
-        "candidates": 210,
-        "precision": 0.15714285714285714,
-        "recall": 0.32038834951456313,
-        "f1": 0.2108626198083067,
-        "fdr": 0.8428571428571429
+        "tau": 0.3,
+        "tp": 43,
+        "fp": 256,
+        "fn": 60,
+        "tn": 1411,
+        "candidates": 299,
+        "precision": 0.14381270903010032,
+        "recall": 0.4174757281553398,
+        "f1": 0.21393034825870647,
+        "fdr": 0.8561872909698997
       },
       "equation_2_3": {
-        "tau": 0.55,
-        "tp": 34,
-        "fp": 89,
-        "fn": 69,
-        "tn": 1578,
-        "candidates": 123,
-        "precision": 0.2764227642276423,
-        "recall": 0.3300970873786408,
-        "f1": 0.3008849557522124,
-        "fdr": 0.7235772357723578
+        "tau": 0.45,
+        "tp": 30,
+        "fp": 47,
+        "fn": 73,
+        "tn": 1620,
+        "candidates": 77,
+        "precision": 0.38961038961038963,
+        "recall": 0.2912621359223301,
+        "f1": 0.3333333333333333,
+        "fdr": 0.6103896103896104
       }
     },
     "Eng-auto": {
@@ -9949,28 +9950,28 @@
         "protocol": "leave-one-out labelled component profiles, no hardcoded IDs"
       },
       "equation_2_1": {
-        "tau": 0.6,
-        "tp": 3,
-        "fp": 34,
-        "fn": 15,
-        "tn": 1173,
-        "candidates": 37,
-        "precision": 0.08108108108108109,
-        "recall": 0.16666666666666666,
-        "f1": 0.10909090909090909,
-        "fdr": 0.918918918918919
+        "tau": 0.25,
+        "tp": 6,
+        "fp": 78,
+        "fn": 12,
+        "tn": 1129,
+        "candidates": 84,
+        "precision": 0.07142857142857142,
+        "recall": 0.3333333333333333,
+        "f1": 0.11764705882352941,
+        "fdr": 0.9285714285714286
       },
       "equation_2_3": {
-        "tau": 0.5,
-        "tp": 5,
-        "fp": 20,
-        "fn": 13,
-        "tn": 1187,
-        "candidates": 25,
-        "precision": 0.2,
-        "recall": 0.2777777777777778,
-        "f1": 0.23255813953488372,
-        "fdr": 0.8
+        "tau": 0.4,
+        "tp": 4,
+        "fp": 17,
+        "fn": 14,
+        "tn": 1190,
+        "candidates": 21,
+        "precision": 0.19047619047619047,
+        "recall": 0.2222222222222222,
+        "f1": 0.20512820512820512,
+        "fdr": 0.8095238095238095
       },
       "transfer_from_M_auto": {
         "baseline_tfidf": {
@@ -14965,28 +14966,28 @@
         "protocol": "leave-one-out labelled component profiles, no hardcoded IDs"
       },
       "equation_2_1": {
-        "tau": 0.25,
-        "tp": 10,
-        "fp": 168,
-        "fn": 0,
-        "tn": 12,
-        "candidates": 178,
-        "precision": 0.056179775280898875,
-        "recall": 1.0,
-        "f1": 0.10638297872340426,
-        "fdr": 0.9438202247191011
+        "tau": 0.4,
+        "tp": 2,
+        "fp": 15,
+        "fn": 8,
+        "tn": 165,
+        "candidates": 17,
+        "precision": 0.11764705882352941,
+        "recall": 0.2,
+        "f1": 0.14814814814814814,
+        "fdr": 0.8823529411764706
       },
       "equation_2_3": {
-        "tau": 0.5,
-        "tp": 3,
+        "tau": 0.45,
+        "tp": 4,
         "fp": 12,
-        "fn": 7,
+        "fn": 6,
         "tn": 168,
-        "candidates": 15,
-        "precision": 0.2,
-        "recall": 0.3,
-        "f1": 0.24,
-        "fdr": 0.8
+        "candidates": 16,
+        "precision": 0.25,
+        "recall": 0.4,
+        "f1": 0.3076923076923077,
+        "fdr": 0.75
       },
       "transfer_from_M_auto": {
         "baseline_tfidf": {
@@ -15101,7 +15102,7 @@
           "fp": 0,
           "fn": 5,
           "ida": 0.0,
-          "exec_time": 0.17854860000079498,
+          "exec_time": 0.16010029999597464,
           "time_manual_min": 15.0,
           "time_assisted_min": 0.0,
           "candidates": [],
@@ -15115,7 +15116,7 @@
           "fp": 18,
           "fn": 3,
           "ida": 0.4,
-          "exec_time": 0.5147983999995631,
+          "exec_time": 0.4749244999984512,
           "time_manual_min": 15.0,
           "time_assisted_min": 5.0,
           "candidates": [
@@ -15425,58 +15426,58 @@
         },
         "struct_aoc": {
           "method": "struct_aoc",
-          "predicted_count": 45,
-          "tp": 4,
+          "predicted_count": 46,
+          "tp": 5,
           "fp": 41,
-          "fn": 1,
-          "ida": 0.8,
-          "exec_time": 0.6264936000006855,
+          "fn": 0,
+          "ida": 1.0,
+          "exec_time": 0.524618700001156,
           "time_manual_min": 15.0,
-          "time_assisted_min": 11.2,
+          "time_assisted_min": 11.5,
           "candidates": [
             {
-              "requirement_id": "REQ-M-31",
-              "custom_id": "REQ-M-31",
-              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6871,
+              "requirement_id": "REQ-S-19",
+              "custom_id": "REQ-S-19",
+              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.7059,
               "bert_score": 0.0,
-              "struct_score": 0.6871,
+              "struct_score": 0.7059,
               "details": {
-                "direct_ent": 0.3744,
-                "guard_link": 0.72,
-                "act_sim": 0.6258,
+                "direct_ent": 0.7109,
+                "guard_link": 0.5014,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-40",
+              "custom_id": "REQ-M-40",
+              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.6787,
+              "bert_score": 0.0,
+              "struct_score": 0.6787,
+              "details": {
+                "direct_ent": 0.3785,
+                "guard_link": 0.5057,
+                "act_sim": 1.0,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-29",
-              "custom_id": "REQ-M-29",
-              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6809,
+              "requirement_id": "REQ-S-20",
+              "custom_id": "REQ-S-20",
+              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.6011,
               "bert_score": 0.0,
-              "struct_score": 0.6809,
+              "struct_score": 0.6011,
               "details": {
-                "direct_ent": 0.3677,
-                "guard_link": 0.742,
-                "act_sim": 0.5674,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-25",
-              "custom_id": "REQ-M-25",
-              "text": "Кожній розпізнаній вимозі має бути присвоєно унікальний ідентифікатор у межах проєкту.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6747,
-              "bert_score": 0.0,
-              "struct_score": 0.6747,
-              "details": {
-                "direct_ent": 0.341,
-                "guard_link": 0.6926,
-                "act_sim": 0.6413,
-                "same_component": false
+                "direct_ent": 0.6967,
+                "guard_link": 0.4618,
+                "act_sim": 0.5711,
+                "same_component": true
               }
             },
             {
@@ -15484,13 +15485,28 @@
               "custom_id": "REQ-M-22",
               "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6705,
+              "similarity_score": 0.5841,
               "bert_score": 0.0,
-              "struct_score": 0.6705,
+              "struct_score": 0.5841,
               "details": {
-                "direct_ent": 0.5893,
-                "guard_link": 0.5682,
-                "act_sim": 0.8212,
+                "direct_ent": 0.488,
+                "guard_link": 0.5548,
+                "act_sim": 0.6385,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-31",
+              "custom_id": "REQ-M-31",
+              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5796,
+              "bert_score": 0.0,
+              "struct_score": 0.5796,
+              "details": {
+                "direct_ent": 0.3786,
+                "guard_link": 0.5137,
+                "act_sim": 0.702,
                 "same_component": false
               }
             },
@@ -15499,268 +15515,43 @@
               "custom_id": "REQ-M-35",
               "text": "Користувач повинен мати можливість пошуку вимог за ключовими словами та регулярними виразами.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6529,
+              "similarity_score": 0.5776,
               "bert_score": 0.0,
-              "struct_score": 0.6529,
+              "struct_score": 0.5776,
               "details": {
-                "direct_ent": 0.4766,
-                "guard_link": 0.6635,
-                "act_sim": 0.6332,
+                "direct_ent": 0.4212,
+                "guard_link": 0.5442,
+                "act_sim": 0.6395,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-33",
-              "custom_id": "REQ-M-33",
-              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6519,
-              "bert_score": 0.0,
-              "struct_score": 0.6519,
-              "details": {
-                "direct_ent": 0.4366,
-                "guard_link": 0.6439,
-                "act_sim": 0.6667,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-41",
-              "custom_id": "REQ-M-41",
-              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.6426,
-              "bert_score": 0.0,
-              "struct_score": 0.6426,
-              "details": {
-                "direct_ent": 0.3837,
-                "guard_link": 0.5593,
-                "act_sim": 0.7972,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-19",
-              "custom_id": "REQ-S-19",
-              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.6235,
-              "bert_score": 0.0,
-              "struct_score": 0.6235,
-              "details": {
-                "direct_ent": 0.7574,
-                "guard_link": 0.4173,
-                "act_sim": 0.5982,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-26",
-              "custom_id": "REQ-M-26",
-              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.62,
-              "bert_score": 0.0,
-              "struct_score": 0.62,
-              "details": {
-                "direct_ent": 0.4574,
-                "guard_link": 0.6155,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-20",
-              "custom_id": "REQ-S-20",
-              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.6128,
-              "bert_score": 0.0,
-              "struct_score": 0.6128,
-              "details": {
-                "direct_ent": 0.72,
-                "guard_link": 0.3704,
-                "act_sim": 0.7083,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-02",
-              "custom_id": "REQ-S-02",
-              "text": "Пароль користувача повинен містити не менше 8 символів та спеціальний символ.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.6104,
-              "bert_score": 0.0,
-              "struct_score": 0.6104,
-              "details": {
-                "direct_ent": 0.511,
-                "guard_link": 0.5882,
-                "act_sim": 0.8922,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-30",
-              "custom_id": "REQ-M-30",
-              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6063,
-              "bert_score": 0.0,
-              "struct_score": 0.6063,
-              "details": {
-                "direct_ent": 0.3899,
-                "guard_link": 0.5212,
-                "act_sim": 0.7642,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-48",
-              "custom_id": "REQ-M-48",
-              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.5969,
-              "bert_score": 0.0,
-              "struct_score": 0.5969,
-              "details": {
-                "direct_ent": 0.3697,
-                "guard_link": 0.5799,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-11",
-              "custom_id": "REQ-S-11",
-              "text": "При виході користувача з системи його JWT токен повинен додаватися до чорного списку.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5876,
-              "bert_score": 0.0,
-              "struct_score": 0.5876,
-              "details": {
-                "direct_ent": 0.4751,
-                "guard_link": 0.6282,
-                "act_sim": 0.8079,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-21",
-              "custom_id": "REQ-M-21",
-              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5823,
-              "bert_score": 0.0,
-              "struct_score": 0.5823,
-              "details": {
-                "direct_ent": 0.4666,
-                "guard_link": 0.5193,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-58",
-              "custom_id": "REQ-M-58",
-              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
+              "requirement_id": "REQ-M-55",
+              "custom_id": "REQ-M-55",
+              "text": "Система повинна виявляти ізольовані вимоги, що не мають жодного трасувального зв'язку.",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5764,
+              "similarity_score": 0.5532,
               "bert_score": 0.0,
-              "struct_score": 0.5764,
+              "struct_score": 0.5532,
               "details": {
-                "direct_ent": 0.4994,
-                "guard_link": 0.5291,
-                "act_sim": 0.6642,
+                "direct_ent": 0.2514,
+                "guard_link": 0.4435,
+                "act_sim": 0.757,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-34",
-              "custom_id": "REQ-M-34",
-              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5705,
-              "bert_score": 0.0,
-              "struct_score": 0.5705,
-              "details": {
-                "direct_ent": 0.3878,
-                "guard_link": 0.5833,
-                "act_sim": 0.5468,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-28",
-              "custom_id": "REQ-M-28",
-              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5677,
-              "bert_score": 0.0,
-              "struct_score": 0.5677,
-              "details": {
-                "direct_ent": 0.4191,
-                "guard_link": 0.4969,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-49",
-              "custom_id": "REQ-M-49",
-              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
+              "requirement_id": "REQ-M-43",
+              "custom_id": "REQ-M-43",
+              "text": "Система повинна розраховувати семантичну подібність пар вимог за допомогою багатомовної моделі BERT.",
               "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.5503,
+              "similarity_score": 0.553,
               "bert_score": 0.0,
-              "struct_score": 0.5503,
+              "struct_score": 0.553,
               "details": {
-                "direct_ent": 0.4346,
-                "guard_link": 0.2816,
-                "act_sim": 0.7652,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-32",
-              "custom_id": "REQ-M-32",
-              "text": "Вимога може бути логічно видалена зі збереженням статусу в архіві.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5456,
-              "bert_score": 0.0,
-              "struct_score": 0.5456,
-              "details": {
-                "direct_ent": 0.5456,
-                "guard_link": 0.4393,
-                "act_sim": 0.4237,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-53",
-              "custom_id": "REQ-M-53",
-              "text": "Система повинна формувати класичну прямокутну матрицю трасування (Traceability Matrix).",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5447,
-              "bert_score": 0.0,
-              "struct_score": 0.5447,
-              "details": {
-                "direct_ent": 0.3936,
-                "guard_link": 0.4683,
-                "act_sim": 0.6866,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-27",
-              "custom_id": "REQ-M-27",
-              "text": "Інтерфейс користувача повинен відображати ієрархічне дерево вимог проєкту.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5441,
-              "bert_score": 0.0,
-              "struct_score": 0.5441,
-              "details": {
-                "direct_ent": 0.2885,
-                "guard_link": 0.4556,
-                "act_sim": 0.7083,
+                "direct_ent": 0.4282,
+                "guard_link": 0.4759,
+                "act_sim": 0.6962,
                 "same_component": false
               }
             },
@@ -15769,163 +15560,28 @@
               "custom_id": "REQ-S-15",
               "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.5367,
+              "similarity_score": 0.5505,
               "bert_score": 0.0,
-              "struct_score": 0.5367,
+              "struct_score": 0.5505,
               "details": {
-                "direct_ent": 0.4895,
-                "guard_link": 0.4313,
-                "act_sim": 0.8126,
+                "direct_ent": 0.5473,
+                "guard_link": 0.4879,
+                "act_sim": 0.6526,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-M-43",
-              "custom_id": "REQ-M-43",
-              "text": "Система повинна розраховувати семантичну подібність пар вимог за допомогою багатомовної моделі BERT.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.5363,
-              "bert_score": 0.0,
-              "struct_score": 0.5363,
-              "details": {
-                "direct_ent": 0.46,
-                "guard_link": 0.4674,
-                "act_sim": 0.6642,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-38",
-              "custom_id": "REQ-M-38",
-              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5355,
-              "bert_score": 0.0,
-              "struct_score": 0.5355,
-              "details": {
-                "direct_ent": 0.4763,
-                "guard_link": 0.2202,
-                "act_sim": 0.6456,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-50",
-              "custom_id": "REQ-M-50",
-              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.5355,
-              "bert_score": 0.0,
-              "struct_score": 0.5355,
-              "details": {
-                "direct_ent": 0.3588,
-                "guard_link": 0.4474,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-07",
-              "custom_id": "REQ-S-07",
-              "text": "Система повинна генерувати JWT токен доступу після успішної автентифікації.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5253,
-              "bert_score": 0.0,
-              "struct_score": 0.5253,
-              "details": {
-                "direct_ent": 0.5534,
-                "guard_link": 0.401,
-                "act_sim": 0.6413,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-39",
-              "custom_id": "REQ-M-39",
-              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5245,
-              "bert_score": 0.0,
-              "struct_score": 0.5245,
-              "details": {
-                "direct_ent": 0.4237,
-                "guard_link": 0.4839,
-                "act_sim": 0.5999,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-40",
-              "custom_id": "REQ-M-40",
-              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5227,
-              "bert_score": 0.0,
-              "struct_score": 0.5227,
-              "details": {
-                "direct_ent": 0.482,
-                "guard_link": 0.4282,
-                "act_sim": 0.5982,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-16",
-              "custom_id": "REQ-S-16",
-              "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5102,
-              "bert_score": 0.0,
-              "struct_score": 0.5102,
-              "details": {
-                "direct_ent": 0.4959,
-                "guard_link": 0.4552,
-                "act_sim": 0.6283,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-59",
-              "custom_id": "REQ-M-59",
-              "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
+              "requirement_id": "REQ-M-58",
+              "custom_id": "REQ-M-58",
+              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5102,
+              "similarity_score": 0.5465,
               "bert_score": 0.0,
-              "struct_score": 0.5102,
+              "struct_score": 0.5465,
               "details": {
-                "direct_ent": 0.4466,
-                "guard_link": 0.3362,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-10",
-              "custom_id": "REQ-S-10",
-              "text": "Система повинна підтримувати refresh токени для автоматичного подовження сесії.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5085,
-              "bert_score": 0.0,
-              "struct_score": 0.5085,
-              "details": {
-                "direct_ent": 0.381,
-                "guard_link": 0.5446,
-                "act_sim": 0.7733,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-23",
-              "custom_id": "REQ-M-23",
-              "text": "Система повинна підтримувати завантаження файлів специфікацій (.txt, .md, .csv).",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5078,
-              "bert_score": 0.0,
-              "struct_score": 0.5078,
-              "details": {
-                "direct_ent": 0.4265,
-                "guard_link": 0.2538,
-                "act_sim": 0.6589,
+                "direct_ent": 0.3898,
+                "guard_link": 0.466,
+                "act_sim": 0.6962,
                 "same_component": false
               }
             },
@@ -15934,59 +15590,194 @@
               "custom_id": "REQ-M-57",
               "text": "Експортований звіт повинен містити структуровані поля AOC та статус верифікації кожного зв'язку.",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5077,
+              "similarity_score": 0.5446,
               "bert_score": 0.0,
-              "struct_score": 0.5077,
+              "struct_score": 0.5446,
               "details": {
-                "direct_ent": 0.424,
-                "guard_link": 0.3851,
-                "act_sim": 0.6632,
+                "direct_ent": 0.3718,
+                "guard_link": 0.4823,
+                "act_sim": 0.6603,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-S-06",
-              "custom_id": "REQ-S-06",
-              "text": "Одноразовий токен відновлення пароля повинен бути дійсним протягом 15 хвилин.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5017,
+              "requirement_id": "REQ-M-30",
+              "custom_id": "REQ-M-30",
+              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5416,
               "bert_score": 0.0,
-              "struct_score": 0.5017,
+              "struct_score": 0.5416,
               "details": {
-                "direct_ent": 0.4144,
-                "guard_link": 0.583,
-                "act_sim": 0.5982,
-                "same_component": true
+                "direct_ent": 0.4476,
+                "guard_link": 0.492,
+                "act_sim": 0.6337,
+                "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-45",
-              "custom_id": "REQ-M-45",
-              "text": "Система повинна підтримувати гібридний метод: зважену комбінацію семантичного та структурного балів.",
+              "requirement_id": "REQ-M-26",
+              "custom_id": "REQ-M-26",
+              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.537,
+              "bert_score": 0.0,
+              "struct_score": 0.537,
+              "details": {
+                "direct_ent": 0.4487,
+                "guard_link": 0.5389,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-46",
+              "custom_id": "REQ-M-46",
+              "text": "Аналітик повинен мати можливість налаштовувати поріг відсікання зв'язків та ваговий коефіцієнт альфа.",
               "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.4984,
+              "similarity_score": 0.5347,
               "bert_score": 0.0,
-              "struct_score": 0.4984,
+              "struct_score": 0.5347,
               "details": {
-                "direct_ent": 0.4484,
-                "guard_link": 0.2525,
-                "act_sim": 0.5912,
+                "direct_ent": 0.27,
+                "guard_link": 0.4633,
+                "act_sim": 0.6673,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-S-04",
-              "custom_id": "REQ-S-04",
-              "text": "Система повинна надсилати сповіщення на електронну пошту при блокуванні входу.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4924,
+              "requirement_id": "REQ-M-41",
+              "custom_id": "REQ-M-41",
+              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5341,
               "bert_score": 0.0,
-              "struct_score": 0.4924,
+              "struct_score": 0.5341,
               "details": {
-                "direct_ent": 0.4098,
-                "guard_link": 0.4022,
-                "act_sim": 0.8344,
+                "direct_ent": 0.3569,
+                "guard_link": 0.4904,
+                "act_sim": 0.6152,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-42",
+              "custom_id": "REQ-M-42",
+              "text": "Система повинна підтримувати альтернативне структурування у форматі RAE (User Story).",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5341,
+              "bert_score": 0.0,
+              "struct_score": 0.5341,
+              "details": {
+                "direct_ent": 0.4203,
+                "guard_link": 0.4904,
+                "act_sim": 0.6152,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-49",
+              "custom_id": "REQ-M-49",
+              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5333,
+              "bert_score": 0.0,
+              "struct_score": 0.5333,
+              "details": {
+                "direct_ent": 0.4675,
+                "guard_link": 0.4708,
+                "act_sim": 0.6494,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-13",
+              "custom_id": "REQ-S-13",
+              "text": "Система повинна підтримувати рольову модель доступу (RBAC): Admin, Manager, Analyst, Viewer.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5303,
+              "bert_score": 0.0,
+              "struct_score": 0.5303,
+              "details": {
+                "direct_ent": 0.4074,
+                "guard_link": 0.422,
+                "act_sim": 1.0,
                 "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-28",
+              "custom_id": "REQ-M-28",
+              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5293,
+              "bert_score": 0.0,
+              "struct_score": 0.5293,
+              "details": {
+                "direct_ent": 0.5293,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-16",
+              "custom_id": "REQ-S-16",
+              "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5273,
+              "bert_score": 0.0,
+              "struct_score": 0.5273,
+              "details": {
+                "direct_ent": 0.5508,
+                "guard_link": 0.4841,
+                "act_sim": 0.5336,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-38",
+              "custom_id": "REQ-M-38",
+              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5272,
+              "bert_score": 0.0,
+              "struct_score": 0.5272,
+              "details": {
+                "direct_ent": 0.5034,
+                "guard_link": 0.3521,
+                "act_sim": 0.5712,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-21",
+              "custom_id": "REQ-M-21",
+              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.523,
+              "bert_score": 0.0,
+              "struct_score": 0.523,
+              "details": {
+                "direct_ent": 0.4181,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-50",
+              "custom_id": "REQ-M-50",
+              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.523,
+              "bert_score": 0.0,
+              "struct_score": 0.523,
+              "details": {
+                "direct_ent": 0.3518,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
               }
             },
             {
@@ -15994,13 +15785,118 @@
               "custom_id": "REQ-M-37",
               "text": "Система повинна підтримувати масовий імпорт вимог із декількох документів одночасно.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4755,
+              "similarity_score": 0.5209,
               "bert_score": 0.0,
-              "struct_score": 0.4755,
+              "struct_score": 0.5209,
               "details": {
-                "direct_ent": 0.4174,
-                "guard_link": 0.4261,
-                "act_sim": 0.5672,
+                "direct_ent": 0.4817,
+                "guard_link": 0.542,
+                "act_sim": 0.324,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-53",
+              "custom_id": "REQ-M-53",
+              "text": "Система повинна формувати класичну прямокутну матрицю трасування (Traceability Matrix).",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5127,
+              "bert_score": 0.0,
+              "struct_score": 0.5127,
+              "details": {
+                "direct_ent": 0.352,
+                "guard_link": 0.5197,
+                "act_sim": 0.4997,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-25",
+              "custom_id": "REQ-M-25",
+              "text": "Кожній розпізнаній вимозі має бути присвоєно унікальний ідентифікатор у межах проєкту.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5105,
+              "bert_score": 0.0,
+              "struct_score": 0.5105,
+              "details": {
+                "direct_ent": 0.2867,
+                "guard_link": 0.5314,
+                "act_sim": 0.4718,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-02",
+              "custom_id": "REQ-S-02",
+              "text": "Пароль користувача повинен містити не менше 8 символів та спеціальний символ.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5043,
+              "bert_score": 0.0,
+              "struct_score": 0.5043,
+              "details": {
+                "direct_ent": 0.3755,
+                "guard_link": 0.6198,
+                "act_sim": 0.6528,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-27",
+              "custom_id": "REQ-M-27",
+              "text": "Інтерфейс користувача повинен відображати ієрархічне дерево вимог проєкту.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5001,
+              "bert_score": 0.0,
+              "struct_score": 0.5001,
+              "details": {
+                "direct_ent": 0.2818,
+                "guard_link": 0.4618,
+                "act_sim": 0.5711,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-24",
+              "custom_id": "REQ-M-24",
+              "text": "Завантажений документ повинен автоматично парситися на окремі атомарні вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4994,
+              "bert_score": 0.0,
+              "struct_score": 0.4994,
+              "details": {
+                "direct_ent": 0.4278,
+                "guard_link": 0.3727,
+                "act_sim": 0.6324,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-56",
+              "custom_id": "REQ-M-56",
+              "text": "Система повинна підтримувати експорт повної матриці трасування у форматі Excel / CSV.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4956,
+              "bert_score": 0.0,
+              "struct_score": 0.4956,
+              "details": {
+                "direct_ent": 0.3091,
+                "guard_link": 0.5961,
+                "act_sim": 0.2892,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-32",
+              "custom_id": "REQ-M-32",
+              "text": "Вимога може бути логічно видалена зі збереженням статусу в архіві.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4933,
+              "bert_score": 0.0,
+              "struct_score": 0.4933,
+              "details": {
+                "direct_ent": 0.4608,
+                "guard_link": 0.5108,
+                "act_sim": 0.3096,
                 "same_component": false
               }
             },
@@ -16009,14 +15905,89 @@
               "custom_id": "REQ-S-14",
               "text": "Користувач із роллю Viewer має доступ виключно для читання даних проєктів.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4635,
+              "similarity_score": 0.493,
               "bert_score": 0.0,
-              "struct_score": 0.4635,
+              "struct_score": 0.493,
               "details": {
-                "direct_ent": 0.3644,
-                "guard_link": 0.4733,
-                "act_sim": 0.6965,
+                "direct_ent": 0.5053,
+                "guard_link": 0.4756,
+                "act_sim": 0.4884,
                 "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-29",
+              "custom_id": "REQ-M-29",
+              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4927,
+              "bert_score": 0.0,
+              "struct_score": 0.4927,
+              "details": {
+                "direct_ent": 0.4927,
+                "guard_link": 0.4781,
+                "act_sim": 0.4772,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-11",
+              "custom_id": "REQ-S-11",
+              "text": "При виході користувача з системи його JWT токен повинен додаватися до чорного списку.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4915,
+              "bert_score": 0.0,
+              "struct_score": 0.4915,
+              "details": {
+                "direct_ent": 0.4231,
+                "guard_link": 0.5079,
+                "act_sim": 0.6383,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-06",
+              "custom_id": "REQ-S-06",
+              "text": "Одноразовий токен відновлення пароля повинен бути дійсним протягом 15 хвилин.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4909,
+              "bert_score": 0.0,
+              "struct_score": 0.4909,
+              "details": {
+                "direct_ent": 0.3058,
+                "guard_link": 0.46,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-48",
+              "custom_id": "REQ-M-48",
+              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4909,
+              "bert_score": 0.0,
+              "struct_score": 0.4909,
+              "details": {
+                "direct_ent": 0.3674,
+                "guard_link": 0.4679,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-23",
+              "custom_id": "REQ-M-23",
+              "text": "Система повинна підтримувати завантаження файлів специфікацій (.txt, .md, .csv).",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4857,
+              "bert_score": 0.0,
+              "struct_score": 0.4857,
+              "details": {
+                "direct_ent": 0.4515,
+                "guard_link": 0.3832,
+                "act_sim": 0.5494,
+                "same_component": false
               }
             },
             {
@@ -16024,148 +15995,28 @@
               "custom_id": "REQ-S-01",
               "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.462,
+              "similarity_score": 0.4795,
               "bert_score": 0.0,
-              "struct_score": 0.462,
+              "struct_score": 0.4795,
               "details": {
-                "direct_ent": 0.3594,
-                "guard_link": 0.5422,
-                "act_sim": 0.5982,
+                "direct_ent": 0.2681,
+                "guard_link": 0.4847,
+                "act_sim": 1.0,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-S-13",
-              "custom_id": "REQ-S-13",
-              "text": "Система повинна підтримувати рольову модель доступу (RBAC): Admin, Manager, Analyst, Viewer.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4615,
-              "bert_score": 0.0,
-              "struct_score": 0.4615,
-              "details": {
-                "direct_ent": 0.4091,
-                "guard_link": 0.4578,
-                "act_sim": 0.5982,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-05",
-              "custom_id": "REQ-S-05",
-              "text": "Користувач повинен мати можливість відновити пароль за допомогою одноразового токена.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4572,
-              "bert_score": 0.0,
-              "struct_score": 0.4572,
-              "details": {
-                "direct_ent": 0.3524,
-                "guard_link": 0.5404,
-                "act_sim": 0.5943,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-03",
-              "custom_id": "REQ-S-03",
-              "text": "Система повинна блокувати обліковий запис після 5 невдалих спроб входу.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4445,
-              "bert_score": 0.0,
-              "struct_score": 0.4445,
-              "details": {
-                "direct_ent": 0.4122,
-                "guard_link": 0.4178,
-                "act_sim": 0.5653,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-18",
-              "custom_id": "REQ-S-18",
-              "text": "Система повинна шифрувати паролі за допомогою алгоритму bcrypt із солінням.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4384,
-              "bert_score": 0.0,
-              "struct_score": 0.4384,
-              "details": {
-                "direct_ent": 0.3323,
-                "guard_link": 0.3952,
-                "act_sim": 0.7684,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-12",
-              "custom_id": "REQ-S-12",
-              "text": "Адміністратор системи повинен мати можливість примусово завершити сесію будь-якого користувача.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4321,
-              "bert_score": 0.0,
-              "struct_score": 0.4321,
-              "details": {
-                "direct_ent": 0.3505,
-                "guard_link": 0.5058,
-                "act_sim": 0.5255,
-                "same_component": true
-              }
-            }
-          ],
-          "search_reduction_percent": 25.0,
-          "precision": 0.08888888888888889
-        },
-        "hybrid_bert_aoc": {
-          "method": "hybrid_bert_aoc",
-          "predicted_count": 29,
-          "tp": 3,
-          "fp": 26,
-          "fn": 2,
-          "ida": 0.6,
-          "exec_time": 1.1829197000006388,
-          "time_manual_min": 15.0,
-          "time_assisted_min": 7.2,
-          "candidates": [
-            {
-              "requirement_id": "REQ-S-19",
-              "custom_id": "REQ-S-19",
-              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.6295,
-              "bert_score": 0.6335,
-              "struct_score": 0.6235,
-              "details": {
-                "direct_ent": 0.7574,
-                "guard_link": 0.4173,
-                "act_sim": 0.5982,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-20",
-              "custom_id": "REQ-S-20",
-              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5674,
-              "bert_score": 0.5371,
-              "struct_score": 0.6128,
-              "details": {
-                "direct_ent": 0.72,
-                "guard_link": 0.3704,
-                "act_sim": 0.7083,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-31",
-              "custom_id": "REQ-M-31",
-              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
+              "requirement_id": "REQ-M-34",
+              "custom_id": "REQ-M-34",
+              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5409,
-              "bert_score": 0.4435,
-              "struct_score": 0.6871,
+              "similarity_score": 0.478,
+              "bert_score": 0.0,
+              "struct_score": 0.478,
               "details": {
-                "direct_ent": 0.3744,
-                "guard_link": 0.72,
-                "act_sim": 0.6258,
+                "direct_ent": 0.3947,
+                "guard_link": 0.4935,
+                "act_sim": 0.4492,
                 "same_component": false
               }
             },
@@ -16174,313 +16025,28 @@
               "custom_id": "REQ-M-33",
               "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5364,
-              "bert_score": 0.4594,
-              "struct_score": 0.6519,
+              "similarity_score": 0.4779,
+              "bert_score": 0.0,
+              "struct_score": 0.4779,
               "details": {
-                "direct_ent": 0.4366,
-                "guard_link": 0.6439,
-                "act_sim": 0.6667,
+                "direct_ent": 0.367,
+                "guard_link": 0.4576,
+                "act_sim": 0.5154,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-38",
-              "custom_id": "REQ-M-38",
-              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5285,
-              "bert_score": 0.5238,
-              "struct_score": 0.5355,
-              "details": {
-                "direct_ent": 0.4763,
-                "guard_link": 0.2202,
-                "act_sim": 0.6456,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-21",
-              "custom_id": "REQ-M-21",
-              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5248,
-              "bert_score": 0.4865,
-              "struct_score": 0.5823,
-              "details": {
-                "direct_ent": 0.4666,
-                "guard_link": 0.5193,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-49",
-              "custom_id": "REQ-M-49",
-              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.52,
-              "bert_score": 0.4998,
-              "struct_score": 0.5503,
-              "details": {
-                "direct_ent": 0.4346,
-                "guard_link": 0.2816,
-                "act_sim": 0.7652,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-29",
-              "custom_id": "REQ-M-29",
-              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5157,
-              "bert_score": 0.4056,
-              "struct_score": 0.6809,
-              "details": {
-                "direct_ent": 0.3677,
-                "guard_link": 0.742,
-                "act_sim": 0.5674,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-59",
-              "custom_id": "REQ-M-59",
-              "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
+              "requirement_id": "REQ-M-60",
+              "custom_id": "REQ-M-60",
+              "text": "Аналітик повинен мати можливість надіслати текстовий відгук та коментар до проведеного експерименту.",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4965,
-              "bert_score": 0.4873,
-              "struct_score": 0.5102,
+              "similarity_score": 0.4765,
+              "bert_score": 0.0,
+              "struct_score": 0.4765,
               "details": {
-                "direct_ent": 0.4466,
-                "guard_link": 0.3362,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-53",
-              "custom_id": "REQ-M-53",
-              "text": "Система повинна формувати класичну прямокутну матрицю трасування (Traceability Matrix).",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4957,
-              "bert_score": 0.463,
-              "struct_score": 0.5447,
-              "details": {
-                "direct_ent": 0.3936,
-                "guard_link": 0.4683,
-                "act_sim": 0.6866,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-57",
-              "custom_id": "REQ-M-57",
-              "text": "Експортований звіт повинен містити структуровані поля AOC та статус верифікації кожного зв'язку.",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4935,
-              "bert_score": 0.4841,
-              "struct_score": 0.5077,
-              "details": {
-                "direct_ent": 0.424,
-                "guard_link": 0.3851,
-                "act_sim": 0.6632,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-50",
-              "custom_id": "REQ-M-50",
-              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.4925,
-              "bert_score": 0.4638,
-              "struct_score": 0.5355,
-              "details": {
-                "direct_ent": 0.3588,
-                "guard_link": 0.4474,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-48",
-              "custom_id": "REQ-M-48",
-              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.489,
-              "bert_score": 0.417,
-              "struct_score": 0.5969,
-              "details": {
-                "direct_ent": 0.3697,
-                "guard_link": 0.5799,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-30",
-              "custom_id": "REQ-M-30",
-              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4849,
-              "bert_score": 0.4041,
-              "struct_score": 0.6063,
-              "details": {
-                "direct_ent": 0.3899,
-                "guard_link": 0.5212,
-                "act_sim": 0.7642,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-40",
-              "custom_id": "REQ-M-40",
-              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4843,
-              "bert_score": 0.4587,
-              "struct_score": 0.5227,
-              "details": {
-                "direct_ent": 0.482,
-                "guard_link": 0.4282,
-                "act_sim": 0.5982,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-15",
-              "custom_id": "REQ-S-15",
-              "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4837,
-              "bert_score": 0.4484,
-              "struct_score": 0.5367,
-              "details": {
-                "direct_ent": 0.4895,
-                "guard_link": 0.4313,
-                "act_sim": 0.8126,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-01",
-              "custom_id": "REQ-S-01",
-              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4832,
-              "bert_score": 0.4974,
-              "struct_score": 0.462,
-              "details": {
-                "direct_ent": 0.3594,
-                "guard_link": 0.5422,
-                "act_sim": 0.5982,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-58",
-              "custom_id": "REQ-M-58",
-              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4827,
-              "bert_score": 0.4202,
-              "struct_score": 0.5764,
-              "details": {
-                "direct_ent": 0.4994,
-                "guard_link": 0.5291,
-                "act_sim": 0.6642,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-39",
-              "custom_id": "REQ-M-39",
-              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.482,
-              "bert_score": 0.4537,
-              "struct_score": 0.5245,
-              "details": {
-                "direct_ent": 0.4237,
-                "guard_link": 0.4839,
-                "act_sim": 0.5999,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-22",
-              "custom_id": "REQ-M-22",
-              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4818,
-              "bert_score": 0.3561,
-              "struct_score": 0.6705,
-              "details": {
-                "direct_ent": 0.5893,
-                "guard_link": 0.5682,
-                "act_sim": 0.8212,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-41",
-              "custom_id": "REQ-M-41",
-              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.4751,
-              "bert_score": 0.3634,
-              "struct_score": 0.6426,
-              "details": {
-                "direct_ent": 0.3837,
-                "guard_link": 0.5593,
-                "act_sim": 0.7972,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-26",
-              "custom_id": "REQ-M-26",
-              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4749,
-              "bert_score": 0.3781,
-              "struct_score": 0.62,
-              "details": {
-                "direct_ent": 0.4574,
-                "guard_link": 0.6155,
-                "act_sim": 0.6283,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-28",
-              "custom_id": "REQ-M-28",
-              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4594,
-              "bert_score": 0.3872,
-              "struct_score": 0.5677,
-              "details": {
-                "direct_ent": 0.4191,
-                "guard_link": 0.4969,
-                "act_sim": 0.6993,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-37",
-              "custom_id": "REQ-M-37",
-              "text": "Система повинна підтримувати масовий імпорт вимог із декількох документів одночасно.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4394,
-              "bert_score": 0.4153,
-              "struct_score": 0.4755,
-              "details": {
-                "direct_ent": 0.4174,
-                "guard_link": 0.4261,
-                "act_sim": 0.5672,
+                "direct_ent": 0.3498,
+                "guard_link": 0.4644,
+                "act_sim": 0.4989,
                 "same_component": false
               }
             },
@@ -16489,43 +16055,58 @@
               "custom_id": "REQ-S-07",
               "text": "Система повинна генерувати JWT токен доступу після успішної автентифікації.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4386,
-              "bert_score": 0.3807,
-              "struct_score": 0.5253,
+              "similarity_score": 0.4764,
+              "bert_score": 0.0,
+              "struct_score": 0.4764,
               "details": {
-                "direct_ent": 0.5534,
-                "guard_link": 0.401,
-                "act_sim": 0.6413,
+                "direct_ent": 0.4452,
+                "guard_link": 0.5314,
+                "act_sim": 0.4718,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-M-25",
-              "custom_id": "REQ-M-25",
-              "text": "Кожній розпізнаній вимозі має бути присвоєно унікальний ідентифікатор у межах проєкту.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4386,
-              "bert_score": 0.2813,
-              "struct_score": 0.6747,
+              "requirement_id": "REQ-M-59",
+              "custom_id": "REQ-M-59",
+              "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4748,
+              "bert_score": 0.0,
+              "struct_score": 0.4748,
               "details": {
-                "direct_ent": 0.341,
-                "guard_link": 0.6926,
-                "act_sim": 0.6413,
+                "direct_ent": 0.4432,
+                "guard_link": 0.4224,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-32",
-              "custom_id": "REQ-M-32",
-              "text": "Вимога може бути логічно видалена зі збереженням статусу в архіві.",
+              "requirement_id": "REQ-M-39",
+              "custom_id": "REQ-M-39",
+              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4243,
-              "bert_score": 0.3434,
-              "struct_score": 0.5456,
+              "similarity_score": 0.4687,
+              "bert_score": 0.0,
+              "struct_score": 0.4687,
               "details": {
-                "direct_ent": 0.5456,
-                "guard_link": 0.4393,
-                "act_sim": 0.4237,
+                "direct_ent": 0.3041,
+                "guard_link": 0.4899,
+                "act_sim": 0.4292,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-47",
+              "custom_id": "REQ-M-47",
+              "text": "Система повинна автоматично фіксувати параметри запуску алгоритму в журналі експериментів.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4613,
+              "bert_score": 0.0,
+              "struct_score": 0.4613,
+              "details": {
+                "direct_ent": 0.3526,
+                "guard_link": 0.4224,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
@@ -16534,14 +16115,479 @@
               "custom_id": "REQ-S-04",
               "text": "Система повинна надсилати сповіщення на електронну пошту при блокуванні входу.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4217,
-              "bert_score": 0.3746,
-              "struct_score": 0.4924,
+              "similarity_score": 0.4331,
+              "bert_score": 0.0,
+              "struct_score": 0.4331,
               "details": {
-                "direct_ent": 0.4098,
-                "guard_link": 0.4022,
-                "act_sim": 0.8344,
+                "direct_ent": 0.3342,
+                "guard_link": 0.4914,
+                "act_sim": 0.5927,
                 "same_component": true
+              }
+            }
+          ],
+          "search_reduction_percent": 23.3,
+          "precision": 0.10869565217391304
+        },
+        "hybrid_bert_aoc": {
+          "method": "hybrid_bert_aoc",
+          "predicted_count": 31,
+          "tp": 5,
+          "fp": 26,
+          "fn": 0,
+          "ida": 1.0,
+          "exec_time": 1.0418401999995694,
+          "time_manual_min": 15.0,
+          "time_assisted_min": 7.8,
+          "candidates": [
+            {
+              "requirement_id": "REQ-S-19",
+              "custom_id": "REQ-S-19",
+              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.6624,
+              "bert_score": 0.6335,
+              "struct_score": 0.7059,
+              "details": {
+                "direct_ent": 0.7109,
+                "guard_link": 0.5014,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-20",
+              "custom_id": "REQ-S-20",
+              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5627,
+              "bert_score": 0.5371,
+              "struct_score": 0.6011,
+              "details": {
+                "direct_ent": 0.6967,
+                "guard_link": 0.4618,
+                "act_sim": 0.5711,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-40",
+              "custom_id": "REQ-M-40",
+              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5467,
+              "bert_score": 0.4587,
+              "struct_score": 0.6787,
+              "details": {
+                "direct_ent": 0.3785,
+                "guard_link": 0.5057,
+                "act_sim": 1.0,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-38",
+              "custom_id": "REQ-M-38",
+              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5251,
+              "bert_score": 0.5238,
+              "struct_score": 0.5272,
+              "details": {
+                "direct_ent": 0.5034,
+                "guard_link": 0.3521,
+                "act_sim": 0.5712,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-49",
+              "custom_id": "REQ-M-49",
+              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5132,
+              "bert_score": 0.4998,
+              "struct_score": 0.5333,
+              "details": {
+                "direct_ent": 0.4675,
+                "guard_link": 0.4708,
+                "act_sim": 0.6494,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-57",
+              "custom_id": "REQ-M-57",
+              "text": "Експортований звіт повинен містити структуровані поля AOC та статус верифікації кожного зв'язку.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5083,
+              "bert_score": 0.4841,
+              "struct_score": 0.5446,
+              "details": {
+                "direct_ent": 0.3718,
+                "guard_link": 0.4823,
+                "act_sim": 0.6603,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-21",
+              "custom_id": "REQ-M-21",
+              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5011,
+              "bert_score": 0.4865,
+              "struct_score": 0.523,
+              "details": {
+                "direct_ent": 0.4181,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-31",
+              "custom_id": "REQ-M-31",
+              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.498,
+              "bert_score": 0.4435,
+              "struct_score": 0.5796,
+              "details": {
+                "direct_ent": 0.3786,
+                "guard_link": 0.5137,
+                "act_sim": 0.702,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-01",
+              "custom_id": "REQ-S-01",
+              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4902,
+              "bert_score": 0.4974,
+              "struct_score": 0.4795,
+              "details": {
+                "direct_ent": 0.2681,
+                "guard_link": 0.4847,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-15",
+              "custom_id": "REQ-S-15",
+              "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4892,
+              "bert_score": 0.4484,
+              "struct_score": 0.5505,
+              "details": {
+                "direct_ent": 0.5473,
+                "guard_link": 0.4879,
+                "act_sim": 0.6526,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-50",
+              "custom_id": "REQ-M-50",
+              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4874,
+              "bert_score": 0.4638,
+              "struct_score": 0.523,
+              "details": {
+                "direct_ent": 0.3518,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-53",
+              "custom_id": "REQ-M-53",
+              "text": "Система повинна формувати класичну прямокутну матрицю трасування (Traceability Matrix).",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4829,
+              "bert_score": 0.463,
+              "struct_score": 0.5127,
+              "details": {
+                "direct_ent": 0.352,
+                "guard_link": 0.5197,
+                "act_sim": 0.4997,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-59",
+              "custom_id": "REQ-M-59",
+              "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4823,
+              "bert_score": 0.4873,
+              "struct_score": 0.4748,
+              "details": {
+                "direct_ent": 0.4432,
+                "guard_link": 0.4224,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-42",
+              "custom_id": "REQ-M-42",
+              "text": "Система повинна підтримувати альтернативне структурування у форматі RAE (User Story).",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4713,
+              "bert_score": 0.4294,
+              "struct_score": 0.5341,
+              "details": {
+                "direct_ent": 0.4203,
+                "guard_link": 0.4904,
+                "act_sim": 0.6152,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-58",
+              "custom_id": "REQ-M-58",
+              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4707,
+              "bert_score": 0.4202,
+              "struct_score": 0.5465,
+              "details": {
+                "direct_ent": 0.3898,
+                "guard_link": 0.466,
+                "act_sim": 0.6962,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-33",
+              "custom_id": "REQ-M-33",
+              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4668,
+              "bert_score": 0.4594,
+              "struct_score": 0.4779,
+              "details": {
+                "direct_ent": 0.367,
+                "guard_link": 0.4576,
+                "act_sim": 0.5154,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-39",
+              "custom_id": "REQ-M-39",
+              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4597,
+              "bert_score": 0.4537,
+              "struct_score": 0.4687,
+              "details": {
+                "direct_ent": 0.3041,
+                "guard_link": 0.4899,
+                "act_sim": 0.4292,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-24",
+              "custom_id": "REQ-M-24",
+              "text": "Завантажений документ повинен автоматично парситися на окремі атомарні вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4595,
+              "bert_score": 0.4329,
+              "struct_score": 0.4994,
+              "details": {
+                "direct_ent": 0.4278,
+                "guard_link": 0.3727,
+                "act_sim": 0.6324,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-30",
+              "custom_id": "REQ-M-30",
+              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4591,
+              "bert_score": 0.4041,
+              "struct_score": 0.5416,
+              "details": {
+                "direct_ent": 0.4476,
+                "guard_link": 0.492,
+                "act_sim": 0.6337,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-37",
+              "custom_id": "REQ-M-37",
+              "text": "Система повинна підтримувати масовий імпорт вимог із декількох документів одночасно.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4575,
+              "bert_score": 0.4153,
+              "struct_score": 0.5209,
+              "details": {
+                "direct_ent": 0.4817,
+                "guard_link": 0.542,
+                "act_sim": 0.324,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-22",
+              "custom_id": "REQ-M-22",
+              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4473,
+              "bert_score": 0.3561,
+              "struct_score": 0.5841,
+              "details": {
+                "direct_ent": 0.488,
+                "guard_link": 0.5548,
+                "act_sim": 0.6385,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-48",
+              "custom_id": "REQ-M-48",
+              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4466,
+              "bert_score": 0.417,
+              "struct_score": 0.4909,
+              "details": {
+                "direct_ent": 0.3674,
+                "guard_link": 0.4679,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-28",
+              "custom_id": "REQ-M-28",
+              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.444,
+              "bert_score": 0.3872,
+              "struct_score": 0.5293,
+              "details": {
+                "direct_ent": 0.5293,
+                "guard_link": 0.5259,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-13",
+              "custom_id": "REQ-S-13",
+              "text": "Система повинна підтримувати рольову модель доступу (RBAC): Admin, Manager, Analyst, Viewer.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4429,
+              "bert_score": 0.3847,
+              "struct_score": 0.5303,
+              "details": {
+                "direct_ent": 0.4074,
+                "guard_link": 0.422,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-55",
+              "custom_id": "REQ-M-55",
+              "text": "Система повинна виявляти ізольовані вимоги, що не мають жодного трасувального зв'язку.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4425,
+              "bert_score": 0.3687,
+              "struct_score": 0.5532,
+              "details": {
+                "direct_ent": 0.2514,
+                "guard_link": 0.4435,
+                "act_sim": 0.757,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-26",
+              "custom_id": "REQ-M-26",
+              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4417,
+              "bert_score": 0.3781,
+              "struct_score": 0.537,
+              "details": {
+                "direct_ent": 0.4487,
+                "guard_link": 0.5389,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-29",
+              "custom_id": "REQ-M-29",
+              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4405,
+              "bert_score": 0.4056,
+              "struct_score": 0.4927,
+              "details": {
+                "direct_ent": 0.4927,
+                "guard_link": 0.4781,
+                "act_sim": 0.4772,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-56",
+              "custom_id": "REQ-M-56",
+              "text": "Система повинна підтримувати експорт повної матриці трасування у форматі Excel / CSV.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4366,
+              "bert_score": 0.3972,
+              "struct_score": 0.4956,
+              "details": {
+                "direct_ent": 0.3091,
+                "guard_link": 0.5961,
+                "act_sim": 0.2892,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-41",
+              "custom_id": "REQ-M-41",
+              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4317,
+              "bert_score": 0.3634,
+              "struct_score": 0.5341,
+              "details": {
+                "direct_ent": 0.3569,
+                "guard_link": 0.4904,
+                "act_sim": 0.6152,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-47",
+              "custom_id": "REQ-M-47",
+              "text": "Система повинна автоматично фіксувати параметри запуску алгоритму в журналі експериментів.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4279,
+              "bert_score": 0.4057,
+              "struct_score": 0.4613,
+              "details": {
+                "direct_ent": 0.3526,
+                "guard_link": 0.4224,
+                "act_sim": 0.5336,
+                "same_component": false
               }
             },
             {
@@ -16549,19 +16595,19 @@
               "custom_id": "REQ-S-16",
               "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4208,
+              "similarity_score": 0.4277,
               "bert_score": 0.3613,
-              "struct_score": 0.5102,
+              "struct_score": 0.5273,
               "details": {
-                "direct_ent": 0.4959,
-                "guard_link": 0.4552,
-                "act_sim": 0.6283,
+                "direct_ent": 0.5508,
+                "guard_link": 0.4841,
+                "act_sim": 0.5336,
                 "same_component": true
               }
             }
           ],
-          "search_reduction_percent": 51.7,
-          "precision": 0.10344827586206896
+          "search_reduction_percent": 48.3,
+          "precision": 0.16129032258064516
         }
       }
     },
@@ -16613,7 +16659,7 @@
           "fp": 0,
           "fn": 5,
           "ida": 0.0,
-          "exec_time": 0.19171579999965616,
+          "exec_time": 0.17188919999898644,
           "time_manual_min": 15.0,
           "time_assisted_min": 0.0,
           "candidates": [],
@@ -16627,7 +16673,7 @@
           "fp": 18,
           "fn": 3,
           "ida": 0.4,
-          "exec_time": 0.5175078000029316,
+          "exec_time": 0.5032351999980165,
           "time_manual_min": 15.0,
           "time_assisted_min": 5.0,
           "candidates": [
@@ -16942,7 +16988,7 @@
           "fp": 15,
           "fn": 3,
           "ida": 0.4,
-          "exec_time": 0.5937020000019402,
+          "exec_time": 0.5493847000034293,
           "time_manual_min": 15.0,
           "time_assisted_min": 4.2,
           "candidates": [
@@ -17212,7 +17258,7 @@
           "fp": 14,
           "fn": 3,
           "ida": 0.4,
-          "exec_time": 1.0526945999990858,
+          "exec_time": 0.9877011999997194,
           "time_manual_min": 15.0,
           "time_assisted_min": 4.0,
           "candidates": [
@@ -17502,7 +17548,7 @@
           "fp": 0,
           "fn": 3,
           "ida": 0.0,
-          "exec_time": 0.1376135999998951,
+          "exec_time": 0.11252479999529896,
           "time_manual_min": 12.5,
           "time_assisted_min": 0.0,
           "candidates": [],
@@ -17516,7 +17562,7 @@
           "fp": 1,
           "fn": 2,
           "ida": 0.3333333333333333,
-          "exec_time": 0.4054756000005,
+          "exec_time": 0.3339202999995905,
           "time_manual_min": 12.5,
           "time_assisted_min": 0.5,
           "candidates": [
@@ -17561,7 +17607,7 @@
           "fp": 12,
           "fn": 3,
           "ida": 0.0,
-          "exec_time": 0.43179529999906663,
+          "exec_time": 0.40759719999914523,
           "time_manual_min": 12.5,
           "time_assisted_min": 3.0,
           "candidates": [
@@ -17756,7 +17802,7 @@
           "fp": 2,
           "fn": 2,
           "ida": 0.3333333333333333,
-          "exec_time": 0.813719999998284,
+          "exec_time": 0.7742728999946848,
           "time_manual_min": 12.5,
           "time_assisted_min": 0.8,
           "candidates": [
@@ -17855,7 +17901,7 @@
           "fp": 0,
           "fn": 4,
           "ida": 0.0,
-          "exec_time": 0.1902948999995715,
+          "exec_time": 0.1508761000004597,
           "time_manual_min": 14.8,
           "time_assisted_min": 0.0,
           "candidates": [],
@@ -17869,7 +17915,7 @@
           "fp": 14,
           "fn": 3,
           "ida": 0.25,
-          "exec_time": 0.7373982999997679,
+          "exec_time": 0.6207907999996678,
           "time_manual_min": 14.8,
           "time_assisted_min": 3.8,
           "candidates": [
@@ -18104,192 +18150,42 @@
         },
         "struct_aoc": {
           "method": "struct_aoc",
-          "predicted_count": 36,
+          "predicted_count": 50,
           "tp": 4,
-          "fp": 32,
+          "fp": 46,
           "fn": 0,
           "ida": 1.0,
-          "exec_time": 0.8512350999990304,
+          "exec_time": 0.5756226000012248,
           "time_manual_min": 14.8,
-          "time_assisted_min": 9.0,
+          "time_assisted_min": 12.5,
           "candidates": [
             {
-              "requirement_id": "REQ-M-22",
-              "custom_id": "REQ-M-22",
-              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.7311,
-              "bert_score": 0.0,
-              "struct_score": 0.7311,
-              "details": {
-                "direct_ent": 0.5576,
-                "guard_link": 0.6757,
-                "act_sim": 0.8339,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-26",
-              "custom_id": "REQ-M-26",
-              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.7278,
-              "bert_score": 0.0,
-              "struct_score": 0.7278,
-              "details": {
-                "direct_ent": 0.3564,
-                "guard_link": 0.7022,
-                "act_sim": 0.7751,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-25",
-              "custom_id": "REQ-M-25",
-              "text": "Кожній розпізнаній вимозі має бути присвоєно унікальний ідентифікатор у межах проєкту.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.71,
-              "bert_score": 0.0,
-              "struct_score": 0.71,
-              "details": {
-                "direct_ent": 0.3859,
-                "guard_link": 0.7034,
-                "act_sim": 0.7221,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-41",
-              "custom_id": "REQ-M-41",
-              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
+              "requirement_id": "REQ-M-46",
+              "custom_id": "REQ-M-46",
+              "text": "Аналітик повинен мати можливість налаштовувати поріг відсікання зв'язків та ваговий коефіцієнт альфа.",
               "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.6669,
+              "similarity_score": 0.6434,
               "bert_score": 0.0,
-              "struct_score": 0.6669,
+              "struct_score": 0.6434,
               "details": {
-                "direct_ent": 0.2552,
-                "guard_link": 0.5776,
-                "act_sim": 0.8328,
+                "direct_ent": 0.4217,
+                "guard_link": 0.6305,
+                "act_sim": 0.6673,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-30",
-              "custom_id": "REQ-M-30",
-              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "requirement_id": "REQ-M-40",
+              "custom_id": "REQ-M-40",
+              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6626,
+              "similarity_score": 0.6343,
               "bert_score": 0.0,
-              "struct_score": 0.6626,
+              "struct_score": 0.6343,
               "details": {
-                "direct_ent": 0.3268,
-                "guard_link": 0.5942,
-                "act_sim": 0.7897,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-48",
-              "custom_id": "REQ-M-48",
-              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.6535,
-              "bert_score": 0.0,
-              "struct_score": 0.6535,
-              "details": {
-                "direct_ent": 0.2472,
-                "guard_link": 0.588,
-                "act_sim": 0.7751,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-58",
-              "custom_id": "REQ-M-58",
-              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.6509,
-              "bert_score": 0.0,
-              "struct_score": 0.6509,
-              "details": {
-                "direct_ent": 0.3353,
-                "guard_link": 0.6386,
-                "act_sim": 0.6736,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-34",
-              "custom_id": "REQ-M-34",
-              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6429,
-              "bert_score": 0.0,
-              "struct_score": 0.6429,
-              "details": {
-                "direct_ent": 0.3508,
-                "guard_link": 0.6692,
-                "act_sim": 0.5939,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-29",
-              "custom_id": "REQ-M-29",
-              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6339,
-              "bert_score": 0.0,
-              "struct_score": 0.6339,
-              "details": {
-                "direct_ent": 0.3221,
-                "guard_link": 0.6611,
-                "act_sim": 0.5834,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-31",
-              "custom_id": "REQ-M-31",
-              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6223,
-              "bert_score": 0.0,
-              "struct_score": 0.6223,
-              "details": {
-                "direct_ent": 0.2804,
-                "guard_link": 0.6537,
-                "act_sim": 0.5641,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-33",
-              "custom_id": "REQ-M-33",
-              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.616,
-              "bert_score": 0.0,
-              "struct_score": 0.616,
-              "details": {
-                "direct_ent": 0.3938,
-                "guard_link": 0.5878,
-                "act_sim": 0.6683,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-21",
-              "custom_id": "REQ-M-21",
-              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.6116,
-              "bert_score": 0.0,
-              "struct_score": 0.6116,
-              "details": {
-                "direct_ent": 0.2091,
-                "guard_link": 0.5435,
-                "act_sim": 0.7379,
+                "direct_ent": 0.4355,
+                "guard_link": 0.4374,
+                "act_sim": 1.0,
                 "same_component": false
               }
             },
@@ -18298,88 +18194,103 @@
               "custom_id": "REQ-M-28",
               "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.605,
+              "similarity_score": 0.6303,
               "bert_score": 0.0,
-              "struct_score": 0.605,
+              "struct_score": 0.6303,
               "details": {
-                "direct_ent": 0.337,
-                "guard_link": 0.5334,
-                "act_sim": 0.7379,
+                "direct_ent": 0.6303,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-59",
-              "custom_id": "REQ-M-59",
-              "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
+              "requirement_id": "REQ-M-49",
+              "custom_id": "REQ-M-49",
+              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.6282,
+              "bert_score": 0.0,
+              "struct_score": 0.6282,
+              "details": {
+                "direct_ent": 0.5581,
+                "guard_link": 0.6168,
+                "act_sim": 0.6494,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-55",
+              "custom_id": "REQ-M-55",
+              "text": "Система повинна виявляти ізольовані вимоги, що не мають жодного трасувального зв'язку.",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5833,
+              "similarity_score": 0.6261,
               "bert_score": 0.0,
-              "struct_score": 0.5833,
+              "struct_score": 0.6261,
               "details": {
-                "direct_ent": 0.2295,
-                "guard_link": 0.48,
-                "act_sim": 0.7751,
+                "direct_ent": 0.3436,
+                "guard_link": 0.5557,
+                "act_sim": 0.757,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-S-02",
-              "custom_id": "REQ-S-02",
-              "text": "Пароль користувача повинен містити не менше 8 символів та спеціальний символ.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5726,
+              "requirement_id": "REQ-M-41",
+              "custom_id": "REQ-M-41",
+              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.6149,
               "bert_score": 0.0,
-              "struct_score": 0.5726,
+              "struct_score": 0.6149,
               "details": {
-                "direct_ent": 0.3972,
-                "guard_link": 0.6445,
-                "act_sim": 0.9033,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-27",
-              "custom_id": "REQ-M-27",
-              "text": "Інтерфейс користувача повинен відображати ієрархічне дерево вимог проєкту.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5692,
-              "bert_score": 0.0,
-              "struct_score": 0.5692,
-              "details": {
-                "direct_ent": 0.2992,
-                "guard_link": 0.4765,
-                "act_sim": 0.7412,
+                "direct_ent": 0.442,
+                "guard_link": 0.6147,
+                "act_sim": 0.6152,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-35",
-              "custom_id": "REQ-M-35",
-              "text": "Користувач повинен мати можливість пошуку вимог за ключовими словами та регулярними виразами.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5614,
+              "requirement_id": "REQ-M-42",
+              "custom_id": "REQ-M-42",
+              "text": "Система повинна підтримувати альтернативне структурування у форматі RAE (User Story).",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.6149,
               "bert_score": 0.0,
-              "struct_score": 0.5614,
+              "struct_score": 0.6149,
               "details": {
-                "direct_ent": 0.3057,
-                "guard_link": 0.5405,
-                "act_sim": 0.6003,
+                "direct_ent": 0.3933,
+                "guard_link": 0.6147,
+                "act_sim": 0.6152,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-37",
-              "custom_id": "REQ-M-37",
-              "text": "Система повинна підтримувати масовий імпорт вимог із декількох документів одночасно.",
+              "requirement_id": "REQ-M-22",
+              "custom_id": "REQ-M-22",
+              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5587,
+              "similarity_score": 0.6148,
               "bert_score": 0.0,
-              "struct_score": 0.5587,
+              "struct_score": 0.6148,
               "details": {
-                "direct_ent": 0.2486,
-                "guard_link": 0.5136,
-                "act_sim": 0.6426,
+                "direct_ent": 0.4234,
+                "guard_link": 0.6021,
+                "act_sim": 0.6385,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-30",
+              "custom_id": "REQ-M-30",
+              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.612,
+              "bert_score": 0.0,
+              "struct_score": 0.612,
+              "details": {
+                "direct_ent": 0.4703,
+                "guard_link": 0.6004,
+                "act_sim": 0.6337,
                 "same_component": false
               }
             },
@@ -18388,238 +18299,28 @@
               "custom_id": "REQ-M-43",
               "text": "Система повинна розраховувати семантичну подібність пар вимог за допомогою багатомовної моделі BERT.",
               "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.558,
+              "similarity_score": 0.6039,
               "bert_score": 0.0,
-              "struct_score": 0.558,
+              "struct_score": 0.6039,
               "details": {
-                "direct_ent": 0.2285,
-                "guard_link": 0.4957,
-                "act_sim": 0.6736,
+                "direct_ent": 0.5542,
+                "guard_link": 0.4755,
+                "act_sim": 0.6962,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-39",
-              "custom_id": "REQ-M-39",
-              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5567,
+              "requirement_id": "REQ-M-44",
+              "custom_id": "REQ-M-44",
+              "text": "Система повинна розраховувати структурну подібність пар вимог на основі зваженого зіставлення полів AOC.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5996,
               "bert_score": 0.0,
-              "struct_score": 0.5567,
+              "struct_score": 0.5996,
               "details": {
-                "direct_ent": 0.3506,
-                "guard_link": 0.5448,
-                "act_sim": 0.5788,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-16",
-              "custom_id": "REQ-S-16",
-              "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5553,
-              "bert_score": 0.0,
-              "struct_score": 0.5553,
-              "details": {
-                "direct_ent": 0.5182,
-                "guard_link": 0.4705,
-                "act_sim": 0.7751,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-60",
-              "custom_id": "REQ-M-60",
-              "text": "Аналітик повинен мати можливість надіслати текстовий відгук та коментар до проведеного експерименту.",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5459,
-              "bert_score": 0.0,
-              "struct_score": 0.5459,
-              "details": {
-                "direct_ent": 0.2938,
-                "guard_link": 0.4693,
-                "act_sim": 0.6883,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-32",
-              "custom_id": "REQ-M-32",
-              "text": "Вимога може бути логічно видалена зі збереженням статусу в архіві.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5404,
-              "bert_score": 0.0,
-              "struct_score": 0.5404,
-              "details": {
-                "direct_ent": 0.2809,
-                "guard_link": 0.5341,
-                "act_sim": 0.552,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-12",
-              "custom_id": "REQ-S-12",
-              "text": "Адміністратор системи повинен мати можливість примусово завершити сесію будь-якого користувача.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5252,
-              "bert_score": 0.0,
-              "struct_score": 0.5252,
-              "details": {
-                "direct_ent": 0.485,
-                "guard_link": 0.5872,
-                "act_sim": 0.5327,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-55",
-              "custom_id": "REQ-M-55",
-              "text": "Система повинна виявляти ізольовані вимоги, що не мають жодного трасувального зв'язку.",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.5234,
-              "bert_score": 0.0,
-              "struct_score": 0.5234,
-              "details": {
-                "direct_ent": 0.1612,
-                "guard_link": 0.4207,
-                "act_sim": 0.714,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-10",
-              "custom_id": "REQ-S-10",
-              "text": "Система повинна підтримувати refresh токени для автоматичного подовження сесії.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.5229,
-              "bert_score": 0.0,
-              "struct_score": 0.5229,
-              "details": {
-                "direct_ent": 0.3407,
-                "guard_link": 0.6301,
-                "act_sim": 0.8175,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-17",
-              "custom_id": "REQ-S-17",
-              "text": "Журнал безпеки повинен бути доступний для перегляду лише користувачам із роллю Admin.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4986,
-              "bert_score": 0.0,
-              "struct_score": 0.4986,
-              "details": {
-                "direct_ent": 0.4911,
-                "guard_link": 0.3492,
-                "act_sim": 0.7412,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-40",
-              "custom_id": "REQ-M-40",
-              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4932,
-              "bert_score": 0.0,
-              "struct_score": 0.4932,
-              "details": {
-                "direct_ent": 0.3795,
-                "guard_link": 0.4797,
-                "act_sim": 0.5182,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-15",
-              "custom_id": "REQ-S-15",
-              "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4778,
-              "bert_score": 0.0,
-              "struct_score": 0.4778,
-              "details": {
-                "direct_ent": 0.3508,
-                "guard_link": 0.4562,
-                "act_sim": 0.8275,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-07",
-              "custom_id": "REQ-S-07",
-              "text": "Система повинна генерувати JWT токен доступу після успішної автентифікації.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4695,
-              "bert_score": 0.0,
-              "struct_score": 0.4695,
-              "details": {
-                "direct_ent": 0.3432,
-                "guard_link": 0.5117,
-                "act_sim": 0.7221,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-01",
-              "custom_id": "REQ-S-01",
-              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4646,
-              "bert_score": 0.0,
-              "struct_score": 0.4646,
-              "details": {
-                "direct_ent": 0.3527,
-                "guard_link": 0.6153,
-                "act_sim": 0.5182,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-20",
-              "custom_id": "REQ-S-20",
-              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4614,
-              "bert_score": 0.0,
-              "struct_score": 0.4614,
-              "details": {
-                "direct_ent": 0.3605,
-                "guard_link": 0.443,
-                "act_sim": 0.7412,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-S-14",
-              "custom_id": "REQ-S-14",
-              "text": "Користувач із роллю Viewer має доступ виключно для читання даних проєктів.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4588,
-              "bert_score": 0.0,
-              "struct_score": 0.4588,
-              "details": {
-                "direct_ent": 0.346,
-                "guard_link": 0.496,
-                "act_sim": 0.6849,
-                "same_component": true
-              }
-            },
-            {
-              "requirement_id": "REQ-M-52",
-              "custom_id": "REQ-M-52",
-              "text": "Граф зв'язків повинен відображати кластери компонентів різними кольорами вузлів.",
-              "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4419,
-              "bert_score": 0.0,
-              "struct_score": 0.4419,
-              "details": {
-                "direct_ent": 0.163,
-                "guard_link": 0.435,
-                "act_sim": 0.4547,
+                "direct_ent": 0.5148,
+                "guard_link": 0.5606,
+                "act_sim": 0.6722,
                 "same_component": false
               }
             },
@@ -18628,73 +18329,28 @@
               "custom_id": "REQ-S-11",
               "text": "При виході користувача з системи його JWT токен повинен додаватися до чорного списку.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4407,
+              "similarity_score": 0.5978,
               "bert_score": 0.0,
-              "struct_score": 0.4407,
+              "struct_score": 0.5978,
               "details": {
-                "direct_ent": 0.2409,
-                "guard_link": 0.5535,
-                "act_sim": 0.7709,
+                "direct_ent": 0.5888,
+                "guard_link": 0.5859,
+                "act_sim": 0.6383,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-S-18",
-              "custom_id": "REQ-S-18",
-              "text": "Система повинна шифрувати паролі за допомогою алгоритму bcrypt із солінням.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4255,
+              "requirement_id": "REQ-M-26",
+              "custom_id": "REQ-M-26",
+              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5926,
               "bert_score": 0.0,
-              "struct_score": 0.4255,
+              "struct_score": 0.5926,
               "details": {
-                "direct_ent": 0.3003,
-                "guard_link": 0.421,
-                "act_sim": 0.7454,
-                "same_component": true
-              }
-            }
-          ],
-          "search_reduction_percent": 39.0,
-          "precision": 0.1111111111111111
-        },
-        "hybrid_bert_aoc": {
-          "method": "hybrid_bert_aoc",
-          "predicted_count": 22,
-          "tp": 2,
-          "fp": 20,
-          "fn": 2,
-          "ida": 0.5,
-          "exec_time": 1.5281462999992073,
-          "time_manual_min": 14.8,
-          "time_assisted_min": 5.5,
-          "candidates": [
-            {
-              "requirement_id": "REQ-M-33",
-              "custom_id": "REQ-M-33",
-              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5676,
-              "bert_score": 0.5354,
-              "struct_score": 0.616,
-              "details": {
-                "direct_ent": 0.3938,
-                "guard_link": 0.5878,
-                "act_sim": 0.6683,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-34",
-              "custom_id": "REQ-M-34",
-              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5365,
-              "bert_score": 0.4657,
-              "struct_score": 0.6429,
-              "details": {
-                "direct_ent": 0.3508,
-                "guard_link": 0.6692,
-                "act_sim": 0.5939,
+                "direct_ent": 0.4126,
+                "guard_link": 0.6244,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
@@ -18703,88 +18359,118 @@
               "custom_id": "REQ-M-29",
               "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5344,
-              "bert_score": 0.4681,
-              "struct_score": 0.6339,
+              "similarity_score": 0.5863,
+              "bert_score": 0.0,
+              "struct_score": 0.5863,
               "details": {
-                "direct_ent": 0.3221,
-                "guard_link": 0.6611,
-                "act_sim": 0.5834,
+                "direct_ent": 0.5863,
+                "guard_link": 0.4628,
+                "act_sim": 0.4772,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-22",
-              "custom_id": "REQ-M-22",
-              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5284,
-              "bert_score": 0.3932,
-              "struct_score": 0.7311,
-              "details": {
-                "direct_ent": 0.5576,
-                "guard_link": 0.6757,
-                "act_sim": 0.8339,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-28",
-              "custom_id": "REQ-M-28",
-              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.5077,
-              "bert_score": 0.4428,
-              "struct_score": 0.605,
-              "details": {
-                "direct_ent": 0.337,
-                "guard_link": 0.5334,
-                "act_sim": 0.7379,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-M-48",
-              "custom_id": "REQ-M-48",
-              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
-              "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.5072,
-              "bert_score": 0.4097,
-              "struct_score": 0.6535,
-              "details": {
-                "direct_ent": 0.2472,
-                "guard_link": 0.588,
-                "act_sim": 0.7751,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-12",
-              "custom_id": "REQ-S-12",
-              "text": "Адміністратор системи повинен мати можливість примусово завершити сесію будь-якого користувача.",
+              "requirement_id": "REQ-S-06",
+              "custom_id": "REQ-S-06",
+              "text": "Одноразовий токен відновлення пароля повинен бути дійсним протягом 15 хвилин.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.5064,
-              "bert_score": 0.4938,
-              "struct_score": 0.5252,
+              "similarity_score": 0.5831,
+              "bert_score": 0.0,
+              "struct_score": 0.5831,
               "details": {
-                "direct_ent": 0.485,
-                "guard_link": 0.5872,
-                "act_sim": 0.5327,
+                "direct_ent": 0.4902,
+                "guard_link": 0.46,
+                "act_sim": 1.0,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-M-21",
-              "custom_id": "REQ-M-21",
-              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
+              "requirement_id": "REQ-M-31",
+              "custom_id": "REQ-M-31",
+              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.499,
-              "bert_score": 0.424,
-              "struct_score": 0.6116,
+              "similarity_score": 0.5796,
+              "bert_score": 0.0,
+              "struct_score": 0.5796,
               "details": {
-                "direct_ent": 0.2091,
-                "guard_link": 0.5435,
-                "act_sim": 0.7379,
+                "direct_ent": 0.2838,
+                "guard_link": 0.5137,
+                "act_sim": 0.702,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-45",
+              "custom_id": "REQ-M-45",
+              "text": "Система повинна підтримувати гібридний метод: зважену комбінацію семантичного та структурного балів.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5777,
+              "bert_score": 0.0,
+              "struct_score": 0.5777,
+              "details": {
+                "direct_ent": 0.5556,
+                "guard_link": 0.4696,
+                "act_sim": 0.6188,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-35",
+              "custom_id": "REQ-M-35",
+              "text": "Користувач повинен мати можливість пошуку вимог за ключовими словами та регулярними виразами.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5776,
+              "bert_score": 0.0,
+              "struct_score": 0.5776,
+              "details": {
+                "direct_ent": 0.455,
+                "guard_link": 0.5442,
+                "act_sim": 0.6395,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-57",
+              "custom_id": "REQ-M-57",
+              "text": "Експортований звіт повинен містити структуровані поля AOC та статус верифікації кожного зв'язку.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5748,
+              "bert_score": 0.0,
+              "struct_score": 0.5748,
+              "details": {
+                "direct_ent": 0.4328,
+                "guard_link": 0.5287,
+                "act_sim": 0.6603,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-50",
+              "custom_id": "REQ-M-50",
+              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5717,
+              "bert_score": 0.0,
+              "struct_score": 0.5717,
+              "details": {
+                "direct_ent": 0.5578,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-24",
+              "custom_id": "REQ-M-24",
+              "text": "Завантажений документ повинен автоматично парситися на окремі атомарні вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5696,
+              "bert_score": 0.0,
+              "struct_score": 0.5696,
+              "details": {
+                "direct_ent": 0.4564,
+                "guard_link": 0.5358,
+                "act_sim": 0.6324,
                 "same_component": false
               }
             },
@@ -18793,58 +18479,58 @@
               "custom_id": "REQ-S-15",
               "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4912,
-              "bert_score": 0.5001,
-              "struct_score": 0.4778,
+              "similarity_score": 0.5654,
+              "bert_score": 0.0,
+              "struct_score": 0.5654,
               "details": {
-                "direct_ent": 0.3508,
-                "guard_link": 0.4562,
-                "act_sim": 0.8275,
+                "direct_ent": 0.5464,
+                "guard_link": 0.539,
+                "act_sim": 0.6526,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-M-30",
-              "custom_id": "REQ-M-30",
-              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "requirement_id": "REQ-M-38",
+              "custom_id": "REQ-M-38",
+              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4891,
-              "bert_score": 0.3735,
-              "struct_score": 0.6626,
+              "similarity_score": 0.558,
+              "bert_score": 0.0,
+              "struct_score": 0.558,
               "details": {
-                "direct_ent": 0.3268,
-                "guard_link": 0.5942,
-                "act_sim": 0.7897,
+                "direct_ent": 0.5509,
+                "guard_link": 0.4915,
+                "act_sim": 0.5712,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-37",
-              "custom_id": "REQ-M-37",
-              "text": "Система повинна підтримувати масовий імпорт вимог із декількох документів одночасно.",
+              "requirement_id": "REQ-M-21",
+              "custom_id": "REQ-M-21",
+              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4762,
-              "bert_score": 0.4211,
-              "struct_score": 0.5587,
+              "similarity_score": 0.5576,
+              "bert_score": 0.0,
+              "struct_score": 0.5576,
               "details": {
-                "direct_ent": 0.2486,
-                "guard_link": 0.5136,
-                "act_sim": 0.6426,
+                "direct_ent": 0.4622,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-26",
-              "custom_id": "REQ-M-26",
-              "text": "Вимога повинна містити зв'язок із назвою та версією вихідного файлу.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4725,
-              "bert_score": 0.3023,
-              "struct_score": 0.7278,
+              "requirement_id": "REQ-M-48",
+              "custom_id": "REQ-M-48",
+              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5547,
+              "bert_score": 0.0,
+              "struct_score": 0.5547,
               "details": {
-                "direct_ent": 0.3564,
-                "guard_link": 0.7022,
-                "act_sim": 0.7751,
+                "direct_ent": 0.5547,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
@@ -18853,29 +18539,14 @@
               "custom_id": "REQ-M-58",
               "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4713,
-              "bert_score": 0.3516,
-              "struct_score": 0.6509,
+              "similarity_score": 0.5527,
+              "bert_score": 0.0,
+              "struct_score": 0.5527,
               "details": {
-                "direct_ent": 0.3353,
-                "guard_link": 0.6386,
-                "act_sim": 0.6736,
+                "direct_ent": 0.3768,
+                "guard_link": 0.4755,
+                "act_sim": 0.6962,
                 "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-17",
-              "custom_id": "REQ-S-17",
-              "text": "Журнал безпеки повинен бути доступний для перегляду лише користувачам із роллю Admin.",
-              "component": "Автентифікація та доступ",
-              "similarity_score": 0.4595,
-              "bert_score": 0.4335,
-              "struct_score": 0.4986,
-              "details": {
-                "direct_ent": 0.4911,
-                "guard_link": 0.3492,
-                "act_sim": 0.7412,
-                "same_component": true
               }
             },
             {
@@ -18883,58 +18554,43 @@
               "custom_id": "REQ-M-27",
               "text": "Інтерфейс користувача повинен відображати ієрархічне дерево вимог проєкту.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4577,
-              "bert_score": 0.3833,
-              "struct_score": 0.5692,
+              "similarity_score": 0.5495,
+              "bert_score": 0.0,
+              "struct_score": 0.5495,
               "details": {
-                "direct_ent": 0.2992,
-                "guard_link": 0.4765,
-                "act_sim": 0.7412,
+                "direct_ent": 0.3966,
+                "guard_link": 0.5379,
+                "act_sim": 0.5711,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-M-31",
-              "custom_id": "REQ-M-31",
-              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
-              "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4502,
-              "bert_score": 0.3355,
-              "struct_score": 0.6223,
-              "details": {
-                "direct_ent": 0.2804,
-                "guard_link": 0.6537,
-                "act_sim": 0.5641,
-                "same_component": false
-              }
-            },
-            {
-              "requirement_id": "REQ-S-01",
-              "custom_id": "REQ-S-01",
-              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
+              "requirement_id": "REQ-S-19",
+              "custom_id": "REQ-S-19",
+              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4494,
-              "bert_score": 0.4393,
-              "struct_score": 0.4646,
+              "similarity_score": 0.5458,
+              "bert_score": 0.0,
+              "struct_score": 0.5458,
               "details": {
-                "direct_ent": 0.3527,
-                "guard_link": 0.6153,
-                "act_sim": 0.5182,
+                "direct_ent": 0.3908,
+                "guard_link": 0.5014,
+                "act_sim": 1.0,
                 "same_component": true
               }
             },
             {
-              "requirement_id": "REQ-M-41",
-              "custom_id": "REQ-M-41",
-              "text": "Система повинна автоматично виділяти трикомпонентну псевдодинамічну структуру AOC з тексту вимоги.",
+              "requirement_id": "REQ-M-47",
+              "custom_id": "REQ-M-47",
+              "text": "Система повинна автоматично фіксувати параметри запуску алгоритму в журналі експериментів.",
               "component": "Трасування та семантичний аналіз",
-              "similarity_score": 0.4374,
-              "bert_score": 0.2843,
-              "struct_score": 0.6669,
+              "similarity_score": 0.5338,
+              "bert_score": 0.0,
+              "struct_score": 0.5338,
               "details": {
-                "direct_ent": 0.2552,
-                "guard_link": 0.5776,
-                "act_sim": 0.8328,
+                "direct_ent": 0.3851,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
@@ -18943,29 +18599,149 @@
               "custom_id": "REQ-M-59",
               "text": "Система повинна генерувати звіт про час виконання алгоритмів та навантаження на систему.",
               "component": "Експорт та аналітична звітність",
-              "similarity_score": 0.4352,
-              "bert_score": 0.3364,
-              "struct_score": 0.5833,
+              "similarity_score": 0.5338,
+              "bert_score": 0.0,
+              "struct_score": 0.5338,
               "details": {
-                "direct_ent": 0.2295,
-                "guard_link": 0.48,
-                "act_sim": 0.7751,
+                "direct_ent": 0.4281,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
                 "same_component": false
               }
             },
             {
-              "requirement_id": "REQ-S-16",
-              "custom_id": "REQ-S-16",
-              "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
+              "requirement_id": "REQ-S-01",
+              "custom_id": "REQ-S-01",
+              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4343,
-              "bert_score": 0.3536,
-              "struct_score": 0.5553,
+              "similarity_score": 0.5317,
+              "bert_score": 0.0,
+              "struct_score": 0.5317,
               "details": {
-                "direct_ent": 0.5182,
-                "guard_link": 0.4705,
-                "act_sim": 0.7751,
+                "direct_ent": 0.3726,
+                "guard_link": 0.4847,
+                "act_sim": 1.0,
                 "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-53",
+              "custom_id": "REQ-M-53",
+              "text": "Система повинна формувати класичну прямокутну матрицю трасування (Traceability Matrix).",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5292,
+              "bert_score": 0.0,
+              "struct_score": 0.5292,
+              "details": {
+                "direct_ent": 0.426,
+                "guard_link": 0.5451,
+                "act_sim": 0.4997,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-34",
+              "custom_id": "REQ-M-34",
+              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5095,
+              "bert_score": 0.0,
+              "struct_score": 0.5095,
+              "details": {
+                "direct_ent": 0.4164,
+                "guard_link": 0.5419,
+                "act_sim": 0.4492,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-54",
+              "custom_id": "REQ-M-54",
+              "text": "Комірки матриці трасування повинні підсвічувати рівень впевненості алгоритму градієнтом кольору.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5081,
+              "bert_score": 0.0,
+              "struct_score": 0.5081,
+              "details": {
+                "direct_ent": 0.4104,
+                "guard_link": 0.4847,
+                "act_sim": 0.5515,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-17",
+              "custom_id": "REQ-S-17",
+              "text": "Журнал безпеки повинен бути доступний для перегляду лише користувачам із роллю Admin.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5057,
+              "bert_score": 0.0,
+              "struct_score": 0.5057,
+              "details": {
+                "direct_ent": 0.4603,
+                "guard_link": 0.5379,
+                "act_sim": 0.5711,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-33",
+              "custom_id": "REQ-M-33",
+              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5049,
+              "bert_score": 0.0,
+              "struct_score": 0.5049,
+              "details": {
+                "direct_ent": 0.4992,
+                "guard_link": 0.4595,
+                "act_sim": 0.5154,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-12",
+              "custom_id": "REQ-S-12",
+              "text": "Адміністратор системи повинен мати можливість примусово завершити сесію будь-якого користувача.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5043,
+              "bert_score": 0.0,
+              "struct_score": 0.5043,
+              "details": {
+                "direct_ent": 0.5624,
+                "guard_link": 0.4356,
+                "act_sim": 0.4623,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-60",
+              "custom_id": "REQ-M-60",
+              "text": "Аналітик повинен мати можливість надіслати текстовий відгук та коментар до проведеного експерименту.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.5042,
+              "bert_score": 0.0,
+              "struct_score": 0.5042,
+              "details": {
+                "direct_ent": 0.5042,
+                "guard_link": 0.4424,
+                "act_sim": 0.4989,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-32",
+              "custom_id": "REQ-M-32",
+              "text": "Вимога може бути логічно видалена зі збереженням статусу в архіві.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5026,
+              "bert_score": 0.0,
+              "struct_score": 0.5026,
+              "details": {
+                "direct_ent": 0.4874,
+                "guard_link": 0.5108,
+                "act_sim": 0.3096,
+                "same_component": false
               }
             },
             {
@@ -18973,13 +18749,58 @@
               "custom_id": "REQ-M-25",
               "text": "Кожній розпізнаній вимозі має бути присвоєно унікальний ідентифікатор у межах проєкту.",
               "component": "Керування вимогами та проектами",
-              "similarity_score": 0.4343,
-              "bert_score": 0.2505,
-              "struct_score": 0.71,
+              "similarity_score": 0.5025,
+              "bert_score": 0.0,
+              "struct_score": 0.5025,
               "details": {
-                "direct_ent": 0.3859,
-                "guard_link": 0.7034,
-                "act_sim": 0.7221,
+                "direct_ent": 0.3145,
+                "guard_link": 0.5191,
+                "act_sim": 0.4718,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-20",
+              "custom_id": "REQ-S-20",
+              "text": "Користувач повинен мати можливість згенерувати QR-код для налаштування застосунку 2FA.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.477,
+              "bert_score": 0.0,
+              "struct_score": 0.477,
+              "details": {
+                "direct_ent": 0.4029,
+                "guard_link": 0.5379,
+                "act_sim": 0.5711,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-14",
+              "custom_id": "REQ-S-14",
+              "text": "Користувач із роллю Viewer має доступ виключно для читання даних проєктів.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4757,
+              "bert_score": 0.0,
+              "struct_score": 0.4757,
+              "details": {
+                "direct_ent": 0.4472,
+                "guard_link": 0.5146,
+                "act_sim": 0.4884,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-36",
+              "custom_id": "REQ-M-36",
+              "text": "Система повинна підтримувати фільтрацію вимог за статусом, пріоритетом та компонентом.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4746,
+              "bert_score": 0.0,
+              "struct_score": 0.4746,
+              "details": {
+                "direct_ent": 0.4455,
+                "guard_link": 0.3694,
+                "act_sim": 0.5288,
                 "same_component": false
               }
             },
@@ -18988,19 +18809,559 @@
               "custom_id": "REQ-S-10",
               "text": "Система повинна підтримувати refresh токени для автоматичного подовження сесії.",
               "component": "Автентифікація та доступ",
-              "similarity_score": 0.4294,
-              "bert_score": 0.3672,
-              "struct_score": 0.5229,
+              "similarity_score": 0.4698,
+              "bert_score": 0.0,
+              "struct_score": 0.4698,
               "details": {
-                "direct_ent": 0.3407,
-                "guard_link": 0.6301,
-                "act_sim": 0.8175,
+                "direct_ent": 0.3507,
+                "guard_link": 0.5738,
+                "act_sim": 0.6114,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-16",
+              "custom_id": "REQ-S-16",
+              "text": "Система повинна вести аудит усіх спроб автентифікації з фіксацією IP-адреси.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4671,
+              "bert_score": 0.0,
+              "struct_score": 0.4671,
+              "details": {
+                "direct_ent": 0.4005,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-39",
+              "custom_id": "REQ-M-39",
+              "text": "Користувач повинен мати можливість встановити статус вимоги: Draft, Approved, Rejected, In Review.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4667,
+              "bert_score": 0.0,
+              "struct_score": 0.4667,
+              "details": {
+                "direct_ent": 0.4228,
+                "guard_link": 0.4869,
+                "act_sim": 0.4292,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-02",
+              "custom_id": "REQ-S-02",
+              "text": "Пароль користувача повинен містити не менше 8 символів та спеціальний символ.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4599,
+              "bert_score": 0.0,
+              "struct_score": 0.4599,
+              "details": {
+                "direct_ent": 0.3027,
+                "guard_link": 0.5933,
+                "act_sim": 0.6528,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-08",
+              "custom_id": "REQ-S-08",
+              "text": "JWT токен повинен містити ідентифікатор користувача та його роль у системі.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4391,
+              "bert_score": 0.0,
+              "struct_score": 0.4391,
+              "details": {
+                "direct_ent": 0.3444,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-51",
+              "custom_id": "REQ-M-51",
+              "text": "Система повинна візуалізувати граф трасувальних зв'язків з можливістю фільтрації за силою зв'язку.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.437,
+              "bert_score": 0.0,
+              "struct_score": 0.437,
+              "details": {
+                "direct_ent": 0.437,
+                "guard_link": 0.3877,
+                "act_sim": 0.4087,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-52",
+              "custom_id": "REQ-M-52",
+              "text": "Граф зв'язків повинен відображати кластери компонентів різними кольорами вузлів.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4312,
+              "bert_score": 0.0,
+              "struct_score": 0.4312,
+              "details": {
+                "direct_ent": 0.4312,
+                "guard_link": 0.3396,
+                "act_sim": 0.3928,
+                "same_component": false
+              }
+            }
+          ],
+          "search_reduction_percent": 15.3,
+          "precision": 0.08
+        },
+        "hybrid_bert_aoc": {
+          "method": "hybrid_bert_aoc",
+          "predicted_count": 29,
+          "tp": 2,
+          "fp": 27,
+          "fn": 2,
+          "ida": 0.5,
+          "exec_time": 1.459775900002569,
+          "time_manual_min": 14.8,
+          "time_assisted_min": 7.2,
+          "candidates": [
+            {
+              "requirement_id": "REQ-M-49",
+              "custom_id": "REQ-M-49",
+              "text": "Аналітик повинен мати можливість підтвердити валідність запропонованого системою зв'язку в один клік.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5431,
+              "bert_score": 0.4865,
+              "struct_score": 0.6282,
+              "details": {
+                "direct_ent": 0.5581,
+                "guard_link": 0.6168,
+                "act_sim": 0.6494,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-50",
+              "custom_id": "REQ-M-50",
+              "text": "Аналітик повинен мати можливість вручну зв'язати будь-які дві вимоги з вказанням причини зв'язку.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5394,
+              "bert_score": 0.518,
+              "struct_score": 0.5717,
+              "details": {
+                "direct_ent": 0.5578,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-15",
+              "custom_id": "REQ-S-15",
+              "text": "Користувач із роллю Analyst повинен мати доступ до запуску алгоритмів трасування.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.5262,
+              "bert_score": 0.5001,
+              "struct_score": 0.5654,
+              "details": {
+                "direct_ent": 0.5464,
+                "guard_link": 0.539,
+                "act_sim": 0.6526,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-33",
+              "custom_id": "REQ-M-33",
+              "text": "Система повинна підтримувати призначення вимог на конкретні архітектурні компоненти.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5232,
+              "bert_score": 0.5354,
+              "struct_score": 0.5049,
+              "details": {
+                "direct_ent": 0.4992,
+                "guard_link": 0.4595,
+                "act_sim": 0.5154,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-28",
+              "custom_id": "REQ-M-28",
+              "text": "Аналітик повинен мати можливість вручну створювати нову вимогу через UI.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5178,
+              "bert_score": 0.4428,
+              "struct_score": 0.6303,
+              "details": {
+                "direct_ent": 0.6303,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-29",
+              "custom_id": "REQ-M-29",
+              "text": "Аналітик повинен мати можливість редагувати формулювання та пріоритет вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.5154,
+              "bert_score": 0.4681,
+              "struct_score": 0.5863,
+              "details": {
+                "direct_ent": 0.5863,
+                "guard_link": 0.4628,
+                "act_sim": 0.4772,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-44",
+              "custom_id": "REQ-M-44",
+              "text": "Система повинна розраховувати структурну подібність пар вимог на основі зваженого зіставлення полів AOC.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5032,
+              "bert_score": 0.4389,
+              "struct_score": 0.5996,
+              "details": {
+                "direct_ent": 0.5148,
+                "guard_link": 0.5606,
+                "act_sim": 0.6722,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-42",
+              "custom_id": "REQ-M-42",
+              "text": "Система повинна підтримувати альтернативне структурування у форматі RAE (User Story).",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.5008,
+              "bert_score": 0.4247,
+              "struct_score": 0.6149,
+              "details": {
+                "direct_ent": 0.3933,
+                "guard_link": 0.6147,
+                "act_sim": 0.6152,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-12",
+              "custom_id": "REQ-S-12",
+              "text": "Адміністратор системи повинен мати можливість примусово завершити сесію будь-якого користувача.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.498,
+              "bert_score": 0.4938,
+              "struct_score": 0.5043,
+              "details": {
+                "direct_ent": 0.5624,
+                "guard_link": 0.4356,
+                "act_sim": 0.4623,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-34",
+              "custom_id": "REQ-M-34",
+              "text": "Вимоги повинні класифікуватися за категоріями: Functional, Performance, Security, Interface.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4832,
+              "bert_score": 0.4657,
+              "struct_score": 0.5095,
+              "details": {
+                "direct_ent": 0.4164,
+                "guard_link": 0.5419,
+                "act_sim": 0.4492,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-22",
+              "custom_id": "REQ-M-22",
+              "text": "Кожен проект повинен мати призначеного власника та команду з ролями.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4819,
+              "bert_score": 0.3932,
+              "struct_score": 0.6148,
+              "details": {
+                "direct_ent": 0.4234,
+                "guard_link": 0.6021,
+                "act_sim": 0.6385,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-36",
+              "custom_id": "REQ-M-36",
+              "text": "Система повинна підтримувати фільтрацію вимог за статусом, пріоритетом та компонентом.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4817,
+              "bert_score": 0.4863,
+              "struct_score": 0.4746,
+              "details": {
+                "direct_ent": 0.4455,
+                "guard_link": 0.3694,
+                "act_sim": 0.5288,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-45",
+              "custom_id": "REQ-M-45",
+              "text": "Система повинна підтримувати гібридний метод: зважену комбінацію семантичного та структурного балів.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4783,
+              "bert_score": 0.412,
+              "struct_score": 0.5777,
+              "details": {
+                "direct_ent": 0.5556,
+                "guard_link": 0.4696,
+                "act_sim": 0.6188,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-21",
+              "custom_id": "REQ-M-21",
+              "text": "Система повинна дозволяти створення нового проекту з назвою та описом.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4774,
+              "bert_score": 0.424,
+              "struct_score": 0.5576,
+              "details": {
+                "direct_ent": 0.4622,
+                "guard_link": 0.5791,
+                "act_sim": 0.5175,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-01",
+              "custom_id": "REQ-S-01",
+              "text": "Система повинна забезпечувати автентифікацію користувача за логіном та паролем.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4763,
+              "bert_score": 0.4393,
+              "struct_score": 0.5317,
+              "details": {
+                "direct_ent": 0.3726,
+                "guard_link": 0.4847,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-57",
+              "custom_id": "REQ-M-57",
+              "text": "Експортований звіт повинен містити структуровані поля AOC та статус верифікації кожного зв'язку.",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.471,
+              "bert_score": 0.4018,
+              "struct_score": 0.5748,
+              "details": {
+                "direct_ent": 0.4328,
+                "guard_link": 0.5287,
+                "act_sim": 0.6603,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-30",
+              "custom_id": "REQ-M-30",
+              "text": "Система повинна зберігати повну історію версій кожної вимоги при її редагуванні.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4689,
+              "bert_score": 0.3735,
+              "struct_score": 0.612,
+              "details": {
+                "direct_ent": 0.4703,
+                "guard_link": 0.6004,
+                "act_sim": 0.6337,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-48",
+              "custom_id": "REQ-M-48",
+              "text": "Згенеровані трасувальні зв'язки повинні зберігатися зі статусом 'кандидат' до верифікації експертом.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4677,
+              "bert_score": 0.4097,
+              "struct_score": 0.5547,
+              "details": {
+                "direct_ent": 0.5547,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-17",
+              "custom_id": "REQ-S-17",
+              "text": "Журнал безпеки повинен бути доступний для перегляду лише користувачам із роллю Admin.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4624,
+              "bert_score": 0.4335,
+              "struct_score": 0.5057,
+              "details": {
+                "direct_ent": 0.4603,
+                "guard_link": 0.5379,
+                "act_sim": 0.5711,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-S-19",
+              "custom_id": "REQ-S-19",
+              "text": "Система повинна підтримувати двофакторну автентифікацію (2FA) через TOTP код.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4622,
+              "bert_score": 0.4064,
+              "struct_score": 0.5458,
+              "details": {
+                "direct_ent": 0.3908,
+                "guard_link": 0.5014,
+                "act_sim": 1.0,
+                "same_component": true
+              }
+            },
+            {
+              "requirement_id": "REQ-M-46",
+              "custom_id": "REQ-M-46",
+              "text": "Аналітик повинен мати можливість налаштовувати поріг відсікання зв'язків та ваговий коефіцієнт альфа.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.454,
+              "bert_score": 0.3278,
+              "struct_score": 0.6434,
+              "details": {
+                "direct_ent": 0.4217,
+                "guard_link": 0.6305,
+                "act_sim": 0.6673,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-27",
+              "custom_id": "REQ-M-27",
+              "text": "Інтерфейс користувача повинен відображати ієрархічне дерево вимог проєкту.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4498,
+              "bert_score": 0.3833,
+              "struct_score": 0.5495,
+              "details": {
+                "direct_ent": 0.3966,
+                "guard_link": 0.5379,
+                "act_sim": 0.5711,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-38",
+              "custom_id": "REQ-M-38",
+              "text": "Система повинна попереджати про виявлені дублікати вимог при імпорті.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4409,
+              "bert_score": 0.3627,
+              "struct_score": 0.558,
+              "details": {
+                "direct_ent": 0.5509,
+                "guard_link": 0.4915,
+                "act_sim": 0.5712,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-24",
+              "custom_id": "REQ-M-24",
+              "text": "Завантажений документ повинен автоматично парситися на окремі атомарні вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4372,
+              "bert_score": 0.3489,
+              "struct_score": 0.5696,
+              "details": {
+                "direct_ent": 0.4564,
+                "guard_link": 0.5358,
+                "act_sim": 0.6324,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-31",
+              "custom_id": "REQ-M-31",
+              "text": "Аналітик повинен мати можливість порівняти дві довільні версії однієї вимоги.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4332,
+              "bert_score": 0.3355,
+              "struct_score": 0.5796,
+              "details": {
+                "direct_ent": 0.2838,
+                "guard_link": 0.5137,
+                "act_sim": 0.702,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-58",
+              "custom_id": "REQ-M-58",
+              "text": "Система повинна розраховувати аналітичні метрики якості трасування (Precision, Recall, F1).",
+              "component": "Експорт та аналітична звітність",
+              "similarity_score": 0.4321,
+              "bert_score": 0.3516,
+              "struct_score": 0.5527,
+              "details": {
+                "direct_ent": 0.3768,
+                "guard_link": 0.4755,
+                "act_sim": 0.6962,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-40",
+              "custom_id": "REQ-M-40",
+              "text": "Зміна статусу вимоги на Approved повинна бути дозволена лише після перевірки структуризації.",
+              "component": "Керування вимогами та проектами",
+              "similarity_score": 0.4233,
+              "bert_score": 0.2826,
+              "struct_score": 0.6343,
+              "details": {
+                "direct_ent": 0.4355,
+                "guard_link": 0.4374,
+                "act_sim": 1.0,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-M-43",
+              "custom_id": "REQ-M-43",
+              "text": "Система повинна розраховувати семантичну подібність пар вимог за допомогою багатомовної моделі BERT.",
+              "component": "Трасування та семантичний аналіз",
+              "similarity_score": 0.4227,
+              "bert_score": 0.3019,
+              "struct_score": 0.6039,
+              "details": {
+                "direct_ent": 0.5542,
+                "guard_link": 0.4755,
+                "act_sim": 0.6962,
+                "same_component": false
+              }
+            },
+            {
+              "requirement_id": "REQ-S-08",
+              "custom_id": "REQ-S-08",
+              "text": "JWT токен повинен містити ідентифікатор користувача та його роль у системі.",
+              "component": "Автентифікація та доступ",
+              "similarity_score": 0.4223,
+              "bert_score": 0.4111,
+              "struct_score": 0.4391,
+              "details": {
+                "direct_ent": 0.3444,
+                "guard_link": 0.5339,
+                "act_sim": 0.5336,
                 "same_component": true
               }
             }
           ],
-          "search_reduction_percent": 62.7,
-          "precision": 0.09090909090909091
+          "search_reduction_percent": 50.8,
+          "precision": 0.06896551724137931
         }
       }
     }
@@ -19012,42 +19373,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.0069774000003235415,
-            0.007070899999234825,
-            0.007273400002304697,
-            0.007237100002384977,
-            0.008851999999023974
+            0.0079189000025508,
+            0.0072623000014573336,
+            0.004932399999233894,
+            0.005957699999271426,
+            0.005770800002210308
           ],
-          "mean": 0.0074821600006544035,
-          "sd": 0.0007752441885460297,
-          "variance": 6.010035518743921e-07,
-          "median": 0.007237100002384977
+          "mean": 0.006368420000944753,
+          "sd": 0.0012032252198437548,
+          "variance": 1.4477509296680518e-06,
+          "median": 0.005957699999271426
         },
         "baseline_bert": {
           "samples": [
-            0.13874809999833815,
-            0.14044190000277013,
-            0.13575570000102744,
-            0.13864860000103363,
-            0.1726381999978912
+            0.1315549999999348,
+            0.13631829999940237,
+            0.1299561999985599,
+            0.1327238000012585,
+            0.13539000000309898
           ],
-          "mean": 0.1452465000002121,
-          "sd": 0.015404757231990961,
-          "variance": 0.0002373065453765778,
-          "median": 0.13874809999833815
+          "mean": 0.1331886600004509,
+          "sd": 0.002644535961669655,
+          "variance": 6.993570452564045e-06,
+          "median": 0.1327238000012585
         },
         "hybrid_bert_aoc": {
           "samples": [
-            0.3398088999965694,
-            0.35290619999796036,
-            0.3318314999996801,
-            0.3665932999974757,
-            0.35221439999804716
+            0.32441670000116574,
+            0.3508554000000004,
+            0.3321457000056398,
+            0.34273770000436343,
+            0.3084870999955456
           ],
-          "mean": 0.34867085999794656,
-          "sd": 0.01335858353645679,
-          "variance": 0.0001784517541004944,
-          "median": 0.35221439999804716
+          "mean": 0.331728520001343,
+          "sd": 0.016438065104953825,
+          "variance": 0.0002702099843947006,
+          "median": 0.3321457000056398
         }
       }
     },
@@ -19057,42 +19418,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.01747139999861247,
-            0.01493040000059409,
-            0.018033700001979014,
-            0.017481799997767666,
-            0.015962099998432677
+            0.016511400004674215,
+            0.016320499998982996,
+            0.013762599999608938,
+            0.01784860000043409,
+            0.017891499999677762
           ],
-          "mean": 0.016775879999477182,
-          "sd": 0.0012876545138598731,
-          "variance": 1.658054147063706e-06,
-          "median": 0.01747139999861247
+          "mean": 0.0164669200006756,
+          "sd": 0.0016789305934962137,
+          "variance": 2.818807937777548e-06,
+          "median": 0.016511400004674215
         },
         "baseline_bert": {
           "samples": [
-            0.4681401999987429,
-            0.4721445999966818,
-            0.481231800000387,
-            0.4681818999997631,
-            0.46425299999827985
+            0.4697316000019782,
+            0.455349899995781,
+            0.4802650999990874,
+            0.5016366999989259,
+            0.4720076000012341
           ],
-          "mean": 0.4707902999987709,
-          "sd": 0.006469585045222824,
-          "variance": 4.18555306573708e-05,
-          "median": 0.4681818999997631
+          "mean": 0.4757981799994013,
+          "sd": 0.017006517388515534,
+          "variance": 0.0002892216336858812,
+          "median": 0.4720076000012341
         },
         "hybrid_bert_aoc": {
           "samples": [
-            1.0299309000001813,
-            1.0373940999998013,
-            1.1113499000020965,
-            1.015988600000128,
-            1.0250486000004457
+            1.0526929999978165,
+            1.0550998000035179,
+            1.0964217000000644,
+            0.9876937000008184,
+            1.226482699996268
           ],
-          "mean": 1.0439424200005305,
-          "sd": 0.03847519991671315,
-          "variance": 0.0014803410086310434,
-          "median": 1.0299309000001813
+          "mean": 1.083678179999697,
+          "sd": 0.08880505872001446,
+          "variance": 0.007886338454265217,
+          "median": 1.0550998000035179
         }
       }
     },
@@ -19102,42 +19463,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.02688010000201757,
-            0.023062000000209082,
-            0.02673320000030799,
-            0.025644700002885656,
-            0.031176600001344923
+            0.02532690000225557,
+            0.021247399999992922,
+            0.04161960000055842,
+            0.02086779999808641,
+            0.026168399999733083
           ],
-          "mean": 0.026699320001353045,
-          "sd": 0.0029335211603628325,
-          "variance": 8.6055463982965e-06,
-          "median": 0.02673320000030799
+          "mean": 0.027046020000125282,
+          "sd": 0.00848394396434696,
+          "variance": 7.197730519017923e-05,
+          "median": 0.02532690000225557
         },
         "baseline_bert": {
           "samples": [
-            0.8352301999984775,
-            0.8318407000006118,
-            0.8045265000000654,
-            0.8324055000011867,
-            0.8344729999989795
+            0.8183065999983228,
+            1.01513619999605,
+            0.9245819999996456,
+            0.7619966999991448,
+            0.9657702000040445
           ],
-          "mean": 0.8276951799998642,
-          "sd": 0.013027620214801732,
-          "variance": 0.00016971888846111072,
-          "median": 0.8324055000011867
+          "mean": 0.8971583399994415,
+          "sd": 0.10471948927880047,
+          "variance": 0.010966171434812806,
+          "median": 0.9245819999996456
         },
         "hybrid_bert_aoc": {
           "samples": [
-            1.636165500000061,
-            1.644407499999943,
-            1.6921776999988651,
-            1.6518179000013333,
-            1.729090200002247
+            1.7209287000005133,
+            2.326915400000871,
+            2.169014500002959,
+            1.4534739000009722,
+            1.5984338999987813
           ],
-          "mean": 1.6707317600004898,
-          "sd": 0.03908696380161145,
-          "variance": 0.001527790739228484,
-          "median": 1.6518179000013333
+          "mean": 1.8537532800008194,
+          "sd": 0.3762731605994924,
+          "variance": 0.1415814913875314,
+          "median": 1.7209287000005133
         }
       }
     },
@@ -19147,42 +19508,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.03853710000112187,
-            0.036440799998672446,
-            0.035315500001161126,
-            0.03860229999918374,
-            0.03838719999839668
+            0.03587289999995846,
+            0.051872600000933744,
+            0.034679700002016034,
+            0.033852100001240615,
+            0.03148450000298908
           ],
-          "mean": 0.037456579999707175,
-          "sd": 0.0014968536955306218,
-          "variance": 2.2405709858236797e-06,
-          "median": 0.03838719999839668
+          "mean": 0.03755236000142759,
+          "sd": 0.008164754804062455,
+          "variance": 6.666322101046094e-05,
+          "median": 0.034679700002016034
         },
         "baseline_bert": {
           "samples": [
-            1.1923745999993116,
-            1.17276949999723,
-            1.1707819999974163,
-            1.1461990999996488,
-            1.169808999999077
+            1.0881229999940842,
+            1.075061800002004,
+            1.038685199993779,
+            1.189620199998899,
+            1.2924773000049754
           ],
-          "mean": 1.1703868399985367,
-          "sd": 0.016391121646066084,
-          "variance": 0.0002686688688161361,
-          "median": 1.1707819999974163
+          "mean": 1.1367934999987483,
+          "sd": 0.1034806318862882,
+          "variance": 0.010708241175585486,
+          "median": 1.0881229999940842
         },
         "hybrid_bert_aoc": {
           "samples": [
-            2.2741057999992336,
-            2.298616399999446,
-            2.3511765000002924,
-            2.2887684000015724,
-            2.295736100000795
+            2.23507360000076,
+            2.1629446000006283,
+            2.6224562999996124,
+            2.0512195999981486,
+            2.090862899996864
           ],
-          "mean": 2.301680640000268,
-          "sd": 0.029247499989727983,
-          "variance": 0.0008554162556491383,
-          "median": 2.295736100000795
+          "mean": 2.232511399999203,
+          "sd": 0.2290382849371224,
+          "variance": 0.05245853596693846,
+          "median": 2.1629446000006283
         }
       }
     },
@@ -19192,42 +19553,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.047822399999859044,
-            0.04960159999973257,
-            0.05199549999815645,
-            0.04817729999922449,
-            0.048086200000398094
+            0.047333700000308454,
+            0.06928319999860832,
+            0.059745200000179466,
+            0.0445765999975265,
+            0.0452140000052168
           ],
-          "mean": 0.04913659999947413,
-          "sd": 0.001742143255463819,
-          "variance": 3.0350631225580734e-06,
-          "median": 0.04817729999922449
+          "mean": 0.05323054000036791,
+          "sd": 0.01088642504435214,
+          "variance": 0.00011851425024629749,
+          "median": 0.047333700000308454
         },
         "baseline_bert": {
           "samples": [
-            1.5577536999990116,
-            1.5287161000014748,
-            1.6276983000025211,
-            1.5966430000007676,
-            1.540114999999787
+            2.025570100006007,
+            1.5399716000029002,
+            1.548986400004651,
+            1.5094972000006237,
+            1.6398173999987193
           ],
-          "mean": 1.5701852200007125,
-          "sd": 0.04118924989543292,
-          "variance": 0.0016965543069484207,
-          "median": 1.5577536999990116
+          "mean": 1.6527685400025802,
+          "sd": 0.21399141004382966,
+          "variance": 0.04579232357254644,
+          "median": 1.548986400004651
         },
         "hybrid_bert_aoc": {
           "samples": [
-            2.935387900000933,
-            2.9267074999988836,
-            2.994400499999756,
-            3.0063236999994842,
-            2.962558999999601
+            3.2728151000046637,
+            3.3299881999992067,
+            3.7517674999980954,
+            3.270796999997401,
+            2.825689600002079
           ],
-          "mean": 2.9650757199997315,
-          "sd": 0.03507548794380283,
-          "variance": 0.0012302898544958576,
-          "median": 2.962558999999601
+          "mean": 3.290211480000289,
+          "sd": 0.32828199772371547,
+          "variance": 0.10776907002947353,
+          "median": 3.2728151000046637
         }
       }
     },
@@ -19237,42 +19598,42 @@
       "methods": {
         "baseline_tfidf": {
           "samples": [
-            0.07255060000170488,
-            0.07860059999802615,
-            0.07740560000092955,
-            0.07835589999740478,
-            0.07823360000111279
+            0.06896169999527046,
+            0.08093660000304226,
+            0.0735560000030091,
+            0.07413359999918612,
+            0.0813371999975061
           ],
-          "mean": 0.07702925999983563,
-          "sd": 0.002543597112703771,
-          "variance": 6.469886271754962e-06,
-          "median": 0.07823360000111279
+          "mean": 0.07578501999960281,
+          "sd": 0.00528249215109373,
+          "variance": 2.7904723326366863e-05,
+          "median": 0.07413359999918612
         },
         "baseline_bert": {
           "samples": [
-            2.3439072000001033,
-            2.316428599999199,
-            2.3064352000001236,
-            2.3008187000014004,
-            2.283655600000202
+            2.1272155000042403,
+            2.5676175999979023,
+            2.5082376999998814,
+            2.3289539000033983,
+            2.152561800001422
           ],
-          "mean": 2.3102490600002055,
-          "sd": 0.022258405352983835,
-          "variance": 0.0004954366088577395,
-          "median": 2.3064352000001236
+          "mean": 2.3369173000013688,
+          "sd": 0.20037372514624682,
+          "variance": 0.04014962972898367,
+          "median": 2.3289539000033983
         },
         "hybrid_bert_aoc": {
           "samples": [
-            4.3721587,
-            4.388636199997563,
-            4.325491600000532,
-            4.349514100002125,
-            4.333546199999546
+            4.0099918999985675,
+            4.734263300000748,
+            3.8830970999988494,
+            4.9129160000011325,
+            5.009945699996024
           ],
-          "mean": 4.353869359999953,
-          "sd": 0.026365363195356824,
-          "variance": 0.0006951323764230762,
-          "median": 4.349514100002125
+          "mean": 4.510042799999065,
+          "sd": 0.525736714208345,
+          "variance": 0.27639909266658697,
+          "median": 4.734263300000748
         }
       }
     }
@@ -19293,10 +19654,13 @@
     "server\\experiments\\data\\raw\\requirements_m.txt": "ef249c1253169fb855a2a34916b9d039149a97139a950c8be6ece7f28edf01a4",
     "server\\experiments\\data\\raw\\requirements_rent.txt": "5a40a64099e05c195581c57a7bddb685d5316eefb7799fff45134a44d0284c92",
     "server\\experiments\\data\\raw\\requirements_s.txt": "38f08449d2c19dd97a27be308c8078422637fe54c7136652a544cb37ee1d35df",
-    "server\\experiments\\research_audit.py": "0eca896ee5aa864c0bd631a66469681ef4a942970c71d8053c0a41838d1cd9a8",
-    "server\\experiments\\engine.py": "890aa840fa859a07d400dd80d575381d528e74ab59b1dbd5accab103471ca3c8",
-    "server\\logic\\structuring.py": "27849d515aba52a5b04c2585f6cd10c56baa4bff507186856d7bc03a39ab200d",
-    "server\\logic\\tracing.py": "0a4ac381e8eea5ec404968bf502e2f0c47b751d7ac979834a806730150342c3c"
+    "server\\experiments\\research_audit.py": "dca1fc42836bb8c26c61649056b4a709f5ca33135df6430d510ad0f170c74a30",
+    "server\\experiments\\engine.py": "289b2a817ebad2eafba1e46f095db3f8c4a554af6acc3fbcef0129aa36690428",
+    "server\\experiments\\datasets.py": "41065c4ab1d87cd76bf2c19d18169583be2a4af999b9b86d0b8f83f131d7a90d",
+    "server\\logic\\structuring.py": "52ff2b585195f8e13715204168d897e2284c387a1f5cd1d710bd465d535d2991",
+    "server\\logic\\tracing.py": "5b224ae38e7ffde530c8120bbe698798ee3906c3e09aaeba82d00551a90802c3",
+    "server\\logic\\core_tracing.py": "a36907271ee8140410943b960d3ed0ea3697fcb3c5db216d37ef1e5c2f4c3cc3",
+    "server\\logic\\importer.py": "37b2f601faa759dc23633e5b7412a78ca0a4bbd8615415cb531767d97ff04d69"
   },
-  "completed_utc": "2026-11-08T15:09:54.522666+00:00"
+  "completed_utc": "2026-11-18T20:39:12.307680+00:00"
 }
