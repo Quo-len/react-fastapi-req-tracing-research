@@ -11,7 +11,7 @@ import {
   LineChart,
   Line,
 } from "recharts";
-import { Info, CheckCircle2, AlertTriangle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 interface ResearchDashboardProps {
   tracingRuns: any[];
@@ -47,28 +47,15 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Ground truth banner */}
-      {!hasGroundTruth ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-900 text-sm flex items-start gap-3 shadow-sm">
-          <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={18} />
-          <div>
-            <div className="font-bold text-amber-950 mb-0.5">
-              Експертна розмітка (Ground Truth) для проєкту не зафіксована
-            </div>
-            <p className="text-xs text-amber-800 leading-relaxed">
-              Метрики точності (Precision, Recall, F1, FDR) позначені як <em>«не оцінено»</em>, оскільки в проєкті відсутні затверджені ручні еталонні зв'язки. Для активації наукового розрахунку метрик додайте верифіковані зв'язки вручну або імпортуйте калібрований бенчмарк.
-            </p>
-          </div>
-        </div>
-      ) : (
+      {hasGroundTruth && (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
               <CheckCircle2 className="text-emerald-600" size={20} />
-              Наукова оцінка точності (Ground Truth активний)
+              Метрики якості трасування
             </h3>
             <span className="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-              Метрики розраховано
+              Еталонне зіставлення
             </span>
           </div>
 
@@ -237,15 +224,6 @@ const ResearchDashboard: React.FC<ResearchDashboardProps> = ({
             </ResponsiveContainer>
           </div>
         </div>
-      </div>
-
-      <div className="bg-blue-900 text-white p-6 rounded-xl shadow-lg">
-        <h3 className="text-base font-bold mb-2 flex items-center gap-2">
-          <Info size={18} /> Науковий аналіз результатів
-        </h3>
-        <p className="text-blue-100 text-xs leading-relaxed">
-          На основі збережених результатів запусків трасування вимог аналізується компроміс між повнотою та точністю (Precision-Recall). Гібридні семантично-структурні моделі поєднують BERT та лінгвістичну типізацію (AOC/RAE), що дозволяє фільтрувати лексичний шум за рахунок міжкомпонентного бар'єра та узгодження дієслівно-іменникових компонентів.
-        </p>
       </div>
     </div>
   );

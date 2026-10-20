@@ -24,4 +24,9 @@ export const projectApi = {
     api.put(`/projects/${projectId}/requirements/${reqId}`, data),
   deleteRequirement: (projectId: string, reqId: string) =>
     api.delete(`/projects/${projectId}/requirements/${reqId}`),
+  loadPreset: (id: string, presetName: string = "dataset_m", replaceExisting: boolean = true) =>
+    api.post(`/projects/${id}/load-preset`, null, {
+      params: { preset_name: presetName, replace_existing: replaceExisting },
+    }),
+  getGroundTruth: (id: string) => api.get(`/projects/${id}/ground-truth`),
 };

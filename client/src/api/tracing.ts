@@ -34,12 +34,8 @@ export const tracingApi = {
     api.get(`/tracing/${projectId}/impact/${requirementId}`),
   simulateImpact: (projectId: string, data: any) =>
     api.post(`/tracing/${projectId}/impact/simulate`, data),
-  getAcademicReport: () =>
-    api.get(`/tracing/report/academic`),
   runBatchTracing: (projectId: string, threshold: number, alpha: number) =>
     api.post(`/tracing/${projectId}/batch-run`, null, {
       params: { threshold, alpha },
     }),
-  exportCsv: (projectId: string) =>
-    api.get(`/export/${projectId}/csv`, { responseType: "blob" }),
 };

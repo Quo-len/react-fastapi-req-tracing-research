@@ -1,5 +1,6 @@
 import React from "react";
 import { Zap, X, AlertCircle, ArrowRight, Layers, FileEdit } from "lucide-react";
+import { Card, Button, Badge } from "../ui";
 
 export interface CandidateBreakdown {
   id: string;
@@ -218,22 +219,17 @@ const SimulateImpactModal: React.FC<SimulateImpactModalProps> = ({
           </div>
 
           {/* Action button */}
-          <button
+          <Button
+            variant="primary"
+            size="lg"
             onClick={handleSimulate}
             disabled={isSimulating || !simulateText.trim() || (simulateMode === "modify" && !targetReqId)}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 text-white py-3 rounded-lg font-bold text-sm transition-all shadow hover:shadow-md flex items-center justify-center gap-2"
+            isLoading={isSimulating}
+            className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+            icon={<Zap size={16} />}
           >
-            {isSimulating ? (
-              <span>Виконується спрямований гібридний розрахунок...</span>
-            ) : (
-              <>
-                <Zap size={16} />
-                <span>
-                  {simulateMode === "modify" ? "Розрахувати вплив модифікації" : "Розрахувати вплив нової вимоги"}
-                </span>
-              </>
-            )}
-          </button>
+            {simulateMode === "modify" ? "Розрахувати вплив модифікації" : "Розрахувати вплив нової вимоги"}
+          </Button>
 
           {/* Results Display */}
           {simulateResult && (
@@ -241,9 +237,9 @@ const SimulateImpactModal: React.FC<SimulateImpactModalProps> = ({
               <div className="flex justify-between items-center">
                 <h3 className="text-base font-bold text-purple-950 flex items-center gap-2">
                   <span>Результати аналізу впливу</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-purple-200 text-purple-900 uppercase">
+                  <Badge variant="purple" pill className="uppercase">
                     {simulateResult.mode === "modify" ? "Модифікація" : "Додавання"}
-                  </span>
+                  </Badge>
                 </h3>
                 <span className="text-xs text-gray-500">
                   Поріг: {threshold}, Alpha: {alpha}
@@ -252,18 +248,18 @@ const SimulateImpactModal: React.FC<SimulateImpactModalProps> = ({
 
               {/* KPI Cards */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-white p-3 rounded-lg shadow-sm border border-purple-100 text-center">
+                <Card padding="sm" className="border-purple-100 text-center">
                   <div className="text-2xl font-black text-purple-700">{simulateResult.affected_count}</div>
                   <div className="text-[11px] font-bold text-gray-500 uppercase mt-0.5">Потенційно зачеплені</div>
-                </div>
-                <div className="bg-white p-3 rounded-lg shadow-sm border border-purple-100 text-center">
+                </Card>
+                <Card padding="sm" className="border-purple-100 text-center">
                   <div className="text-2xl font-black text-emerald-600">{simulateResult.reduction_percentage}%</div>
                   <div className="text-[11px] font-bold text-gray-500 uppercase mt-0.5">Скорочення простору (SSR)</div>
-                </div>
-                <div className="bg-white p-3 rounded-lg shadow-sm border border-purple-100 text-center">
+                </Card>
+                <Card padding="sm" className="border-purple-100 text-center">
                   <div className="text-2xl font-black text-blue-700">{simulateResult.total_requirements}</div>
                   <div className="text-[11px] font-bold text-gray-500 uppercase mt-0.5">Вимог у базі проєкту</div>
-                </div>
+                </Card>
               </div>
 
               {/* Candidates Breakdown */}

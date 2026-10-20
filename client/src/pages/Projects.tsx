@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { projectApi } from "../api/api";
-import { Trash2, Edit2 } from "lucide-react";
+import { Trash2, Edit2, ArrowRight } from "lucide-react";
 import { usePageMetadata } from "../hooks/usePageMetadata";
+import { Card, Button, Input, Textarea } from "../components/ui";
 
 const Projects: React.FC = () => {
   usePageMetadata({
@@ -77,49 +78,45 @@ const Projects: React.FC = () => {
           <h2 className="text-xl font-bold mb-4 text-gray-800">
             {editingId ? "Edit project" : "Create new project"}
           </h2>
-          <form
-            onSubmit={handleCreateOrUpdate}
-            className="bg-white p-6 rounded-lg shadow-sm border border-gray-100"
-          >
-            <div className="mb-4">
-              <label className="block mb-1 text-sm font-medium text-gray-700">
-                Project Name
-              </label>
-              <input
-                className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-            <div className="mb-4">
-              <label className="block mb-1 text-sm font-medium text-gray-700">
-                Description
-              </label>
-              <textarea
-                className="w-full border p-2 rounded h-24 focus:ring-2 focus:ring-blue-500 outline-none"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2">
-              <button className="flex-1 bg-blue-600 text-white p-2 rounded font-bold hover:bg-blue-700 transition">
-                {editingId ? "Update" : "Create"}
-              </button>
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(null);
-                    setName("");
-                    setDescription("");
-                  }}
-                  className="bg-gray-100 text-gray-600 p-2 rounded font-bold hover:bg-gray-200"
-                >
-                  Cancel
-                </button>
-              )}
-            </div>
+          <form onSubmit={handleCreateOrUpdate}>
+            <Card padding="md">
+              <div className="mb-4">
+                <Input
+                  label="Project Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  placeholder="Введіть назву проєкту"
+                />
+              </div>
+              <div className="mb-4">
+                <Textarea
+                  label="Description"
+                  className="h-24"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Опис проєкту (опціонально)"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" variant="primary" className="flex-1">
+                  {editingId ? "Update" : "Create"}
+                </Button>
+                {editingId && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setEditingId(null);
+                      setName("");
+                      setDescription("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </Card>
           </form>
         </div>
 
@@ -129,21 +126,22 @@ const Projects: React.FC = () => {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {projects.map((p) => (
-              <div
+              <Card
                 key={p._id}
-                className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between group relative"
+                hoverable
+                className="flex flex-col justify-between group relative"
               >
                 <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => startEdit(p)}
-                    className="p-1 text-gray-400 hover:text-blue-600 transition"
+                    className="p-1 text-gray-400 hover:text-blue-600 transition cursor-pointer"
                     title="Edit"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(p._id)}
-                    className="p-1 text-gray-400 hover:text-red-600 transition"
+                    className="p-1 text-gray-400 hover:text-red-600 transition cursor-pointer"
                     title="Delete"
                   >
                     <Trash2 size={16} />
@@ -159,11 +157,11 @@ const Projects: React.FC = () => {
                 </div>
                 <Link
                   to={`/projects/${p._id}`}
-                  className="text-blue-600 font-bold hover:text-blue-800 transition flex items-center gap-1"
+                  className="text-blue-600 font-bold hover:text-blue-800 transition flex items-center gap-1 text-sm"
                 >
-                  View details &rarr;
+                  View details <ArrowRight size={14} />
                 </Link>
-              </div>
+              </Card>
             ))}
             {projects.length === 0 && (
               <div className="col-span-2 py-20 text-center bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
