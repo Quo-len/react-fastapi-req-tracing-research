@@ -43,6 +43,7 @@ from services.cache import (
     DATASET_META,
     DATA_DIR,
     METHOD_MAP,
+    is_matrix_cached,
 )
 from services.jobs import create_job, get_job, BackgroundJob
 from logic.core_tracing import normalize_pair, evaluate_impact_directional
@@ -56,9 +57,10 @@ router = APIRouter(prefix="", tags=["lab"])
 
 @router.get("/health", response_model=HealthResponse)
 async def get_health():
+    from logic import core_tracing
     return HealthResponse(
         status="ok",
-        model_loaded=True,
+        model_loaded=core_tracing._SHARED_BERT_MODEL is not None,
         model_name="paraphrase-multilingual-MiniLM-L12-v2"
     )
 
@@ -178,7 +180,10 @@ def calibrate_method_threshold(matrix: np.ndarray, req_ids: List[str], gt_pairs:
 
 @router.post("/lab/run", response_model=LabRunResponse)
 async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(get_db)):
+    started = time.perf_counter()
     reqs, gt_pairs = load_dataset_bundle(payload.dataset, payload.mode)
+    if DATASET_META[payload.dataset]["is_benchmark_only"]:
+        raise HTTPException(status_code=422, detail="Набір L призначений лише для вимірювання швидкодії.")
     req_ids = [r.id for r in reqs]
 
     results: List[MethodRunResult] = []
@@ -188,7 +193,9 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
     import uuid
     run_batch_id = str(uuid.uuid4())
 
-    for method in payload.methods:
+    candidate_method = "hybrid" if "hybrid" in payload.methods else payload.methods[0]
+    for method in dict.fromkeys(payload.methods):
+        cache_hit = is_matrix_cached(payload.dataset, payload.mode, method, payload.alpha)
         matrix, runtime_ms = get_similarity_matrix(payload.dataset, payload.mode, method, payload.alpha)
 
         if payload.tau_mode == "calibrated" and gt_pairs:
@@ -214,7 +221,8 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
             f1=round(f1, 3),
             fdr=round(fdr, 3),
             runtime_ms=round(runtime_ms, 1),
-            n_links=len(links)
+            n_links=len(links),
+            cache_hit=cache_hit,
         )
         results.append(res)
 
@@ -241,9 +249,9 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         db.add(db_run)
 
         # Use the first or hybrid method for links view and matrix visualization
-        if method == "hybrid" or not all_links:
+        if method == candidate_method:
             all_links = links
-            if primary_matrix is None and len(req_ids) <= 60:
+            if len(req_ids) <= 60:
                 primary_matrix = {
                     "labels": req_ids,
                     "scores": np.round(matrix, 3).tolist()
@@ -258,7 +266,9 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         tau_mode=payload.tau_mode,
         results=results,
         links=all_links,
-        matrix=primary_matrix
+        matrix=primary_matrix,
+        candidate_method=candidate_method,
+        runtime_ms=(time.perf_counter() - started) * 1000,
     )
 
 @router.get("/lab/calibrate", response_model=CalibrateResponse)
@@ -494,7 +504,7 @@ async def list_impact_scenarios():
 async def run_impact_analysis(payload: ImpactRunRequest):
     started = time.perf_counter()
     reqs, _ = load_dataset_bundle(payload.dataset, payload.mode)
-    if not payload.text.strip() or not payload.methods:
+    if not payload.text.strip() or not payload.component.strip() or not payload.methods:
         raise HTTPException(status_code=422, detail="Text and at least one method are required")
     if any(m not in {"tfidf", "bert", "aoc", "hybrid"} for m in payload.methods):
         raise HTTPException(status_code=422, detail="Unsupported impact method")

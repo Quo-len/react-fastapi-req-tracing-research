@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export interface SliderProps {
   label: string;
   value: number;
   onChange: (val: number) => void;
+  onValidityChange?: (valid: boolean) => void;
   min: number;
   max: number;
   step?: number;
@@ -16,6 +17,7 @@ export function Slider({
   label,
   value,
   onChange,
+  onValidityChange,
   min,
   max,
   step = 0.01,
@@ -26,32 +28,40 @@ export function Slider({
   const [localText, setLocalText] = useState(value.toFixed(2));
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const [previousValue, setPreviousValue] = useState(value);
+  if (value !== previousValue) {
+    setPreviousValue(value);
     setLocalText(value.toFixed(2));
     setError(null);
-  }, [value]);
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     setLocalText(raw);
 
-    const parsed = parseFloat(raw);
-    if (isNaN(parsed)) {
+    const parsed = raw.trim() ? Number(raw) : NaN;
+    if (!Number.isFinite(parsed)) {
       setError("Введіть число");
+      onValidityChange?.(false);
       return;
     }
 
     if (parsed < min || parsed > max) {
       setError(`Діапазон від ${min.toFixed(2)} до ${max.toFixed(2)}`);
+      onValidityChange?.(false);
       return;
     }
 
     setError(null);
+    onValidityChange?.(true);
     onChange(parsed);
   };
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
+    setLocalText(val.toFixed(2));
+    setError(null);
+    onValidityChange?.(true);
     onChange(val);
   };
 

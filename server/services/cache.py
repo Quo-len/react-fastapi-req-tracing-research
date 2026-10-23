@@ -162,7 +162,7 @@ def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float 
         return _matrix_cache[cache_key], _matrix_runtime_cache[cache_key]
 
     reqs, _ = load_dataset_bundle(dataset_id, mode)
-    bert_model = get_bert_model()
+    bert_model = None if std_method == "baseline_tfidf" else get_bert_model()
 
     start_time = time.perf_counter()
     matrix = compute_pairwise_matrix(reqs, method=std_method, alpha=alpha, model=bert_model)
@@ -171,6 +171,11 @@ def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float 
     _matrix_cache[cache_key] = matrix
     _matrix_runtime_cache[cache_key] = calc_time_ms
     return matrix, calc_time_ms
+
+def is_matrix_cached(dataset_id: str, mode: str, method: str, alpha: float) -> bool:
+    std_method = METHOD_MAP.get(method.lower(), method.lower())
+    alpha_key = round(alpha, 2) if std_method == "hybrid_bert_aoc" else 0.0
+    return (dataset_id, mode, std_method, alpha_key) in _matrix_cache
 
 def invalidate_dataset_cache(dataset_id: str, mode: Optional[str] = None):
     """Invalidates matrix caches when requirement fields are patched."""

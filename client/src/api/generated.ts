@@ -1118,7 +1118,7 @@ export interface components {
              *       "hybrid"
              *     ]
              */
-            methods: string[];
+            methods: ("tfidf" | "bert" | "aoc" | "rae" | "hybrid")[];
             /**
              * Alpha
              * @default 0.6
@@ -1132,8 +1132,9 @@ export interface components {
             /**
              * Tau Mode
              * @default manual
+             * @enum {string}
              */
-            tau_mode: string;
+            tau_mode: "manual" | "calibrated";
         };
         /** LabRunResponse */
         LabRunResponse: {
@@ -1153,6 +1154,16 @@ export interface components {
             matrix?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Candidate Method
+             * @default hybrid
+             */
+            candidate_method: string;
+            /**
+             * Runtime Ms
+             * @default 0
+             */
+            runtime_ms: number;
         };
         /** LinkCreate */
         LinkCreate: {
@@ -1232,6 +1243,11 @@ export interface components {
             runtime_ms: number;
             /** N Links */
             n_links: number;
+            /**
+             * Cache Hit
+             * @default false
+             */
+            cache_hit: boolean;
         };
         /** ProjectCreate */
         ProjectCreate: {

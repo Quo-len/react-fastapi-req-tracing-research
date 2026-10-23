@@ -29,6 +29,7 @@ export function useJob<T>(scope: string, start: (params: T) => Promise<JobRespon
   const active = useQuery<JobResponse | null>({ queryKey: activeKey, queryFn: () => Promise.resolve(null), enabled: false, initialData: null, gcTime: 86400000 });
   const mutation = useMutation({
     mutationFn: start,
+    onMutate: () => { client.setQueryData(activeKey, null); },
     onSuccess: job => { client.setQueryData(activeKey, job); client.setQueryData(["job", job.id], job); },
     onError: error => showToast(error.message, "error"),
   });

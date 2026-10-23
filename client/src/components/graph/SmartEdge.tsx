@@ -87,7 +87,7 @@ const SmartEdge = ({
   const targetNode = useStore(
     useCallback((store) => store.nodeInternals.get(target), [target]),
   );
-  const { onEdgeDelete, onEdgeAccept } = data || {};
+  const { onEdgeDelete, onEdgeAccept, onEdgeSelect } = data || {};
 
   if (!sourceNode || !targetNode) {
     return null;
@@ -149,9 +149,9 @@ const SmartEdge = ({
         >
           {label && (
             <div className="flex flex-col items-center">
-              <div className="bg-white/90 px-1.5 py-0.5 rounded border border-blue-100 text-[10px] font-bold text-blue-700 shadow-sm backdrop-blur-sm">
+              <button type="button" disabled={!onEdgeSelect} onClick={() => onEdgeSelect?.(id)} aria-label={`Відкрити пару ${source} та ${target}`} className="bg-white/90 px-1.5 py-0.5 rounded border border-blue-100 text-sm font-bold text-blue-700 shadow-sm backdrop-blur-sm">
                 {label}
-              </div>
+              </button>
               {sourceLabel && (
                 <div
                   className="text-[8px] font-black uppercase px-1 rounded mt-0.5 shadow-sm"
@@ -171,7 +171,7 @@ const SmartEdge = ({
               )}
             </div>
           )}
-          {isPreview && (
+          {isPreview && onEdgeAccept && (
             <button
               className="w-5 h-5 bg-white border border-gray-200 rounded-full flex items-center justify-center text-green-600 shadow-sm hover:bg-green-50 hover:border-green-200 transition-all cursor-pointer group"
               onClick={(event) => {
@@ -187,7 +187,7 @@ const SmartEdge = ({
               />
             </button>
           )}
-          <button
+          {onEdgeDelete && <button
             className="w-5 h-5 bg-white border border-gray-200 rounded-full flex items-center justify-center text-red-500 shadow-sm hover:bg-red-50 hover:border-red-200 transition-all cursor-pointer group"
             onClick={(event) => {
               event.stopPropagation();
@@ -202,7 +202,7 @@ const SmartEdge = ({
               strokeWidth={3}
               className="group-hover:scale-110 transition-transform"
             />
-          </button>
+          </button>}
         </div>
       </EdgeLabelRenderer>
     </>

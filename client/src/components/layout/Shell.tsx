@@ -1,4 +1,4 @@
-import { useSearchParams, NavLink, Outlet } from "react-router-dom";
+import { useSearchParams, NavLink, Outlet, Navigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Database,
@@ -16,6 +16,7 @@ import { apiClient } from "../../api/client";
 
 export function Shell() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
 
   const dataset = searchParams.get("dataset") || "M";
   const mode = searchParams.get("mode") || "prepared";
@@ -28,12 +29,19 @@ export function Shell() {
   });
 
   // 2. Datasets Metadata
-  const { data: datasets = [] } = useQuery({
+  const { data: datasets = [], isPending, isError, refetch } = useQuery({
     queryKey: ["datasets"],
     queryFn: () => apiClient.getDatasets(),
   });
 
   const activeDatasetMeta = datasets.find((d) => d.id === dataset);
+  if (datasets.length && (!activeDatasetMeta || !activeDatasetMeta.modes.includes(mode))) {
+    const meta = activeDatasetMeta || datasets.find(d => d.id === "M") || datasets[0];
+    const normalized = new URLSearchParams(searchParams);
+    normalized.set("dataset", meta.id);
+    normalized.set("mode", meta.modes.includes(mode) ? mode : meta.modes[0]);
+    return <Navigate to={`${location.pathname}?${normalized}`} replace />;
+  }
 
   const handleDatasetChange = (newDs: string) => {
     const targetMeta = datasets.find((d) => d.id === newDs);
@@ -42,6 +50,7 @@ export function Shell() {
       newMode = targetMeta.modes[0];
     }
     const nextParams = new URLSearchParams(searchParams);
+    ["target", "text", "component"].forEach(key => nextParams.delete(key));
     nextParams.set("dataset", newDs);
     nextParams.set("mode", newMode);
     setSearchParams(nextParams);
@@ -55,7 +64,7 @@ export function Shell() {
 
   const navItems = [
     { to: "/data", label: "Набори", icon: <Database size={16} /> },
-    { to: "/lab", label: "Експеримент", icon: <FlaskConical size={16} /> },
+    { to: "/lab", label: "Трасування", icon: <FlaskConical size={16} /> },
     { to: "/sweep", label: "Параметри", icon: <Sliders size={16} /> },
     { to: "/transfer", label: "Перенесення", icon: <Share2 size={16} /> },
     { to: "/impact", label: "Зміни вимог", icon: <GitPullRequest size={16} /> },
@@ -63,7 +72,7 @@ export function Shell() {
     { to: "/runs", label: "Журнал", icon: <History size={16} /> },
   ];
 
-  const currentSearch = searchParams.toString() ? `?${searchParams.toString()}` : "";
+  const currentSearch = `?${new URLSearchParams({ dataset, mode })}`;
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col font-sans">
@@ -142,7 +151,7 @@ export function Shell() {
           ) : (
             <span className="flex items-center gap-1.5 text-[var(--warn)] font-medium">
               <AlertTriangle size={14} className="animate-spin" />
-              Модель завантажується
+              {health ? "Модель ще не готова" : "Перевірка API…"}
             </span>
           )}
         </div>
@@ -174,7 +183,11 @@ export function Shell() {
 
         {/* Main Workspace Area (Max 1280px) */}
         <main className="flex-1 p-6 max-w-[1280px] w-full min-w-0">
-          <Outlet />
+          <nav aria-label="Демонстрація" className="flex flex-wrap gap-4 mb-5 border-b border-[var(--line)] pb-3 text-sm">
+            <span className="font-semibold">Демонстрація:</span>
+            {[["/data", "1. Вимоги й AOC / RAE"], ["/lab", "2. Кандидатні зв’язки"], ["/impact", "3. Зміна та вплив"], ["/runs", "4. Підсумок і журнал"]].map(([path, label]) => <NavLink key={path} to={`${path}${currentSearch}`} className={({ isActive }) => isActive ? "text-[var(--accent)] font-semibold underline" : "text-[var(--muted)] hover:underline"}>{label}</NavLink>)}
+          </nav>
+          {isPending ? <p role="status">Завантаження наборів…</p> : isError ? <div role="alert">API недоступний. <button onClick={() => void refetch()} className="underline">Повторити</button></div> : <Outlet key={`${dataset}:${mode}`} />}
         </main>
       </div>
     </div>

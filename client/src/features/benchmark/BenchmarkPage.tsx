@@ -8,7 +8,7 @@ const methods = ["tfidf", "bert", "hybrid"];
 const sizes = [20, 60, 100, 150, 200, 300];
 export function BenchmarkPage() {
   const [repeats, setRepeats] = useState(5);
-  const task = useJob("benchmark", apiClient.startBenchmark);
+  const task = useJob(`benchmark:${repeats}`, apiClient.startBenchmark);
   const result = task.job?.status === "completed" && task.job.result && "table" in task.job.result ? task.job.result : null;
   const chart = result?.table.map(row => ({ n: row.n, ...Object.fromEntries(methods.map(m => [m, row.stats[m] ? row.stats[m].mean_ms / 1000 : null])) })) || [];
   return <div className="space-y-5">

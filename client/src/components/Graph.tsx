@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useMemo } from "react";
+import React, { useCallback, useState, useMemo } from "react";
 import ReactFlow, {
   Background,
   Controls,
@@ -28,6 +28,8 @@ interface GraphProps {
   onConnect?: (connection: Connection) => void;
   onEdgeDelete?: (edgeId: string) => void;
   onEdgeAccept?: (edgeId: string) => void;
+  readOnly?: boolean;
+  onEdgeSelect?: (edgeId: string) => void;
 }
 
 const Flow: React.FC<GraphProps> = ({
@@ -36,74 +38,17 @@ const Flow: React.FC<GraphProps> = ({
   onConnect: parentOnConnect,
   onEdgeDelete,
   onEdgeAccept,
+  readOnly = false,
+  onEdgeSelect,
 }) => {
   const { fitView } = useReactFlow();
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges.map(e => ({ ...e, type: "smart", data: { ...e.data, onEdgeDelete, onEdgeAccept, onEdgeSelect } })));
   const [hoveredNodeText, setHoveredNodeText] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
 
   const nodeTypes = useMemo(() => ({ traceable: TraceableNode }), []);
   const edgeTypes = useMemo(() => ({ smart: SmartEdge }), []);
-
-  useEffect(() => {
-    if (initialNodes.length > 0) {
-      const formattedNodes = initialNodes.map((n) => ({
-        ...n,
-        type: "traceable",
-        style: { ...n.style, opacity: isInitialized ? 1 : 0 },
-      }));
-
-      const formattedEdges = initialEdges.map((e) => ({
-        ...e,
-        type: "smart",
-        data: { ...e.data, onEdgeDelete, onEdgeAccept },
-      }));
-
-      const currentIds = nodes
-        .map((n) => n.id)
-        .sort()
-        .join(",");
-      const initialIds = initialNodes
-        .map((n) => n.id)
-        .sort()
-        .join(",");
-
-      if (currentIds !== initialIds) {
-        setNodes(
-          formattedNodes.map((n) => ({
-            ...n,
-            style: { ...n.style, opacity: 0 },
-          })),
-        );
-        setIsInitialized(false);
-      } else {
-        setNodes((nds) =>
-          nds.map((nd) => {
-            const init = formattedNodes.find((inf) => inf.id === nd.id);
-            return init ? { ...nd, data: init.data } : nd;
-          }),
-        );
-      }
-      setEdges(formattedEdges);
-    }
-  }, [initialNodes, initialEdges, onEdgeDelete, onEdgeAccept, isInitialized]);
-
-  useEffect(() => {
-    const allMeasured =
-      nodes.length > 0 && nodes.every((n) => n.width && n.height);
-    if (allMeasured && !isInitialized) {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getDagreLayout(
-        nodes.map((n) => ({ ...n, style: { ...n.style, opacity: 1 } })),
-        edges,
-      );
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
-      setIsInitialized(true);
-      setTimeout(() => fitView({ duration: 800 }), 100);
-    }
-  }, [nodes, edges, isInitialized, setNodes, setEdges, fitView]);
 
   const onLayout = useCallback(
     (type: "TB" | "LR" | "FORCE") => {
@@ -145,7 +90,7 @@ const Flow: React.FC<GraphProps> = ({
         ),
       );
     },
-    [setEdges, parentOnConnect, onEdgeDelete, edges],
+    [setEdges, parentOnConnect, onEdgeDelete, onEdgeAccept, edges],
   );
 
   const onNodeMouseEnter = useCallback(
@@ -171,7 +116,10 @@ const Flow: React.FC<GraphProps> = ({
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
+        onConnect={readOnly ? undefined : onConnect}
+        nodesConnectable={!readOnly}
+        deleteKeyCode={readOnly ? null : "Backspace"}
+        onEdgeClick={(_, edge) => onEdgeSelect?.(edge.id)}
         onNodeMouseEnter={onNodeMouseEnter}
         onNodeMouseMove={onNodeMouseMove}
         onNodeMouseLeave={onNodeMouseLeave}
@@ -189,7 +137,7 @@ const Flow: React.FC<GraphProps> = ({
         connectionMode={ConnectionMode.Loose}
       >
         <Background />
-        <Controls />
+        <Controls showInteractive={!readOnly} />
         <MiniMap />
         <Panel
           position="top-right"
@@ -199,25 +147,25 @@ const Flow: React.FC<GraphProps> = ({
             onClick={() => onLayout("TB")}
             className="bg-white p-2 rounded border border-gray-200 shadow-sm hover:bg-gray-100 flex items-center gap-1 text-[10px] font-bold uppercase tracking-tight transition-all"
           >
-            <Layout size={12} className="rotate-180" /> Vertical
+            <Layout size={12} className="rotate-180" /> Вертикально
           </button>
           <button
             onClick={() => onLayout("LR")}
             className="bg-white p-2 rounded border border-gray-200 shadow-sm hover:bg-gray-100 flex items-center gap-1 text-[10px] font-bold uppercase tracking-tight transition-all"
           >
-            <Layout size={12} className="-rotate-90" /> Horizontal
+            <Layout size={12} className="-rotate-90" /> Горизонтально
           </button>
           <button
             onClick={() => onLayout("FORCE")}
             className="bg-blue-600 text-white p-2 rounded border border-blue-700 shadow-sm hover:bg-blue-700 flex items-center gap-1 text-[10px] font-bold uppercase tracking-tight transition-all"
           >
-            <Cpu size={12} /> Balanced
+            <Cpu size={12} /> Збалансовано
           </button>
           <button
             onClick={() => fitView({ duration: 800 })}
             className="bg-gray-800 text-white p-2 rounded border border-gray-900 shadow-sm hover:bg-black flex items-center gap-1 text-[10px] font-bold uppercase tracking-tight transition-all"
           >
-            <Maximize size={12} /> Center
+            <Maximize size={12} /> Умістити
           </button>
         </Panel>
       </ReactFlow>
@@ -231,7 +179,7 @@ const Flow: React.FC<GraphProps> = ({
           }}
         >
           <div className="font-bold text-blue-400 mb-1 flex items-center gap-1">
-            <MousePointer2 size={10} /> Requirement content:
+            <MousePointer2 size={10} /> Зміст вимоги:
           </div>
           {hoveredNodeText}
         </div>
@@ -241,11 +189,22 @@ const Flow: React.FC<GraphProps> = ({
 };
 
 const Graph: React.FC<GraphProps> = (props) => {
+  const layout = useMemo(() => {
+    const focus = props.nodes.find(n => n.data.focused);
+    if (focus) {
+      const neighbors = props.nodes.filter(n => n.id !== focus.id);
+      return { nodes: props.nodes.map(n => {
+        const angle = 2 * Math.PI * neighbors.findIndex(other => other.id === n.id) / Math.max(1, neighbors.length);
+        return { ...n, type: "traceable", position: n.id === focus.id ? { x: 350, y: 170 } : { x: 350 + 290 * Math.cos(angle), y: 170 + 135 * Math.sin(angle) } };
+      }), edges: props.edges };
+    }
+    return getDagreLayout(props.nodes.map(n => ({ ...n, type: "traceable" })), props.edges.map(e => ({ ...e })));
+  }, [props.nodes, props.edges]);
   return (
     <div
       style={{
         width: "100%",
-        height: "600px",
+        height: "420px",
         border: "1px solid #e5e7eb",
         borderRadius: "12px",
         overflow: "hidden",
@@ -253,7 +212,7 @@ const Graph: React.FC<GraphProps> = (props) => {
       }}
     >
       <ReactFlowProvider>
-        <Flow {...props} />
+        <Flow key={JSON.stringify([props.nodes, props.edges])} {...props} nodes={layout.nodes} edges={layout.edges} />
       </ReactFlowProvider>
     </div>
   );

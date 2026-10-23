@@ -16,7 +16,7 @@ export function SweepPage() {
   const chart = result?.taus.map(tau => ({ tau, ...Object.fromEntries(result.alphas.map(alpha => [`a${alpha}`, cells.find(c => c.alpha === alpha && c.tau === tau)?.f1])) })) || [];
   return <div className="space-y-5">
     <Panel title="Параметричний пошук" subtitle={`${dataset} · ${mode} · Гібрид SBERT + AOC`}>
-      <p className="text-sm text-[var(--muted)] mb-4">Сітка α: 0–1 із кроком 0,20; τ: 0,10–0,90 із кроком 0,05. Поріг 0,42 не належить цій сітці. Максимум визначається за поточними даними.</p>
+      <p className="text-sm text-[var(--muted)] mb-4">Сітка α: 0–1 із кроком 0,20; τ: 0,10–0,90 із кроком 0,05. Поріг 0,42 не належить цій сітці. Максимум визначається за поточними даними. Це калібрування на цьому самому наборі, а не незалежна перевірка.</p>
       <Button isLoading={task.busy} disabled={!meta || meta.is_benchmark_only || task.busy} onClick={() => task.mutation.mutate({ dataset, mode, alphas, taus })}>Запустити параметричний пошук</Button>
       {meta?.is_benchmark_only && <p className="mt-3 text-sm">Набір L призначений для замірів швидкодії та не має еталонної розмітки.</p>}
     </Panel>

@@ -1,4 +1,4 @@
-from typing import List, Dict, Optional, Any
+from typing import List, Dict, Optional, Any, Literal
 from pydantic import BaseModel, Field
 
 class HealthResponse(BaseModel):
@@ -60,14 +60,15 @@ class MethodRunResult(BaseModel):
     fdr: float
     runtime_ms: float
     n_links: int
+    cache_hit: bool = False
 
 class LabRunRequest(BaseModel):
     dataset: str = "M"
     mode: str = "prepared"
-    methods: List[str] = ["tfidf", "bert", "aoc", "rae", "hybrid"]
-    alpha: float = 0.60
-    tau: float = 0.42
-    tau_mode: str = "manual"  # 'manual' | 'calibrated'
+    methods: List[Literal["tfidf", "bert", "aoc", "rae", "hybrid"]] = Field(default=["tfidf", "bert", "aoc", "rae", "hybrid"], min_length=1)
+    alpha: float = Field(default=0.60, ge=0, le=1)
+    tau: float = Field(default=0.42, ge=0, le=1)
+    tau_mode: Literal["manual", "calibrated"] = "manual"
 
 class LabRunResponse(BaseModel):
     run_id: str
@@ -77,6 +78,8 @@ class LabRunResponse(BaseModel):
     results: List[MethodRunResult]
     links: List[TraceLinkOut]
     matrix: Optional[Dict[str, Any]] = None
+    candidate_method: str = "hybrid"
+    runtime_ms: float = 0.0
 
 class CalibrateCurvePoint(BaseModel):
     tau: float
@@ -157,8 +160,8 @@ class ImpactRunRequest(BaseModel):
     dataset: str = "M"
     mode: str = "prepared"
     methods: List[str] = ["bert", "hybrid"]
-    alpha: float = 0.60
-    tau: float = 0.42
+    alpha: float = Field(default=0.60, ge=0, le=1)
+    tau: float = Field(default=0.42, ge=0, le=1)
     aoc: Optional[AOCFields] = None
     guard_link_enabled: bool = True
     guard_link_threshold: float = Field(default=0.0, ge=0.0, le=1.0)

@@ -1,5 +1,6 @@
 ﻿const { chromium } = require(process.argv[2] || "playwright");
 const assert = require('node:assert/strict');
+const base = process.env.RESEARCH_BASE_URL || 'http://127.0.0.1:5175';
 (async () => {
  const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -26,16 +27,16 @@ const assert = require('node:assert/strict');
    await route.fulfill({json:data});
  });
  for(const [path,button,title] of [['sweep','Запустити параметричний пошук','Сітка F1-міри'],['transfer','Запустити оцінювання перенесення','Якість прямого перенесення'],['benchmark','Запустити тест продуктивності','Детальні заміри']]) {
-   await page.goto(`http://127.0.0.1:5175/${path}?dataset=M&mode=prepared`);
+   await page.goto(`${base}/${path}?dataset=M&mode=prepared`);
    await page.getByRole('button',{name:button,exact:true}).click();
    await page.getByText(title,{exact:true}).waitFor();
    assert(polls>=2);
  }
- await page.goto('http://127.0.0.1:5175/impact?dataset=M&mode=prepared');
+ await page.goto(`${base}/impact?dataset=M&mode=prepared`);
  await page.locator('#impact-scenario').selectOption('scenario-new-01');
  await page.getByRole('button',{name:'Розрахувати вектор впливу'}).click();
  await page.getByText('Candidate text',{exact:false}).waitFor();
- await page.goto('http://127.0.0.1:5175/runs');
+ await page.goto(`${base}/runs`);
  await page.getByRole('button',{name:'Переглянути запуск run-123456',exact:true}).click();
  await page.getByText('test-model',{exact:true}).waitFor();
  await page.keyboard.press('Escape');
@@ -47,7 +48,7 @@ const assert = require('node:assert/strict');
    await route.fulfill({json:{id:'failed-job',type:'sweep',status:'failed',progress:0,error:'Контрольована помилка розрахунку'}});
  });
  await page.route('**/jobs/failed-job', route => route.fulfill({json:{id:'failed-job',type:'sweep',status:'failed',progress:0,error:'Контрольована помилка розрахунку'}}));
- await page.goto('http://127.0.0.1:5175/sweep?dataset=M&mode=prepared');
+ await page.goto(`${base}/sweep?dataset=M&mode=prepared`);
  await page.getByRole('button',{name:'Запустити параметричний пошук',exact:true}).click();
  await page.getByText('Контрольована помилка розрахунку',{exact:true}).first().waitFor();
  assert.equal(await page.getByRole('button',{name:'Запустити параметричний пошук',exact:true}).isEnabled(),true);

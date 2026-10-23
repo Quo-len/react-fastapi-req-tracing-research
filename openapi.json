@@ -614,6 +614,25 @@
         }
       }
     },
+    "/runs/export": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Export Runs Csv",
+        "operationId": "export_runs_csv_runs_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/runs/{run_id}": {
       "get": {
         "tags": [
@@ -688,25 +707,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/runs/export": {
-      "get": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Export Runs Csv",
-        "operationId": "export_runs_csv_runs_export_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
               }
             }
           }
@@ -2221,6 +2221,27 @@
   },
   "components": {
     "schemas": {
+      "AOCFields": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "default": ""
+          },
+          "object": {
+            "type": "string",
+            "title": "Object",
+            "default": ""
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "AOCFields"
+      },
       "BenchmarkRequest": {
         "properties": {
           "sizes": {
@@ -2260,6 +2281,89 @@
         },
         "type": "object",
         "title": "BenchmarkRequest"
+      },
+      "BenchmarkResult": {
+        "properties": {
+          "sizes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Sizes"
+          },
+          "repeats": {
+            "type": "integer",
+            "title": "Repeats"
+          },
+          "table": {
+            "items": {
+              "$ref": "#/components/schemas/BenchmarkRow"
+            },
+            "type": "array",
+            "title": "Table"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sizes",
+          "repeats",
+          "table"
+        ],
+        "title": "BenchmarkResult"
+      },
+      "BenchmarkRow": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "pairs": {
+            "type": "integer",
+            "title": "Pairs"
+          },
+          "stats": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BenchmarkStats"
+            },
+            "type": "object",
+            "title": "Stats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "pairs",
+          "stats"
+        ],
+        "title": "BenchmarkRow"
+      },
+      "BenchmarkStats": {
+        "properties": {
+          "mean_ms": {
+            "type": "number",
+            "title": "Mean Ms"
+          },
+          "std_ms": {
+            "type": "number",
+            "title": "Std Ms"
+          },
+          "min_ms": {
+            "type": "number",
+            "title": "Min Ms"
+          },
+          "max_ms": {
+            "type": "number",
+            "title": "Max Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mean_ms",
+          "std_ms",
+          "min_ms",
+          "max_ms"
+        ],
+        "title": "BenchmarkStats"
       },
       "Body_upload_artifacts_projects__project_id__upload_post": {
         "properties": {
@@ -2689,13 +2793,39 @@
           },
           "alpha": {
             "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Alpha",
             "default": 0.6
           },
           "tau": {
             "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Tau",
             "default": 0.42
+          },
+          "aoc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AOCFields"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "guard_link_enabled": {
+            "type": "boolean",
+            "title": "Guard Link Enabled",
+            "default": true
+          },
+          "guard_link_threshold": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Guard Link Threshold",
+            "default": 0.0
           }
         },
         "type": "object",
@@ -2755,6 +2885,16 @@
             },
             "type": "array",
             "title": "Candidates"
+          },
+          "runtime_ms": {
+            "type": "number",
+            "title": "Runtime Ms",
+            "default": 0.0
+          },
+          "candidate_method": {
+            "type": "string",
+            "title": "Candidate Method",
+            "default": "hybrid"
           }
         },
         "type": "object",
@@ -2840,7 +2980,15 @@
           },
           "result": {
             "anyOf": [
-              {},
+              {
+                "$ref": "#/components/schemas/SweepResult"
+              },
+              {
+                "$ref": "#/components/schemas/TransferResult"
+              },
+              {
+                "$ref": "#/components/schemas/BenchmarkResult"
+              },
               {
                 "type": "null"
               }
@@ -2887,9 +3035,17 @@
           },
           "methods": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "tfidf",
+                "bert",
+                "aoc",
+                "rae",
+                "hybrid"
+              ]
             },
             "type": "array",
+            "minItems": 1,
             "title": "Methods",
             "default": [
               "tfidf",
@@ -2901,16 +3057,24 @@
           },
           "alpha": {
             "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Alpha",
             "default": 0.6
           },
           "tau": {
             "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Tau",
             "default": 0.42
           },
           "tau_mode": {
             "type": "string",
+            "enum": [
+              "manual",
+              "calibrated"
+            ],
             "title": "Tau Mode",
             "default": "manual"
           }
@@ -2961,6 +3125,16 @@
               }
             ],
             "title": "Matrix"
+          },
+          "candidate_method": {
+            "type": "string",
+            "title": "Candidate Method",
+            "default": "hybrid"
+          },
+          "runtime_ms": {
+            "type": "number",
+            "title": "Runtime Ms",
+            "default": 0.0
           }
         },
         "type": "object",
@@ -3150,6 +3324,11 @@
           "n_links": {
             "type": "integer",
             "title": "N Links"
+          },
+          "cache_hit": {
+            "type": "boolean",
+            "title": "Cache Hit",
+            "default": false
           }
         },
         "type": "object",
@@ -3609,6 +3788,89 @@
         "type": "object",
         "title": "RequirementUpdate"
       },
+      "RunMetrics": {
+        "properties": {
+          "tp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tp"
+          },
+          "fp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fp"
+          },
+          "fn": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fn"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall"
+          },
+          "f1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F1"
+          },
+          "fdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fdr"
+          }
+        },
+        "type": "object",
+        "title": "RunMetrics"
+      },
       "RunOut": {
         "properties": {
           "id": {
@@ -3655,9 +3917,7 @@
             "title": "Model Name"
           },
           "metrics": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Metrics"
+            "$ref": "#/components/schemas/RunMetrics"
           },
           "runtime_ms": {
             "type": "number",
@@ -3907,6 +4167,50 @@
         ],
         "title": "SimulateResponse"
       },
+      "SweepCell": {
+        "properties": {
+          "alpha": {
+            "type": "number",
+            "title": "Alpha"
+          },
+          "tau": {
+            "type": "number",
+            "title": "Tau"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "fdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fdr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alpha",
+          "tau",
+          "f1",
+          "precision",
+          "recall"
+        ],
+        "title": "SweepCell"
+      },
       "SweepRequest": {
         "properties": {
           "dataset": {
@@ -3950,6 +4254,70 @@
         },
         "type": "object",
         "title": "SweepRequest"
+      },
+      "SweepResult": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "alphas": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Alphas"
+          },
+          "taus": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Taus"
+          },
+          "heatmap": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/SweepCell"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Heatmap"
+          },
+          "max_f1": {
+            "type": "number",
+            "title": "Max F1"
+          },
+          "max_cell": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cell"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "mode",
+          "alphas",
+          "taus",
+          "heatmap",
+          "max_f1"
+        ],
+        "title": "SweepResult"
       },
       "TraceLinkOut": {
         "properties": {
@@ -4198,6 +4566,11 @@
             "title": "Source Mode",
             "default": "auto"
           },
+          "target_mode": {
+            "type": "string",
+            "title": "Target Mode",
+            "default": "auto"
+          },
           "target_datasets": {
             "items": {
               "type": "string"
@@ -4232,6 +4605,86 @@
         },
         "type": "object",
         "title": "TransferRequest"
+      },
+      "TransferResult": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TransferRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "rows"
+        ],
+        "title": "TransferResult"
+      },
+      "TransferRow": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "source_tau": {
+            "type": "number",
+            "title": "Source Tau"
+          },
+          "source_f1": {
+            "type": "number",
+            "title": "Source F1"
+          },
+          "targets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TransferTarget"
+            },
+            "type": "object",
+            "title": "Targets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "source_tau",
+          "source_f1",
+          "targets"
+        ],
+        "title": "TransferRow"
+      },
+      "TransferTarget": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "f1",
+          "precision",
+          "recall"
+        ],
+        "title": "TransferTarget"
       },
       "ValidationError": {
         "properties": {

@@ -6,7 +6,8 @@ async def test_health_and_defaults(async_client):
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "ok"
-    assert data["model_loaded"] is True
+    from logic import core_tracing
+    assert data["model_loaded"] is (core_tracing._SHARED_BERT_MODEL is not None)
     assert "MiniLM" in data["model_name"]
 
     res_def = await async_client.get("/config/defaults")

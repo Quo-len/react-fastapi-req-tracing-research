@@ -43,7 +43,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     try {
       const errJson = await response.json();
       if (errJson && errJson.detail) {
-        errorDetail = errJson.detail;
+        errorDetail = typeof errJson.detail === "string" ? errJson.detail : Array.isArray(errJson.detail)
+          ? errJson.detail.map((item: { loc?: string[]; msg?: string }) => `${item.loc?.slice(1).join(".")}: ${item.msg}`).join("; ")
+          : JSON.stringify(errJson.detail);
       }
     } catch {
       // ignore
