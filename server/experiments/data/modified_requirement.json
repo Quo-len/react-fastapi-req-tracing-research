@@ -7,8 +7,8 @@
     "target_requirement_id": "REQ-S-13",
     "initial_requirement_text": "Система повинна підтримувати рольову модель доступу (RBAC): Admin, Manager, Analyst, Viewer.",
     "modified_requirement_text": "Система повинна забезпечувати розширену рольову модель доступу (RBAC) з динамічними дозволами для ролей Security Officer, Auditor та обов'язковою валідацією сесійного токена й аудитом критичних операцій.",
-    "ground_truth_origin": "Авторська експертна розмітка матриці простежуваності Dataset-M (ground_truth_m.json) до проведення комп'ютерного експерименту",
-    "expected_impact_count": 4
+    "ground_truth_origin": "Авторська розмітка впливу нової редакції REQ-S-13: чотири вимоги рольової моделі з початкового графа (REQ-S-14, REQ-S-15, REQ-M-22, REQ-M-39) та чотири вимоги, які зачіпають додані валідація сесійного токена й аудит (REQ-S-08, REQ-S-11, REQ-S-16, REQ-S-17). Розмітку виконано до фінального запуску експериментів.",
+    "expected_impact_count": 8
   },
   "requirement": {
     "id": "REQ-S-13",
@@ -28,10 +28,37 @@
     }
   },
   "expected_impact_pairs": [
-    ["REQ-S-13", "REQ-S-14"],
-    ["REQ-S-13", "REQ-S-15"],
-    ["REQ-S-13", "REQ-M-22"],
-    ["REQ-S-13", "REQ-M-39"]
+    [
+      "REQ-S-13",
+      "REQ-S-14"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-S-15"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-M-22"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-M-39"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-S-08"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-S-11"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-S-16"
+    ],
+    [
+      "REQ-S-13",
+      "REQ-S-17"
+    ]
   ]
 }
-

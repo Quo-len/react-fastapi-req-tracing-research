@@ -63,16 +63,34 @@ def compute_masked_cosine(
     mask = np.outer(valid1, valid2)
     return np.where(mask, sim, 0.0)
 
+# Евристичні налаштування структурної оцінки AOC, формули (2.3)-(2.4).
+# Змінюються лише в абляційних серіях дослідницького стенда; вебзастосунок використовує значення за замовчуванням.
+AOC_PAIRWISE_DEFAULTS = {
+    "w_obj": 0.45, "w_ac": 0.35, "w_act": 0.20,
+    "k_near": 0.85, "k_far": 0.15, "theta": 0.48,
+    "use_ac": True, "use_k": True,
+}
+
+# Налаштування структурної оцінки впливу, формули (2.9)-(2.10).
+# gate='gate' відповідає формулі (2.10); 'attenuate' та 'none' використовуються лише в абляції.
+IMPACT_DEFAULTS = {
+    "gate": "gate", "gate_threshold": 0.42, "cc_weight": 0.85,
+    "k_near": 0.85, "k_far": 0.15, "theta": 0.48,
+}
+
+
 def compute_pairwise_matrix(
-    reqs: List[Any], 
-    method: str = "hybrid_bert_aoc", 
+    reqs: List[Any],
+    method: str = "hybrid_bert_aoc",
     alpha: float = 0.60,
-    model: Optional[Any] = None
+    model: Optional[Any] = None,
+    params: Optional[Dict[str, Any]] = None,
 ) -> np.ndarray:
     """
     Обчислює симетричну NxN матрицю близькості між усіма парами вимог.
     Діагональ обнуляється (S(i, i) = 0.0), щоб виключити самозв'язки.
     """
+    p = {**AOC_PAIRWISE_DEFAULTS, **(params or {})}
     n = len(reqs)
     if n == 0:
         return np.zeros((0, 0))
@@ -124,16 +142,19 @@ def compute_pairwise_matrix(
             np.fill_diagonal(scores, 0.0)
             return scores
 
-        # Головна дворівнева модель (2.5) з компонентним коефіцієнтом b_ij
-        comp_bound = np.zeros((n, n))
-        for i in range(n):
-            for j in range(n):
-                if components[i] == components[j]:
-                    comp_bound[i, j] = 1.0
-                else:
-                    comp_bound[i, j] = 0.85 if sim_obj[i, j] >= 0.48 else 0.15
+        # Головна дворівнева модель (2.5) з компонентним коефіцієнтом k_ij (2.4)
+        comp_bound = np.ones((n, n))
+        if p["use_k"]:
+            for i in range(n):
+                for j in range(n):
+                    if components[i] != components[j]:
+                        comp_bound[i, j] = p["k_near"] if sim_obj[i, j] >= p["theta"] else p["k_far"]
 
-        struct_scores = comp_bound * (0.45 * sim_obj + 0.35 * sim_a_c + 0.20 * sim_act)
+        w_obj, w_ac, w_act = p["w_obj"], p["w_ac"], p["w_act"]
+        if not p["use_ac"]:
+            # Абляція без зустрічного доданка «дія–умова»: решта ваг нормується до суми 1
+            w_obj, w_ac, w_act = w_obj / (w_obj + w_act), 0.0, w_act / (w_obj + w_act)
+        struct_scores = comp_bound * (w_obj * sim_obj + w_ac * sim_a_c + w_act * sim_act)
         np.fill_diagonal(struct_scores, 0.0)
 
         if method == "struct_aoc":
@@ -145,6 +166,15 @@ def compute_pairwise_matrix(
         np.fill_diagonal(bert_sim, 0.0)
 
         hybrid_scores = alpha * bert_sim + (1.0 - alpha) * struct_scores
+        np.fill_diagonal(hybrid_scores, 0.0)
+        return hybrid_scores
+
+    if method == "hybrid_bert_rae":
+        # Симетричний контроль до гібрида SBERT + AOC: той самий баланс α, структурний канал RAE (2.7)
+        rae_scores = compute_pairwise_matrix(reqs, "struct_rae", alpha, bert)
+        text_emb = bert.encode(texts, show_progress_bar=False)
+        bert_sim = cosine_similarity(text_emb, text_emb)
+        hybrid_scores = alpha * bert_sim + (1.0 - alpha) * rae_scores
         np.fill_diagonal(hybrid_scores, 0.0)
         return hybrid_scores
 
@@ -191,6 +221,7 @@ def evaluate_impact_directional(
     model: Optional[Any] = None,
     guard_link_enabled: bool = True,
     guard_link_threshold: float = 0.0,
+    impact_params: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Спрямоване моделювання впливу при зміненні (modify) або додаванні (add) вимоги.
@@ -201,8 +232,9 @@ def evaluate_impact_directional(
     інакше виконується автоматична екстракція AOCExtractor.
     """
     bert = model or get_shared_bert_model()
+    ip = {**IMPACT_DEFAULTS, **(impact_params or {})}
     n = len(existing_reqs)
-    
+
     if n == 0:
         return {
             "affected_requirements": [],
@@ -308,7 +340,9 @@ def evaluate_impact_directional(
         for i in range(m):
             d_ent = float(max(sim_obj_obj[i], sim_cond_obj[i], sim_obj_cond[i]))
             # Покриває обидва напрями динамічного зв'язку (подія-тригер та guard-обмеження)
-            g_link = float(max(sim_cond_act[i], sim_act_cond[i], 0.85 * sim_cond_cond[i]))
+            # Подібність умов (з ваговим множником cc_weight) враховує спільну передумову двох вимог,
+            # наприклад однакову подію-тригер, коли пряме зіставлення «дія–умова» відсутнє.
+            g_link = float(max(sim_cond_act[i], sim_act_cond[i], ip["cc_weight"] * sim_cond_cond[i]))
             if not guard_link_enabled or g_link < guard_link_threshold:
                 g_link = 0.0
             a_sim = float(sim_act_act[i])
@@ -318,14 +352,18 @@ def evaluate_impact_directional(
             act_sims[i] = a_sim
 
             same_comp = (target_component == cand_comps[i])
-            if same_comp:
-                struct_sims[i] = 0.50 * d_ent + 0.30 * g_link + 0.20 * a_sim
+            base = 0.50 * d_ent + 0.30 * g_link + 0.20 * a_sim
+            rel = max(d_ent, g_link)
+            if same_comp or ip["gate"] == "none":
+                struct_sims[i] = base
+            elif ip["gate"] == "attenuate":
+                # Абляційний варіант: послаблення за зразком (2.4) замість шлюзу (2.10)
+                struct_sims[i] = (ip["k_near"] if rel >= ip["theta"] else ip["k_far"]) * base
+            elif rel >= ip["gate_threshold"]:
+                # Компонентний шлюз (2.10): сильний міжкомпонентний зв'язок оцінюється за найсильнішою ознакою
+                struct_sims[i] = 0.65 * rel + 0.35 * max(a_sim, d_ent)
             else:
-                rel = max(d_ent, g_link)
-                if rel >= 0.42:
-                    struct_sims[i] = 0.65 * rel + 0.35 * max(a_sim, d_ent)
-                else:
-                    struct_sims[i] = 0.10 * rel
+                struct_sims[i] = 0.10 * rel
 
     candidates = []
     affected_ids = []

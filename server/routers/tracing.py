@@ -469,7 +469,7 @@ async def simulate_impact(
 
 @router.get("/report/academic")
 async def get_academic_report():
-    report_path = Path(__file__).resolve().parents[1] / "experiments" / "results" / "EXPERIMENT_RESULTS.md"
+    report_path = Path(__file__).resolve().parents[1] / "experiments" / "results" / "final" / "EXPERIMENT_RESULTS.md"
     if not report_path.exists():
         raise HTTPException(status_code=404, detail="Academic report not found")
     with open(report_path, "r", encoding="utf-8") as f:

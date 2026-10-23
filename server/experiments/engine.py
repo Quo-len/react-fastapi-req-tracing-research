@@ -47,12 +47,12 @@ class ExperimentEngine:
     # Обчислення попарних матриць подібності (спільне ядро logic.core_tracing)
     # --------------------------------------------------------------------------
     def _compute_pairwise_scores(self, reqs: List[RequirementItem], method: str, 
-                                  alpha: float = 0.6) -> np.ndarray:
+                                  alpha: float = 0.6, params: Optional[Dict[str, Any]] = None) -> np.ndarray:
         """
         Обчислює NxN матрицю подібності для всіх пар вимог заданим методом.
         Використовує спільне ядро compute_pairwise_matrix з маскуванням порожніх полів.
         """
-        return compute_pairwise_matrix(reqs, method=method, alpha=alpha, model=self.bert_model)
+        return compute_pairwise_matrix(reqs, method=method, alpha=alpha, model=self.bert_model, params=params)
 
     # --------------------------------------------------------------------------
     # Основний метод запуску трасування з розрахунком метрик
@@ -148,7 +148,9 @@ class ExperimentEngine:
                                          expected_impact_pairs: List[Tuple[str, str]],
                                          method: str = "hybrid_bert_aoc", 
                                          threshold: float = 0.42, 
-                                         alpha: float = 0.6) -> Dict[str, Any]:
+                                         alpha: float = 0.6,
+                                         impact_params: Optional[Dict[str, Any]] = None,
+                                         guard_link_enabled: bool = True) -> Dict[str, Any]:
         """
         Моделювання додавання нової вимоги або модифікації:
         використовує спільну спрямовану модель logic.core_tracing.evaluate_impact_directional.
@@ -165,7 +167,9 @@ class ExperimentEngine:
             method=method,
             threshold=threshold,
             alpha=alpha,
-            model=self.bert_model
+            model=self.bert_model,
+            impact_params=impact_params,
+            guard_link_enabled=guard_link_enabled
         )
         exec_time = time.perf_counter() - start_time
 
