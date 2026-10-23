@@ -229,6 +229,7 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         # Save record into runs table
         db_run = Run(
             id=str(uuid.uuid4()),
+            batch_id=run_batch_id,
             dataset=payload.dataset,
             mode=payload.mode,
             method=method,
@@ -239,9 +240,8 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
                 "tp": tp, "fp": fp, "fn": fn,
                 "precision": round(prec, 3),
                 "recall": round(rec, 3),
-                "fdr": round(fdr, 3) if fdr is not None else None,
                 "f1": round(f1, 3),
-                "fdr": round(fdr, 3)
+                "fdr": round(fdr, 3) if fdr is not None else None,
             }),
             runtime_ms=round(runtime_ms, 1),
             n_links=len(links)
@@ -639,6 +639,7 @@ async def list_runs(
     return [
         RunOut(
             id=r.id,
+            batch_id=r.batch_id,
             created_at=r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
             dataset=r.dataset,
             mode=r.mode,
@@ -662,7 +663,7 @@ async def export_runs_csv(db: AsyncSession = Depends(get_db)):
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
-        "ID", "Час", "Набір", "Режим", "Метод", "Альфа", "Тау", "Джерело Тау",
+        "ID", "Запуск", "Час", "Набір", "Режим", "Метод", "Альфа", "Тау", "Джерело Тау",
         "Модель", "TP", "FP", "FN", "Точність (P)", "Повнота (R)", "F1", "FDR",
         "Час (мс)", "Кількість зв'язків"
     ])
@@ -671,6 +672,7 @@ async def export_runs_csv(db: AsyncSession = Depends(get_db)):
         m = json.loads(r.metrics) if isinstance(r.metrics, str) else r.metrics
         writer.writerow([
             r.id,
+            r.batch_id or "",
             r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
             r.dataset,
             r.mode,
@@ -706,6 +708,7 @@ async def get_run_detail(run_id: str, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Запис запуску не знайдено.")
     return RunOut(
         id=r.id,
+        batch_id=r.batch_id,
         created_at=r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
         dataset=r.dataset,
         mode=r.mode,

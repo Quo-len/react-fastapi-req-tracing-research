@@ -58,6 +58,21 @@ def test_migration_refuses_ambiguous_tables_before_deleting_accounts(legacy_engi
         assert conn.exec_driver_sql("SELECT count(*) FROM users").scalar_one() == 2
 
 
+def test_migration_adds_batch_id_to_existing_runs(tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'runs.db'}")
+    configure_sqlite_transactions(engine)
+    try:
+        with engine.begin() as conn:
+            conn.exec_driver_sql("CREATE TABLE runs (id TEXT PRIMARY KEY, dataset TEXT)")
+            conn.exec_driver_sql("INSERT INTO runs VALUES ('x1', 'S')")
+            migrate_schema(conn)
+            migrate_schema(conn)
+            assert 'batch_id' in {c['name'] for c in inspect(conn).get_columns('runs')}
+            assert conn.exec_driver_sql("SELECT id, dataset, batch_id FROM runs").one() == ('x1', 'S', None)
+    finally:
+        engine.dispose()
+
+
 def test_fresh_schema_has_no_accounts_or_legacy_names(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'fresh.db'}")
     configure_sqlite_transactions(engine)

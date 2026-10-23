@@ -72,6 +72,7 @@ class Run(Base):
     __tablename__ = "runs"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
+    batch_id = Column(String, nullable=True, index=True)  # один запуск стенда = кілька методів
     created_at = Column(DateTime, default=datetime.utcnow)
     dataset = Column(String, nullable=False)
     mode = Column(String, nullable=False)  # 'prepared' | 'auto'

@@ -251,6 +251,7 @@ class JobResponse(BaseModel):
 
 class RunOut(BaseModel):
     id: str
+    batch_id: Optional[str] = None
     created_at: str
     dataset: str
     mode: str

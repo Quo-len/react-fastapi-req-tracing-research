@@ -62,6 +62,12 @@ def migrate_schema(connection):
             connection.exec_driver_sql("ALTER TABLE projects DROP COLUMN owner_id")
     if "users" in tables:
         connection.exec_driver_sql("DROP TABLE users")
+    if "runs" in tables:
+        run_columns = {c["name"] for c in inspector.get_columns("runs")}
+        if "batch_id" not in run_columns:
+            # Групує записи різних методів, отримані одним запуском стенда.
+            connection.exec_driver_sql("ALTER TABLE runs ADD COLUMN batch_id VARCHAR")
+            connection.exec_driver_sql("CREATE INDEX ix_runs_batch_id ON runs (batch_id)")
 
 
 async def main():

@@ -69,6 +69,11 @@ async def test_lab_run_metrics_dataset_s(async_client):
     saved_runs = res_runs.json()
     assert len(saved_runs) >= 3
 
+    # All methods of one launch share the batch id returned as run_id
+    batch = [r for r in saved_runs if r["batch_id"] == data["run_id"]]
+    assert sorted(r["method"] for r in batch) == ["bert", "hybrid", "tfidf"]
+    assert all(list(r["metrics"]).count("fdr") == 1 for r in batch)
+
 @pytest.mark.asyncio
 async def test_impact_analysis_ida_ssr(async_client):
     payload = {
