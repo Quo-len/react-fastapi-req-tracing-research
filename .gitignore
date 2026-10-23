@@ -85,4 +85,7 @@ client/dist/
 client/dist-ssr/
 dist/
 
+# Local verification artifacts
+.test-runs/
+
 /docs/

@@ -1,102 +1,59 @@
-# Requirements Traceability Tool
+﻿# Стенд трасування вимог
 
-## 📌 Project Overview
-The **Requirements Traceability Tool** is an automated environment designed to track the lifecycle of software requirements. It helps bridge the gap between initial user needs, architectural decisions, source code, and test cases by establishing semantic links between project artifacts.
+Однокористувацький дослідницький вебзастосунок магістерської роботи: порівняння TF-IDF, SBERT, AOC, RAE та гібридного методу; аналіз впливу змін вимог. Реєстрація та облікові записи відсутні.
 
-This project implements various Natural Language Processing (NLP) and Information Retrieval (IR) techniques to automate the generation of Requirements Traceability Matrices (RTM) and dependency graphs.
+## Розділи інтерфейсу
 
-The application is a single-user research workspace: projects open directly without registration, login, or tokens. All projects are available to anyone with access to this instance; run it locally or in a trusted environment. Saved calculations are **tracing runs** (`TracingRun`, `tracing_runs`), distinct from the scientific experiments in Chapter 4.
+| Маршрут | Призначення |
+| --- | --- |
+| `/lab` | Матриця, граф зв’язків і метрики трасування |
+| `/data` | Перегляд та редагування вимог |
+| `/sweep` | Пошук параметрів α і τ, теплова карта та чутливість F1 |
+| `/transfer` | Перенесення порогів M-auto → Eng-auto / Rent-auto |
+| `/impact` | Сценарії додавання й модифікації, власна вимога, IDA та SSR |
+| `/benchmark` | Час ядра для 20–300 вимог, середнє та SD |
+| `/runs` | Журнал, фільтри, деталі, видалення й CSV |
 
-## 🚀 Key Features
-- **Requirement Upload & Segmentation:** Supports `.txt` files, breaking them into atomic requirements.
-- **Automated Tracing Algorithms:**
-  - **TF-IDF:** Frequency-based analysis using character n-grams.
-  - **BERT:** Contextual semantic understanding using multilingual transformer models.
-  - **Structural AOC / RAE:** Comparison of explicit requirement fields.
-  - **Hybrid (BERT+AOC):** Weighted semantic and structural comparison.
-- **Interactive Visualizations:**
-  - **Matrix View:** Classic cross-table representation with detailed hover tooltips.
-  - **Graph View:** Interactive node-edge graph with various layouts (Vertical, Horizontal, Balanced).
-- **Project Management:** Create and save projects, track tracing metrics, and export results.
-- **Analytics:** Comparative analysis of tracing methods and coverage statistics.
+Пошук використовує активні dataset/mode з URL. Перенесення та швидкодія мають власні фіксовані протоколи. Результати надходять від API, а не копіюються з тексту записки. Фонові задачі зберігаються у пам’яті сервера; після його перезапуску вони недоступні. Результати `/lab/run` зберігаються в БД і доступні в журналі.
 
-## 🛠 Tech Stack
-- **Frontend:** React (TypeScript), Vite, Tailwind CSS, React Flow, Axios.
-- **Backend:** FastAPI (Python), PostgreSQL (SQLAlchemy), Scikit-learn, Sentence-Transformers.
-- **Infrastructure:** Docker (PostgreSQL & pgAdmin).
+## Локальний запуск
 
-## 📂 Project Structure
-```text
-├── client/          # React frontend application
-├── server/          # FastAPI backend (Routers, CRUD, Logic, Models)
-│   └── experiments/ # Empirical research suite (Datasets, Engine, Runner)
-├── GEMINI.md        # Comprehensive architecture & research knowledge base
-└── docker-compose.yaml # Infrastructure (PostgreSQL & pgAdmin)
-```
+Потрібні Node.js 22.12+, Python із залежностями `server/requirements.txt` та SQLite або PostgreSQL. Для PostgreSQL можна використати `docker compose up -d`.
 
-## 🏁 Getting Started
+Із директорії `server`:
 
-### Prerequisites
-- Node.js (v18+)
-- Python (v3.10+)
-- Docker Desktop
-
-### 1. Database Setup
-Start the PostgreSQL and pgAdmin containers:
-```bash
-docker-compose up -d
-```
-- **PostgreSQL:** localhost:5432
-- **pgAdmin:** http://localhost:5050 (Admin: admin@admin.com / admin)
-
-### 2. Backend Setup
-```bash
-cd server
+```powershell
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env      # Configure database and secrets
+Copy-Item .env.example .env
+# Налаштуйте DATABASE_URL у .env
 uvicorn main:app --reload
 ```
 
-### 3. Frontend Setup
-```bash
-cd client
-npm install
-cp .env.example .env      # Configure backend API URL
+Модель SentenceTransformers завантажується при першому використанні; для роботи без мережі вона має бути в локальному кеші.
+
+В іншому терміналі, з `client`:
+
+```powershell
+npm ci
 npm run dev
 ```
 
-### 4. Quick Start (Run Concurrently)
-To run both the FastAPI backend and React frontend concurrently in a single terminal:
-```bash
-npm run dev
-```
-- **Backend API:** http://localhost:8000 (Swagger docs: http://localhost:8000/docs)
-- **Frontend App:** http://localhost:5173
-- Press `Ctrl+C` in the terminal to gracefully stop both servers.
+Інтерфейс: http://localhost:5173. API: http://localhost:8000/docs. Vite проксі очікує API на порту 8000; HTML-навігація обробляється SPA. Для окремого розгортання налаштуйте `VITE_API_BASE`; конфігурації — `render.yaml` та `docker-compose.yaml`.
 
-### 5. Running Experimental Evaluation Suite (Chapter 4)
-The project includes an empirical research suite to evaluate and benchmark requirements tracing algorithms against Ground Truth datasets.
+## Перевірки
 
-To execute all 5 experimental series (A/B testing, $\tau$ & $\alpha$ sensitivity, Change Impact Analysis, component grouping, and scalability stress testing):
+- Із `client`: `npm run build` та `npm run lint` (повний lint також охоплює попередні компоненти).
+- Із `server`: `python -m pytest tests -q`; тести працюють з окремою SQLite.
+- `client/tests/research-smoke.cjs`: браузерна перевірка п’яти нових маршрутів із контрольованими відповідями API. Запустіть Vite на 5175, встановіть Playwright і його Chromium, виконайте `node tests/research-smoke.cjs` із client. За потреби шлях до модуля Playwright передається першим аргументом, шлях до браузера — змінною `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
-```bash
-# 1. Запуск на каліброваному бенчмарку (результати Розділу 4 дипломної роботи):
-python -m server.experiments.run_all
+## Документація та дані
 
-# 2. Запуск з нуля суто на сирих текстових файлах (з каталогу server/experiments/data/raw/):
-python -m server.experiments.run_all --raw
-```
+- [GEMINI.md](GEMINI.md) — актуальна архітектура й інструкції для роботи з кодом.
+- [Магістерська записка](docs/masters-thesis/) та [правила оформлення](docs/masters-thesis/RULES.md).
+- `server/experiments/data/` — набори та еталонні зв’язки.
+- `server/experiments/results/audit/measurements.json` — дослідницькі вимірювання; інтерактивні запуски можуть відрізнятися через дані, параметри й обладнання.
+- `server/experiments/run_all.py` — сценарій відтворення дослідження. Перед виконанням перевірте його параметри й каталоги вихідних артефактів; запуск оновлює результати дослідження.
 
-**Структура експериментальних даних:**
-- `server/experiments/data/raw/` — повністю сирі текстові вимоги (`.txt`) без будь-якої ручної структури.
-- `server/experiments/data/ground_truth/` — експертна еталонна розмітка для оцінки точності та повноти.
-
-**Згенеровані артефакти:**
-- Підсумковий звіт за ДСТУ 3008:2015 з таблицями, коментарями та графіками:
-  [`server/experiments/results/EXPERIMENT_RESULTS.md`](server/experiments/results/EXPERIMENT_RESULTS.md)
-
-## 📄 License & Academic Attribution
-This project is developed as part of Master's Thesis research at Bohdan Khmelnytsky National University of Cherkasy (Department of Software for Automated Systems, 2026).
-This project is developed as part of Master's Thesis research at Bohdan Khmelnytsky National University of Cherkasy (Department of Software for Automated Systems, 2026).
+Новий журнал використовує `Run` / `runs`; попереднє API проєктів — `TracingRun` / `tracing_runs`. Автоматична міграція старої схеми описана в `server/migrations.py`.
