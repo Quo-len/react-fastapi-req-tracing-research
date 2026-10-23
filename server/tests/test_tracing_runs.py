@@ -30,6 +30,18 @@ async def run(client, project_id):
 
 
 @pytest.mark.asyncio
+async def test_editing_structured_fields_marks_runs_outdated(async_client, test_db):
+    project_id, requirements = await create_workspace(async_client, name="Fields")
+    await run(async_client, project_id)
+    fields = '{"aoc": {"action": "save", "object": "audit report", "condition": ""}, "rae": null}'
+    response = await async_client.put(f'/projects/{project_id}/requirements/{requirements[0]}', json={'structured_data': fields})
+    assert response.status_code == 200
+    assert response.json()['structured_data'] == fields
+    runs = (await async_client.get(f'/tracing/{project_id}/runs')).json()
+    assert runs and all(r['is_outdated'] for r in runs)
+
+
+@pytest.mark.asyncio
 async def test_anonymous_workspace_run_apply_export_delete(async_client, test_db):
     project_id, _ = await create_workspace(async_client)
     run_id = await run(async_client, project_id)

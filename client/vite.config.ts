@@ -26,6 +26,8 @@ export default defineConfig({
       "/benchmark": apiProxy,
       "/jobs": apiProxy,
       "/runs": apiProxy,
+      "/projects": apiProxy,
+      "/tracing": apiProxy,
     },
   },
 });

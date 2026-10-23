@@ -8,6 +8,7 @@ import {
   GitPullRequest,
   Gauge,
   History,
+  FolderKanban,
   CheckCircle2,
   AlertTriangle,
   XCircle,
@@ -62,7 +63,10 @@ export function Shell() {
     setSearchParams(nextParams);
   };
 
+  const isProjects = location.pathname.startsWith("/projects");
+
   const navItems = [
+    { to: "/projects", label: "Проєкти", icon: <FolderKanban size={16} /> },
     { to: "/data", label: "Набори", icon: <Database size={16} /> },
     { to: "/lab", label: "Трасування", icon: <FlaskConical size={16} /> },
     { to: "/sweep", label: "Параметри", icon: <Sliders size={16} /> },
@@ -88,8 +92,8 @@ export function Shell() {
           </span>
         </div>
 
-        {/* Global Context Selectors: [Набір] [Режим] */}
-        <div className="flex items-center gap-2.5">
+        {/* Global Context Selectors: [Набір] [Режим] (research stand only) */}
+        <div className={`flex items-center gap-2.5 ${isProjects ? "invisible" : ""}`} aria-hidden={isProjects}>
           {/* Dataset Selector */}
           <div className="flex items-center gap-1.5">
             <label htmlFor="global-dataset-select" className="text-[12px] font-medium text-[var(--muted)] select-none">
@@ -165,7 +169,7 @@ export function Shell() {
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
-                to={`${item.to}${currentSearch}`}
+                to={item.to === "/projects" ? item.to : `${item.to}${currentSearch}`}
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-colors select-none ${
                     isActive
@@ -183,11 +187,11 @@ export function Shell() {
 
         {/* Main Workspace Area (Max 1280px) */}
         <main className="flex-1 p-6 max-w-[1280px] w-full min-w-0">
-          <nav aria-label="Демонстрація" className="flex flex-wrap gap-4 mb-5 border-b border-[var(--line)] pb-3 text-sm">
+          {!isProjects && <nav aria-label="Демонстрація" className="flex flex-wrap gap-4 mb-5 border-b border-[var(--line)] pb-3 text-sm">
             <span className="font-semibold">Демонстрація:</span>
             {[["/data", "1. Вимоги й AOC / RAE"], ["/lab", "2. Кандидатні зв’язки"], ["/impact", "3. Зміна та вплив"], ["/runs", "4. Підсумок і журнал"]].map(([path, label]) => <NavLink key={path} to={`${path}${currentSearch}`} className={({ isActive }) => isActive ? "text-[var(--accent)] font-semibold underline" : "text-[var(--muted)] hover:underline"}>{label}</NavLink>)}
-          </nav>
-          {isPending ? <p role="status">Завантаження наборів…</p> : isError ? <div role="alert">API недоступний. <button onClick={() => void refetch()} className="underline">Повторити</button></div> : <Outlet key={`${dataset}:${mode}`} />}
+          </nav>}
+          {isPending ? <p role="status">Завантаження наборів…</p> : isError ? <div role="alert">API недоступний. <button onClick={() => void refetch()} className="underline">Повторити</button></div> : <Outlet key={isProjects ? "projects" : `${dataset}:${mode}`} />}
         </main>
       </div>
     </div>

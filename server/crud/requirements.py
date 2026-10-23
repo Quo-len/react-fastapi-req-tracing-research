@@ -75,6 +75,8 @@ async def update_requirement(
 
     text_changed = (text is not None and text.strip() != req.text.strip())
     comp_changed = (component is not None and component.strip() != (req.component or "").strip())
+    # Edited AOC/RAE fields feed the structural score, so they also invalidate earlier runs.
+    structure_changed = (structured_data is not None and structured_data != req.structured_data)
     
     if text is not None:
         req.text = text.strip()
@@ -104,7 +106,7 @@ async def update_requirement(
 
     req.updated_at = datetime.utcnow()
     
-    if text_changed or comp_changed:
+    if text_changed or comp_changed or structure_changed:
         await mark_tracing_runs_outdated(db, project_id)
 
     await db.commit()
