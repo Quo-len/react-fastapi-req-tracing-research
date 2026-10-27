@@ -34,7 +34,7 @@ def test_migration_preserves_workspace_and_is_repeatable(legacy_engine):
         assert conn.exec_driver_sql("SELECT * FROM tracing_runs").one() == ('run1', 'p1', 0.6, 0.8)
         assert conn.exec_driver_sql("SELECT id, tracing_run_id FROM links ORDER BY id").all() == [('l1', 'run1'), ('l2', None)]
         assert conn.exec_driver_sql("SELECT text FROM requirements").scalar_one() == 'Original requirement'
-        assert {i['name'] for i in inspect(conn).get_indexes('tracing_runs')} == {'ix_tracing_runs_id'}
+        assert {i['name'] for i in inspect(conn).get_indexes('tracing_runs')} == {'ix_tracing_runs_id', 'ix_tracing_runs_project_id'}
 
 
 def test_migration_rollback_preserves_old_schema(legacy_engine):

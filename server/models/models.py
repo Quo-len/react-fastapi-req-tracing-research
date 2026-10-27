@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Float, Boolean, DateTime, Text, Integer
+from sqlalchemy import Column, String, Float, Boolean, DateTime, Text, Integer, ForeignKey
 from database import Base
 
 def generate_uuid():
@@ -20,7 +20,7 @@ class Requirement(Base):
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
     custom_id = Column(String, nullable=False)
     text = Column(Text, nullable=False)
-    project_id = Column(String, nullable=False)
+    project_id = Column(String, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     file_name = Column(String, nullable=False)
     component = Column(String, default="Загальні", nullable=True)
     
@@ -36,20 +36,20 @@ class Link(Base):
     __tablename__ = "links"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
-    source_id = Column(String, nullable=False)
-    target_id = Column(String, nullable=False)
+    source_id = Column(String, ForeignKey("requirements.id", ondelete="CASCADE"), nullable=False, index=True)
+    target_id = Column(String, ForeignKey("requirements.id", ondelete="CASCADE"), nullable=False, index=True)
     similarity_score = Column(Float, nullable=False)
     method = Column(String, nullable=False)
     is_manual = Column(Boolean, default=False)
     is_applied = Column(Boolean, default=False)
-    tracing_run_id = Column(String, nullable=True)
-    project_id = Column(String, nullable=False)
+    tracing_run_id = Column(String, ForeignKey("tracing_runs.id", ondelete="CASCADE"), nullable=True, index=True)
+    project_id = Column(String, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
 
 class TracingRun(Base):
     __tablename__ = "tracing_runs"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
-    project_id = Column(String, nullable=False)
+    project_id = Column(String, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     name = Column(String, nullable=True)
     method = Column(String, nullable=False)
     threshold = Column(Float, nullable=False)

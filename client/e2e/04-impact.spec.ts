@@ -5,7 +5,7 @@ const methods = ["tfidf", "bert", "aoc", "hybrid"];
 
 async function calculate(page: Page) {
   await page.getByRole("button", { name: "Розрахувати вектор впливу" }).click();
-  await expect(page.getByText("IDA — повнота виявлення впливу")).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText("IR — повнота виявлення впливу")).toBeVisible({ timeout: 150_000 });
 }
 
 /** Compares the metric cards and the method table with chapter 4 table 4.10. */
@@ -13,7 +13,7 @@ async function expectScenario(page: Page, name: string, available: number) {
   const impact = snapshot.impact[name].methods;
   const hybrid = impact.hybrid_bert_aoc;
   const card = (label: string) => page.locator("div", { has: page.getByText(label, { exact: true }) }).last();
-  await expect(card("IDA — повнота виявлення впливу")).toContainText(`${uk(hybrid.ida * 100, 1)}%`);
+  await expect(card("IR — повнота виявлення впливу")).toContainText(`${uk(hybrid.ida * 100, 1)}%`);
   await expect(card("SSR — скорочення простору пошуку")).toContainText(`${uk(hybrid.search_reduction_percent, 1)}%`);
   await expect(page.getByText(`${hybrid.predicted_count} із ${available} вимог для перегляду`)).toBeVisible();
   for (const m of methods) {
