@@ -65,7 +65,7 @@ class MethodRunResult(BaseModel):
 class LabRunRequest(BaseModel):
     dataset: str = "M"
     mode: str = "prepared"
-    methods: List[Literal["tfidf", "bert", "aoc", "rae", "hybrid"]] = Field(default=["tfidf", "bert", "aoc", "rae", "hybrid"], min_length=1)
+    methods: List[Literal["tfidf", "bert", "aoc", "rae", "hybrid", "hybrid_rae"]] = Field(default=["tfidf", "bert", "aoc", "rae", "hybrid"], min_length=1)
     alpha: float = Field(default=0.60, ge=0, le=1)
     tau: float = Field(default=0.42, ge=0, le=1)
     tau_mode: Literal["manual", "calibrated"] = "manual"
@@ -114,6 +114,7 @@ class TransferRequest(BaseModel):
 
 class ImpactScenarioOut(BaseModel):
     id: str
+    dataset: str = "M"  # the scenario and its ground truth belong to this dataset
     type: str  # 'add' | 'modify'
     title: str
     description: str

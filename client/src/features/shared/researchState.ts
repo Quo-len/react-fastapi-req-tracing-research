@@ -4,9 +4,9 @@ import { useSearchParams } from "react-router-dom";
 import { apiClient, type JobResponse } from "../../api/client";
 import { useToast } from "../../components/ui";
 
-export const methods = ["tfidf", "bert", "aoc", "rae", "hybrid"];
-export const methodName: Record<string, string> = { tfidf: "TF-IDF", bert: "SBERT", aoc: "AOC", rae: "RAE", hybrid: "Гібрид SBERT + AOC" };
-export const methodColor: Record<string, string> = { tfidf: "#6b7785", bert: "#b8780f", aoc: "#0b6a8a", rae: "#7a56a8", hybrid: "#1b7f4d" };
+export const methods = ["tfidf", "bert", "aoc", "rae", "hybrid", "hybrid_rae"];
+export const methodName: Record<string, string> = { tfidf: "TF-IDF", bert: "SBERT", aoc: "AOC", rae: "RAE", hybrid: "Гібрид SBERT + AOC", hybrid_rae: "Гібрид SBERT + RAE" };
+export const methodColor: Record<string, string> = { tfidf: "#6b7785", bert: "#b8780f", aoc: "#0b6a8a", rae: "#7a56a8", hybrid: "#1b7f4d", hybrid_rae: "#9a5b2f" };
 export const fmt = (value: number | null | undefined, digits = 3) => value == null || !Number.isFinite(value) ? "—" : value.toLocaleString("uk-UA", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const pct = (value: number | null | undefined) => value == null ? "не оцінено" : `${fmt(value * 100, 1)}%`;
 export const tableClass = "w-full text-left text-[13px] [&_th]:p-3 [&_th]:font-medium [&_th]:text-[var(--muted)] [&_td]:p-3 [&_tr]:border-b [&_tr]:border-[var(--line)] [&_tbody_tr:hover]:bg-[var(--bg)]";

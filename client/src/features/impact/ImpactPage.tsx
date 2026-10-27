@@ -17,7 +17,7 @@ function ImpactWorkspace() {
   const [params] = useSearchParams();
   const lock = useRef(false);
   const [numericErrors, setNumericErrors] = useState<Record<string, boolean>>({});
-  const [scenarioId, setScenarioId] = useState(params.has("target") || dataset !== "M" ? "custom" : "scenario-new-01");
+  const [scenarioId, setScenarioId] = useState(params.has("target") ? "custom" : dataset === "M" ? "scenario-new-01" : dataset === "Eng" ? "scenario-eng-new-01" : "custom");
   const [type, setType] = useState(params.has("target") ? "modify" : "add");
   const [targetId, setTargetId] = useState(params.get("target") || "");
   const [text, setText] = useState(params.get("text") || "");
@@ -29,11 +29,11 @@ function ImpactWorkspace() {
   const [alpha, setAlpha] = useState(0.6);
   const [tau, setTau] = useState(0.42);
   const [guard, setGuard] = useState(true);
-  const [guardThreshold, setGuardThreshold] = useState(0.42);
+  const [guardThreshold, setGuardThreshold] = useState(0); // g_min = 0 as in the thesis protocol (section 2.2.4)
   const scenarios = useQuery({ queryKey: ["impact-scenarios"], queryFn: apiClient.getImpactScenarios });
   const requirements = useQuery({ queryKey: ["requirements", dataset, mode], queryFn: () => apiClient.getDatasetRequirements(dataset, mode), enabled: type === "modify" && scenarioId === "custom" });
   const mutation = useMutation({ mutationFn: (payload: ImpactRunRequest) => apiClient.runImpact(payload), onSuccess: () => showToast("Вектор впливу розраховано", "success"), onError: e => showToast(e.message, "error"), onSettled: () => { lock.current = false; } });
-  const scenario = scenarios.data?.find(s => s.id === scenarioId);
+  const scenario = scenarios.data?.find(s => s.id === scenarioId && (s.dataset || "M") === dataset);
   const result = !mutation.isPending ? mutation.data : undefined;
   const selected = result?.methods.find(m => m.method === result.candidate_method) || result?.methods[0];
   const resetResult = () => mutation.reset();
@@ -46,8 +46,8 @@ function ImpactWorkspace() {
     {datasetQuery.isError && <Failure message={datasetQuery.error.message} retry={() => void datasetQuery.refetch()} />}
     {scenarios.isPending ? <Loading /> : scenarios.isError ? <Failure message={scenarios.error.message} retry={() => void scenarios.refetch()} /> : <Panel title="Сценарій зміни">
       <fieldset disabled={pending} className="space-y-4 disabled:opacity-60">
-        <Select id="impact-scenario" label="Сценарій" value={scenarioId} onChange={e => selectScenario(e.target.value)}><option value="custom">Власна вимога</option>{scenarios.data.map(s => <option key={s.id} value={s.id} disabled={dataset !== "M"}>{s.target_requirement_id} · {s.type === "modify" ? "Модифікація" : "Додавання"}</option>)}</Select>
-        {scenario ? <div className="space-y-2 text-sm"><Badge variant="blue">{scenario.target_requirement_id} · {scenario.component}</Badge><p>{scenario.text}</p><p className="text-[var(--muted)]">Еталонних залежностей: {scenario.expected_impact_count}. Сценарій призначений для набору M.</p></div> : <>
+        <Select id="impact-scenario" label="Сценарій" value={scenarioId} onChange={e => selectScenario(e.target.value)}><option value="custom">Власна вимога</option>{scenarios.data.map(s => <option key={s.id} value={s.id} disabled={dataset !== (s.dataset || "M")}>{s.target_requirement_id} · {s.type === "modify" ? "Модифікація" : "Додавання"}</option>)}</Select>
+        {scenario ? <div className="space-y-2 text-sm"><Badge variant="blue">{scenario.target_requirement_id} · {scenario.component}</Badge><p>{scenario.text}</p><p className="text-[var(--muted)]">Еталонних залежностей: {scenario.expected_impact_count}. Сценарій призначений для набору {scenario.dataset || "M"}.</p></div> : <>
           <Segmented value={type} onChange={value => { setType(value); resetResult(); }} options={[{ value: "add", label: "Додавання" }, { value: "modify", label: "Модифікація" }]} />
           {type === "modify" && (requirements.isPending ? <Loading /> : requirements.isError ? <Failure message={requirements.error.message} retry={() => void requirements.refetch()} /> : <Select id="impact-target" label="Вимога для модифікації" value={targetId} onChange={e => { setTargetId(e.target.value); const r = requirements.data?.find(r => r.id === e.target.value); setText(r?.text || ""); setComponent(r?.component || ""); resetResult(); }}><option value="">Оберіть вимогу</option>{requirements.data?.map(r => <option key={r.id} value={r.id}>{r.custom_id} · {r.text.slice(0, 70)}</option>)}</Select>)}
           <Textarea id="impact-text" label="Текст нової або зміненої вимоги" rows={4} value={text} onChange={e => { setText(e.target.value); resetResult(); }} />

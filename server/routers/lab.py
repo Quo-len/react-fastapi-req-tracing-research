@@ -233,7 +233,7 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
             dataset=payload.dataset,
             mode=payload.mode,
             method=method,
-            alpha=payload.alpha if method == "hybrid" else None,
+            alpha=payload.alpha if method in ("hybrid", "hybrid_rae") else None,
             tau=effective_tau,
             tau_source=tau_source,
             metrics=json.dumps({
@@ -463,41 +463,34 @@ async def get_background_job(job_id: str):
 # 5. Scenario 2: Requirement Change Impact Analysis
 # -----------------------------------------------------------------------------
 
+# Change scenarios with ground truth: id -> (file, change type, dataset the ground truth belongs to)
+IMPACT_SCENARIOS = {
+    "scenario-new-01": ("new_requirement.json", "add", "M"),
+    "scenario-mod-s13": ("modified_requirement.json", "modify", "M"),
+    "scenario-eng-new-01": ("new_requirement_eng.json", "add", "Eng"),
+}
+
 @router.get("/impact/scenarios", response_model=List[ImpactScenarioOut])
 async def list_impact_scenarios():
     scenarios = []
-    new_path = os.path.join(DATA_DIR, "new_requirement.json")
-    if os.path.exists(new_path):
-        with open(new_path, "r", encoding="utf-8") as f:
+    for scenario_id, (filename, change_type, dataset) in IMPACT_SCENARIOS.items():
+        path = os.path.join(DATA_DIR, filename)
+        if not os.path.exists(path):
+            continue
+        with open(path, "r", encoding="utf-8") as f:
             d = json.load(f)
-            scenarios.append(ImpactScenarioOut(
-                id="scenario-new-01",
-                type="add",
-                title=d["metadata"]["title"],
-                description=d["metadata"]["description"],
-                target_requirement_id=d["requirement"]["id"],
-                component=d["requirement"]["component"],
-                text=d["requirement"]["text"],
-                has_ground_truth=True,
-                expected_impact_count=d["metadata"]["expected_impact_count"]
-            ))
-
-    mod_path = os.path.join(DATA_DIR, "modified_requirement.json")
-    if os.path.exists(mod_path):
-        with open(mod_path, "r", encoding="utf-8") as f:
-            d = json.load(f)
-            scenarios.append(ImpactScenarioOut(
-                id="scenario-mod-s13",
-                type="modify",
-                title=d["metadata"]["title"],
-                description=d["metadata"]["description"],
-                target_requirement_id=d["requirement"]["id"],
-                component=d["requirement"]["component"],
-                text=d["requirement"]["text"],
-                has_ground_truth=True,
-                expected_impact_count=d["metadata"]["expected_impact_count"]
-            ))
-
+        scenarios.append(ImpactScenarioOut(
+            id=scenario_id,
+            dataset=dataset,
+            type=change_type,
+            title=d["metadata"]["title"],
+            description=d["metadata"]["description"],
+            target_requirement_id=d["requirement"]["id"],
+            component=d["requirement"]["component"],
+            text=d["requirement"]["text"],
+            has_ground_truth=True,
+            expected_impact_count=d["metadata"]["expected_impact_count"]
+        ))
     return scenarios
 
 @router.post("/impact/run", response_model=ImpactRunResponse)
@@ -515,12 +508,11 @@ async def run_impact_analysis(payload: ImpactRunRequest):
     gt_targets = set()
     has_gt = False
     target_aoc = payload.aoc.model_dump() if payload.aoc is not None else None
-    scenario_files = {"scenario-new-01": "new_requirement.json", "scenario-mod-s13": "modified_requirement.json"}
-    if payload.scenario_id in scenario_files and payload.dataset == "M":
-        with open(os.path.join(DATA_DIR, scenario_files[payload.scenario_id]), encoding="utf-8") as f:
+    if payload.scenario_id in IMPACT_SCENARIOS and payload.dataset == IMPACT_SCENARIOS[payload.scenario_id][2]:
+        filename, expected_type, _ = IMPACT_SCENARIOS[payload.scenario_id]
+        with open(os.path.join(DATA_DIR, filename), encoding="utf-8") as f:
             scenario = json.load(f)
         reference = scenario["requirement"]
-        expected_type = "modify" if payload.scenario_id == "scenario-mod-s13" else "add"
         if (payload.text.strip() == reference["text"].strip()
                 and payload.component == reference["component"]
                 and payload.type == expected_type

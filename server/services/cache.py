@@ -151,11 +151,16 @@ METHOD_MAP = {
     "struct_rae": "struct_rae",
     "hybrid": "hybrid_bert_aoc",
     "hybrid_bert_aoc": "hybrid_bert_aoc",
+    # Symmetric control to the AOC hybrid (chapter 4): same α, RAE structural channel
+    "hybrid_rae": "hybrid_bert_rae",
+    "hybrid_bert_rae": "hybrid_bert_rae",
 }
+
+HYBRID_METHODS = {"hybrid_bert_aoc", "hybrid_bert_rae"}
 
 def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float = 0.60) -> Tuple[np.ndarray, float]:
     std_method = METHOD_MAP.get(method.lower(), method.lower())
-    alpha_key = round(alpha, 2) if std_method == "hybrid_bert_aoc" else 0.0
+    alpha_key = round(alpha, 2) if std_method in HYBRID_METHODS else 0.0
     cache_key = (dataset_id, mode, std_method, alpha_key)
 
     if cache_key in _matrix_cache:
@@ -174,7 +179,7 @@ def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float 
 
 def is_matrix_cached(dataset_id: str, mode: str, method: str, alpha: float) -> bool:
     std_method = METHOD_MAP.get(method.lower(), method.lower())
-    alpha_key = round(alpha, 2) if std_method == "hybrid_bert_aoc" else 0.0
+    alpha_key = round(alpha, 2) if std_method in HYBRID_METHODS else 0.0
     return (dataset_id, mode, std_method, alpha_key) in _matrix_cache
 
 def invalidate_dataset_cache(dataset_id: str, mode: Optional[str] = None):

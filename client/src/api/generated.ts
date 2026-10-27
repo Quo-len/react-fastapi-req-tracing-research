@@ -1062,6 +1062,8 @@ export interface components {
         ImpactScenarioOut: {
             /** Id */
             id: string;
+            /** Dataset the scenario ground truth belongs to */
+            dataset?: string;
             /** Type */
             type: string;
             /** Title */
@@ -1118,7 +1120,7 @@ export interface components {
              *       "hybrid"
              *     ]
              */
-            methods: ("tfidf" | "bert" | "aoc" | "rae" | "hybrid")[];
+            methods: ("tfidf" | "bert" | "aoc" | "rae" | "hybrid" | "hybrid_rae")[];
             /**
              * Alpha
              * @default 0.6

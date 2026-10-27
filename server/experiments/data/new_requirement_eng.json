@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "scenario_id": "SCENARIO-CHANGE-ADDITION-NEW-ENG-01",
+    "title": "Додавання вимоги NEW-ENG-01 до англомовного набору Eng",
+    "description": "Нова вимога компонента Security блокує транзакцію та вимагає біометричної перевірки за незвичної IP-адреси. Ті самі текст і еталон використовує дослідницький стенд (server/experiments/research_audit.py, сценарій Eng-auto таблиці 4.10).",
+    "dataset": "Eng",
+    "expected_impact_count": 3
+  },
+  "requirement": {
+    "id": "NEW-ENG-01",
+    "text": "The system shall block the transaction and require biometric scanning if an unusual IP address is detected during a transfer.",
+    "component": "Security"
+  },
+  "expected_impact_pairs": [
+    ["NEW-ENG-01", "SEC-03"],
+    ["NEW-ENG-01", "SEC-06"],
+    ["NEW-ENG-01", "TXN-07"]
+  ]
+}

@@ -1,0 +1,70 @@
+# Isolated end-to-end test stack: fresh Postgres, API, built client and a Playwright runner.
+#   docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit --exit-code-from e2e
+# UI mode against the running stack: cd client && BASE_URL=http://localhost:4173 npm run test:e2e:ui
+# Report: client/e2e-results/report/index.html (open with `npx playwright show-report e2e-results/report` in client/).
+# The SBERT model is taken read-only from the host Hugging Face cache (no download inside the container).
+name: req-tracing-e2e
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: traceability_e2e
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d traceability_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:password@db:5432/traceability_e2e
+    volumes:
+      - ${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile.e2e
+    environment:
+      E2E_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:4173:4173" # also lets `npm run test:e2e:ui` on the host drive this stack
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  e2e:
+    build:
+      context: ./client
+      dockerfile: Dockerfile.playwright
+    environment:
+      BASE_URL: http://web:4173
+      E2E_DATA_DIR: /data
+      CI: "1"
+    volumes:
+      - ./server/experiments:/data:ro
+      - ./client/e2e:/app/e2e:ro
+      - ./client/playwright.config.ts:/app/playwright.config.ts:ro
+      - ./client/e2e-results:/app/e2e-results
+    depends_on:
+      web:
+        condition: service_healthy

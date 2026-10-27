@@ -1,0 +1,10 @@
+venv
+.env
+**/__pycache__
+.pytest_cache
+.pytest_temp
+*.db
+experiments/results/audit*
+experiments/results/evaluation_*
+experiments/results/backend-tests
+experiments/results/final/.matplotlib
