@@ -57,7 +57,7 @@ def method_rows(d, methods):
     rows = []
     for m in methods:
         b = d['methods'][m]['best']
-        rows.append([NAMES[m], num(b['tau'], 2), b['tp'], b['fp'], b['fn'], num(b['precision']),
+        rows.append([SHORT[m], num(b['tau'], 2), b['tp'], b['fp'], b['fn'], num(b['precision']),
                      num(b['recall']), num(b['f1']), pct(100 * b['fdr']) if b['fdr'] is not None else '—'])
     return rows
 
@@ -80,7 +80,7 @@ def build_tables(r):
     for name in ['Eng-auto', 'Rent-prepared']:
         for m in ['baseline_bert', 'hybrid_bert_aoc', 'hybrid_bert_rae']:
             b = ds[name]['methods'][m]['best']
-            rows.append([*SPLIT[name], NAMES[m], num(b['tau'], 2), num(b['precision']), num(b['recall']),
+            rows.append([*SPLIT[name], SHORT[m], num(b['tau'], 2), num(b['precision']), num(b['recall']),
                          num(b['f1']), pct(100 * b['fdr']) if b['fdr'] is not None else '—'])
     t['other'] = table(['Набір', 'Режим', 'Метод', 'Поріг τ*', 'Точність P', 'Повнота R', 'F1-міра', 'FDR, %'], rows)
     t['cross_dataset'] = table(['Набір', 'Режим'] + [SHORT[m] for m in methods],
@@ -113,8 +113,9 @@ def build_tables(r):
             row += [span([b['tau'] for b in sel], 2), span([b['f1'] for b in sel], 3)]
         rows.append(row)
     t['ablation'] = table(['Варіант гібрида SBERT + AOC', 'τ*, M-prepared', 'F1, M-prepared', 'τ*, M-auto', 'F1, M-auto'], rows)
-    t['impact'] = table(['Набір', 'Режим', 'Сценарій', 'Вимога', 'Метод', 'Кандидатів', 'TP', 'FP', 'FN', 'IDA, %', 'SSR, %'], [
-        [*SPLIT[name], *IMPACT_LABELS[name], NAMES[m], x['predicted_count'], x['tp'], x['fp'], x['fn'],
+    # The scenario identifies the target requirement (named in section 4.3.3), so no separate requirement column.
+    t['impact'] = table(['Набір', 'Режим', 'Сценарій', 'Метод', 'Кандидатів', 'TP', 'FP', 'FN', 'IDA, %', 'SSR, %'], [
+        [*SPLIT[name], IMPACT_LABELS[name][0], SHORT[m], x['predicted_count'], x['tp'], x['fp'], x['fn'],
          pct(x['ida'] * 100), pct(x['search_reduction_percent'])]
         for name, d in r['impact'].items() for m, x in d['methods'].items()])
     order = ['M-prepared', 'M-mod-REQ-S-13', 'M-auto', 'Eng-auto']
