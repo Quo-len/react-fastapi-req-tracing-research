@@ -138,7 +138,6 @@ class AOCExtractor:
         raw_text = text.strip()
         t_lower = raw_text.lower()
 
-        # 1. Виділення умови (Condition)
         condition = ""
         cond_span = None
         all_markers = self.COND_MARKERS_UA + self.COND_MARKERS_EN
@@ -149,11 +148,9 @@ class AOCExtractor:
                 cond_span = (match.start(), len(raw_text))
                 break
 
-        # 2. Виділення дії (Action)
         action = ""
         action_match_span = None
 
-        # Спершу шукаємо дію після модального слова
         m_ua = self.MODAL_UA_RE.search(raw_text)
         if m_ua:
             cand = m_ua.group(1).lower()
@@ -171,7 +168,6 @@ class AOCExtractor:
                 action = cand
                 action_match_span = m_en.span(1)
 
-        # Якщо модальна конструкція не дала дії, шукаємо у словниках
         if not action:
             for v in sorted(self.UA_VERBS + self.EN_VERBS, key=len, reverse=True):
                 vm = re.search(r'\b' + re.escape(v) + r'\b', t_lower)
@@ -180,21 +176,17 @@ class AOCExtractor:
                     action_match_span = vm.span()
                     break
 
-        # 3. Виділення об'єкта (Object)
         obj = ""
         if action_match_span:
-            # Текст після дії та до початку умови
             end_pos = cond_span[0] if cond_span else len(raw_text)
             after_act = raw_text[action_match_span[1]:end_pos].strip()
 
-            # Очищуємо від прийменників та стоп-слів на початку
             words = after_act.split()
             while words and words[0].lower() in self.STOP_OBJECT_PREFIXES:
                 words.pop(0)
 
             obj = " ".join(words).strip().rstrip('.,;')
 
-        # Додаткова перевірка: об'єкт не повинен бути фіктивним стоп-словом або порожнім
         if obj.lower() in ['the', 'a', 'an', 'система', 'користувач', 'system', 'user', 'it']:
             obj = ""
 
@@ -230,7 +222,6 @@ class RAEExtractor:
         raw_text = text.strip()
         t_lower = raw_text.lower()
 
-        # 1. Визначення ролі (Role)
         role = ""
         all_roles = self.ROLES_UA + self.ROLES_EN
         for r in sorted(all_roles, key=len, reverse=True):
@@ -238,15 +229,11 @@ class RAEExtractor:
                 role = r
                 break
 
-        # 2. Дія (Action)
         aoc = self.aoc_extractor.extract(raw_text)
         action = aoc["action"]
 
-        # 3. Сутність (Entity)
-        # Сутність в RAE відповідає цільовому бізнес-ресурсу (Object в AOC)
         entity = aoc["object"]
 
-        # Якщо сутність не визначилась через об'єкт, шукаємо іменникову групу
         if not entity and aoc["condition"]:
             entity = aoc["condition"]
 
@@ -281,7 +268,6 @@ def get_requirement_aoc(req: Any) -> Dict[str, str]:
     Безпечно вилучає поля AOC з об'єкта або словника вимоги.
     Підтримує новий вкладений формат, спадкові JSON-структури та екстракцію на льоту.
     """
-    # 1. Прямий доступ до атрибута aoc
     if hasattr(req, 'aoc') and isinstance(req.aoc, dict) and req.aoc:
         return {
             "action": req.aoc.get("action") or "",
@@ -290,7 +276,6 @@ def get_requirement_aoc(req: Any) -> Dict[str, str]:
             "variant": "AOC"
         }
 
-    # 2. Розбір structured_data
     sdata = None
     if hasattr(req, 'structured_data'):
         sdata = req.structured_data
@@ -308,7 +293,6 @@ def get_requirement_aoc(req: Any) -> Dict[str, str]:
                         "condition": parsed["aoc"].get("condition") or "",
                         "variant": "AOC"
                     }
-                # Спадковий прямий словник AOC
                 return {
                     "action": parsed.get("action") or "",
                     "object": parsed.get("object") or "",
@@ -332,7 +316,6 @@ def get_requirement_aoc(req: Any) -> Dict[str, str]:
             "variant": "AOC"
         }
 
-    # 3. Екстракція на льоту з тексту
     text = getattr(req, 'text', None) or (req.get('text') if isinstance(req, dict) else "")
     return AOCExtractor().extract(text)
 
@@ -342,7 +325,6 @@ def get_requirement_rae(req: Any) -> Dict[str, str]:
     Безпечно вилучає поля RAE з об'єкта або словника вимоги.
     Гарантує незалежність RAE від полів AOC.
     """
-    # 1. Прямий доступ до атрибута rae
     if hasattr(req, 'rae') and isinstance(req.rae, dict) and req.rae:
         return {
             "role": req.rae.get("role") or "",
@@ -351,7 +333,6 @@ def get_requirement_rae(req: Any) -> Dict[str, str]:
             "variant": "RAE"
         }
 
-    # 2. Розбір structured_data
     sdata = None
     if hasattr(req, 'structured_data'):
         sdata = req.structured_data
@@ -378,7 +359,6 @@ def get_requirement_rae(req: Any) -> Dict[str, str]:
             "variant": "RAE"
         }
 
-    # 3. Екстракція на льоту з тексту
     text = getattr(req, 'text', None) or (req.get('text') if isinstance(req, dict) else "")
     return RAEExtractor().extract(text)
 
@@ -395,7 +375,6 @@ def get_requirement_component(req: Any) -> str:
 
     fn = getattr(req, 'file_name', None) or (req.get('file_name') if isinstance(req, dict) else None)
     if fn and fn.strip() and fn.strip() != "manual":
-        # Якщо file_name має вигляд 'requirements_m.txt', не використовуємо його як компонент
         clean = fn.replace(".txt", "").replace(".md", "").replace("requirements_", "").strip()
         if clean and clean not in ["manual", "m", "s", "eng", "rent"]:
             return clean

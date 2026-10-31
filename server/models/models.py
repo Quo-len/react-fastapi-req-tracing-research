@@ -72,16 +72,16 @@ class Run(Base):
     __tablename__ = "runs"
     
     id = Column(String, primary_key=True, index=True, default=generate_uuid)
-    batch_id = Column(String, nullable=True, index=True)  # один запуск стенда = кілька методів
+    batch_id = Column(String, nullable=True, index=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     dataset = Column(String, nullable=False)
-    mode = Column(String, nullable=False)  # 'prepared' | 'auto'
-    method = Column(String, nullable=False)  # 'tfidf' | 'bert' | 'aoc' | 'rae' | 'hybrid'
+    mode = Column(String, nullable=False)  
+    method = Column(String, nullable=False)  
     alpha = Column(Float, nullable=True)
     tau = Column(Float, nullable=False)
-    tau_source = Column(String, default="manual")  # 'manual' | 'calibrated' | 'transferred'
+    tau_source = Column(String, default="manual") 
     model_name = Column(String, default="paraphrase-multilingual-MiniLM-L12-v2")
-    metrics = Column(Text, nullable=False)  # JSON
+    metrics = Column(Text, nullable=False)   
     runtime_ms = Column(Float, nullable=False)
     n_links = Column(Integer, nullable=False)
 

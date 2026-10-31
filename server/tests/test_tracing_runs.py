@@ -55,7 +55,6 @@ async def test_anonymous_workspace_run_apply_export_delete(async_client, test_db
     assert (await async_client.delete(f'/tracing/{project_id}/runs/{run_id}')).status_code == 200
     assert (await async_client.get(f'/tracing/{project_id}/runs')).json() == []
     assert (await test_db.execute(select(Link).where(Link.tracing_run_id == run_id))).scalars().all() == []
-    # Applying a run copies links into the current graph; removing history preserves them.
     assert len((await async_client.get(f'/tracing/{project_id}/links')).json()) == 1
     assert (await async_client.delete(f'/projects/{project_id}')).status_code == 200
     assert (await test_db.execute(select(Link))).scalars().all() == []

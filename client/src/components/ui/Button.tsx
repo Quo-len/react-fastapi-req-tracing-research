@@ -29,8 +29,7 @@ const variantStyles: Record<ButtonVariant, string> = {
     "border border-transparent bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/20 active:bg-[var(--line)]/40 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20",
   danger:
     "border border-[var(--bad)] bg-transparent text-[var(--bad)] hover:bg-[var(--bad)]/10 active:bg-[var(--bad)]/20 focus-visible:ring-2 focus-visible:ring-[var(--bad)]/30",
-  ok:
-    "border border-[var(--ok)] bg-transparent text-[var(--ok)] hover:bg-[var(--ok)]/10 active:bg-[var(--ok)]/20 focus-visible:ring-2 focus-visible:ring-[var(--ok)]/30",
+  ok: "border border-[var(--ok)] bg-transparent text-[var(--ok)] hover:bg-[var(--ok)]/10 active:bg-[var(--ok)]/20 focus-visible:ring-2 focus-visible:ring-[var(--ok)]/30",
   secondary:
     "border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--line)]/20 active:bg-[var(--line)]/40 focus-visible:ring-2 focus-visible:ring-[var(--accent)]/20",
   warning:
@@ -67,7 +66,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading ? (
-          <Loader2 className="animate-spin text-current" size={size === "sm" ? 14 : 16} />
+          <Loader2
+            className="animate-spin text-current"
+            size={size === "sm" ? 14 : 16}
+          />
         ) : (
           icon && <span className="inline-flex shrink-0">{icon}</span>
         )}

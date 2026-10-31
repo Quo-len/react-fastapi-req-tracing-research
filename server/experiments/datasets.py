@@ -39,7 +39,6 @@ class RequirementItem:
         self.text = text
         self.component = component
         
-        # Якщо структурні поля не передані заздалегідь, система вилучає їх з сирого тексту на льоту
         if aoc is None:
             from logic.structuring import AOCExtractor
             self.aoc = AOCExtractor().extract(text)
@@ -99,9 +98,6 @@ def _load_json(filename: str) -> Dict:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-# ==============================================================================
-# 1. ЗАВАНТАЖЕННЯ DATASET-S (Small: 20 вимог)
-# ==============================================================================
 _data_s = _load_json("dataset_s.json")
 
 def build_dataset_small(from_raw: bool = False) -> Tuple[List[RequirementItem], List[Tuple[str, str]]]:
@@ -119,9 +115,6 @@ def build_dataset_small(from_raw: bool = False) -> Tuple[List[RequirementItem], 
     gt_pairs = [tuple(p) for p in _data_s["ground_truth_pairs"]]
     return reqs, gt_pairs
 
-# ==============================================================================
-# 2. ЗАВАНТАЖЕННЯ DATASET-M (Medium: 60 вимог, 4 модулі)
-# ==============================================================================
 _data_m = _load_json("dataset_m.json")
 
 COMPONENTS = _data_m.get("components", [
@@ -161,9 +154,6 @@ def build_dataset_medium(from_raw: bool = False) -> Tuple[List[RequirementItem],
     gt_pairs = [tuple(p) for p in _data_m["ground_truth_pairs"]]
     return reqs, gt_pairs
 
-# ==============================================================================
-# 3. СЦЕНАРІЙ ДОДАВАННЯ НОВОЇ ВИМОГИ (Change Impact Analysis)
-# ==============================================================================
 _data_new = _load_json("new_requirement.json")
 _nr = _data_new["requirement"]
 
@@ -176,9 +166,6 @@ NEW_REQUIREMENT = RequirementItem(
 )
 EXPECTED_IMPACT_PAIRS = [tuple(p) for p in _data_new["expected_impact_pairs"]]
 
-# ==============================================================================
-# 4. ЗАВАНТАЖЕННЯ DATASET-L (Large: 300 вимог для стрес-тестування)
-# ==============================================================================
 _data_l = _load_json("dataset_l.json")
 
 def build_dataset_large() -> List[RequirementItem]:
@@ -188,9 +175,6 @@ def build_dataset_large() -> List[RequirementItem]:
         for r in _data_l["requirements"]
     ]
 
-# ==============================================================================
-# 5. ЗАВАНТАЖЕННЯ DATASET-RENT (Система прокату: 20 вимог)
-# ==============================================================================
 def build_dataset_rent(from_raw: bool = False) -> Tuple[List[RequirementItem], List[Tuple[str, str]], List[str]]:
     """Повертає Dataset-RENT (20 вимог) та еталонні зв'язки Ground Truth."""
     if from_raw:

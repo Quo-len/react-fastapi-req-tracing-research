@@ -1,44 +1,43 @@
-﻿# Контекст проєкту
+# Project Context
 
-Однокористувацьке дослідницьке середовище магістерської роботи з трасування вимог і аналізу впливу змін. Облікових записів та автентифікації немає. Мова інтерфейсу — українська.
+A single-user research environment for requirements traceability and change impact analysis, developed for a master's project. It has no user accounts or authentication. The interface is in Ukrainian.
 
-## Архітектура
+## Architecture
 
-- `client/`: React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router, React Flow, Recharts. Точні версії — у `package-lock.json`.
-- `client/src/api/client.ts`: fetch-клієнт та експорт типів із `generated.ts`; схема API визначається FastAPI. Не дублювати контракти у компонентах.
-- `client/src/components/layout/Shell.tsx`: навігація, dataset і mode в URL. Набори S, M, Eng, Rent, L; Eng підтримує auto, L призначений для швидкодії.
-- `client/src/features/`: lab, data, impact, sweep, transfer, benchmark, runs. Спільні стани задач і форматування — `shared/researchState.ts`, компоненти — `shared/ResearchUI.tsx`.
-- `server/routers/lab.py`: API лабораторії, параметричного пошуку, перенесення, впливу, швидкодії та журналу.
-- `server/services/jobs.py`: фонові задачі у пам’яті процесу. Вони не зберігаються після перезапуску сервера. Клієнт опитує `/jobs/{id}` до completed або failed.
-- `server/logic/core_tracing.py`: спільне розрахункове ядро. AOC — Action–Object–Condition; RAE — Role–Action–Entity; структуризація використовує правила з `server/logic/structuring.py`.
-- FastAPI, SQLAlchemy Async, SQLite або PostgreSQL. Модель SentenceTransformers: `paraphrase-multilingual-MiniLM-L12-v2`.
+- `client/` uses React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router, React Flow, and Recharts. See `package-lock.json` for exact versions.
+- `client/src/api/client.ts` contains the fetch client and re-exports types from `generated.ts`. FastAPI defines the API schema. Use the API types directly in components.
+- `client/src/components/layout/Shell.tsx` handles navigation and stores the dataset and mode in the URL. Available datasets are S, M, Eng, Rent, and L. Eng supports auto mode, and L is used for benchmarking.
+- `client/src/features/` contains lab, data, impact, sweep, transfer, benchmark, and runs. Shared job state and formatting live in `shared/researchState.ts`, and shared components live in `shared/ResearchUI.tsx`.
+- `server/routers/lab.py` exposes the lab, parameter sweeps, threshold transfer, impact analysis, benchmarking, and run history.
+- `server/services/jobs.py` holds background jobs in process memory. A server restart clears them. The client polls `/jobs/{id}` until the job status is `completed` or `failed`.
+- `server/logic/core_tracing.py` contains the shared scoring logic. AOC stands for Action–Object–Condition and RAE for Role–Action–Entity. Structured extraction uses rules from `server/logic/structuring.py`.
+- The backend uses FastAPI and async SQLAlchemy with SQLite or PostgreSQL. The SentenceTransformers model is `paraphrase-multilingual-MiniLM-L12-v2`.
 
-## Поведінка інтерфейсу
+## Interface behavior
 
-- `/lab`: матриця, граф і порівняння методів; `/data`: перегляд і редагування вимог.
-- `/sweep`: сітка α×τ, F1-міра, FDR і чутливість; максимум обчислюється з відповіді API. Сітка τ із кроком 0,05 не містить 0,42.
-- `/transfer`: фіксований протокол M-auto → Eng-auto та Rent-auto; кожен метод калібрує власний поріг на джерелі, цільові набори не перекалібровуються.
-- `/impact`: додавання/модифікація, власні поля AOC, керування GuardLink; еталон доступний лише для відповідного незміненого сценарію M. Для власного тексту IDA та P не оцінюються. При модифікації сама вимога виключається зі списку кандидатів і знаменника SSR.
-- `/benchmark`: набір L, розміри 20–300; середній час і SD. SD не називати довірчим інтервалом.
-- `/runs`: фільтри, деталі, підтверджене видалення, CSV усього журналу. Фільтри журналу незалежні від глобального набору.
-- React Query керує асинхронними запитами. Поточний Toast API: `showToast(message, type)`.
-- CSS-змінні: `--panel`, `--line`, `--ink`, `--muted`, `--accent`, `--ok`, `--bad`.
+- `/lab` shows the matrix, graph, and method comparison. `/data` lets users view and edit requirements.
+- `/sweep` shows the α×τ grid, F1 score, FDR, and sensitivity. The maximum comes from the API response. The τ grid uses a step of 0.05, so it excludes 0.42.
+- `/transfer` follows a fixed protocol from M-auto to Eng-auto and Rent-auto. Each method calibrates its own threshold on the source and applies that threshold to the target datasets.
+- `/impact` supports addition and modification, custom AOC fields, and GuardLink controls. Ground truth is available only for the corresponding unmodified M scenario. Custom text has no IDA or precision score. In modification scenarios, the requirement itself is excluded from the candidate list and the SSR denominator.
+- `/benchmark` uses dataset L at sizes from 20 to 300 requirements. It reports mean runtime and standard deviation (SD).
+- `/runs` provides filters, details, deletion with confirmation, and CSV export of the full history. Run filters are independent of the global dataset.
+- React Query handles asynchronous requests. The current toast API is `showToast(message, type)`.
+- Shared CSS variables include `--panel`, `--line`, `--ink`, `--muted`, `--accent`, `--ok`, and `--bad`.
 
-## Збереження та сумісність
+## Persistence and compatibility
 
-`Run` / таблиця `runs` зберігає розрахунки нового API лабораторії. Попереднє API проєктів використовує `TracingRun` / `tracing_runs` та `links.tracing_run_id`. Це різні контракти; не перейменовувати або об’єднувати їх без міграції даних. Назву «експеримент» залишати для наукових досліджень, а збережений розрахунок називати запуском. `server/migrations.py` переносить стару схему experiments та видаляє users/owner_id при запуску сервера.
+`Run` and the `runs` table store calculations from the new lab API. The earlier project API uses `TracingRun`, `tracing_runs`, and `links.tracing_run_id`. Renaming or merging these contracts requires a data migration. Use “experiment” for research and “run” for a saved calculation. At startup, `server/migrations.py` migrates the old `experiments` schema and removes `users` and `owner_id`.
 
-## Наукові матеріали
+## Research materials
 
-- Основний текст: `docs/masters-thesis/`; правила оформлення — `docs/masters-thesis/RULES.md`.
-- Дані: `server/experiments/data/`; відтворювані вимірювання — `server/experiments/results/audit/measurements.json`.
-- Скрипти дослідження: `server/experiments/run_all.py`, `research_audit.py` та пов’язані модулі.
-- Не підставляти числа із записки у результати інтерактивного запуску. Не ототожнювати SSR зі скороченням часу роботи аналітика. Висновок про вплив мови потребує контролю предметної області та інших факторів.
-- Не перегенеровувати дослідницькі артефакти лише через зміну UI. Зберігати походження вимірювань і перевірки хешів.
+- Datasets are in `server/experiments/data/`. Reproducible measurements are in `server/experiments/results/audit/measurements.json`.
+- Research scripts include `server/experiments/run_all.py`, `research_audit.py`, and related modules.
+- The API calculates interactive run results. SSR measures the reduction in candidates considered. Conclusions about the effect of language require controlling for domain and other factors.
+- Regenerate research artifacts only when the research inputs or methods require it. Preserve measurement provenance and hash checks.
 
-## Запуск і перевірка
+## Run and verify
 
-Із `server/`: активувати venv, встановити requirements.txt, налаштувати DATABASE_URL, виконати `uvicorn main:app --reload`.
-Із `client/`: `npm ci`, `npm run dev`; рекомендовано Node.js 22.12+. Vite проксі спрямовує API на localhost:8000 і залишає HTML-навігацію SPA.
+From `server/`, activate the virtual environment, install `requirements.txt`, configure `DATABASE_URL`, and run `uvicorn main:app --reload`.
+From `client/`, run `npm ci` and `npm run dev`. Node.js 22.12+ is recommended. Vite proxies API requests to localhost:8000, and the SPA handles HTML navigation.
 
-Перевірки: `npm run build`, ESLint для змінених файлів, `python -m pytest tests -q` із server. Тести використовують окрему SQLite. Якщо стандартний basetemp недоступний на Windows, передати нову доступну директорію через `--basetemp`; не видаляти чужі тимчасові файли.
+Run `npm run build`, ESLint on changed files, and `python -m pytest tests -q` from `server`. Tests use a separate SQLite database. If the standard pytest temp directory is inaccessible on Windows, pass a fresh, writable directory with `--basetemp`.

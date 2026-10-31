@@ -8,7 +8,7 @@ class BackgroundJob:
     def __init__(self, job_type: str):
         self.id = str(uuid.uuid4())
         self.type = job_type
-        self.status = "pending"  # pending, running, completed, failed
+        self.status = "pending" 
         self.progress = 0.0
         self.result: Optional[Any] = None
         self.error: Optional[str] = None

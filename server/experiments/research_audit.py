@@ -42,12 +42,10 @@ MANIFEST = ['server/experiments/research_audit.py', 'server/experiments/engine.p
             'server/experiments/datasets.py', 'server/logic/structuring.py',
             'server/logic/tracing.py', 'server/logic/core_tracing.py', 'server/logic/importer.py']
 
-# Ablation of the heuristic coefficients of (2.3)-(2.4): one factor at a time, ±0.1.
 PAIRWISE_ABLATION = [
     ('base', {}),
     ('k_ij = 1', {'use_k': False}),
     ('без «дія–умова»', {'use_ac': False}),
-    # A weight changes by ±0,10, each of the other two by ∓0,05, so the sum stays 1.
     ('w_O = 0,35', {'w_obj': .35, 'w_ac': .35 + .05, 'w_act': .20 + .05}),
     ('w_O = 0,55', {'w_obj': .55, 'w_ac': .35 - .05, 'w_act': .20 - .05}),
     ('w_AC = 0,25', {'w_ac': .25, 'w_obj': .45 + .05, 'w_act': .20 + .05}),
@@ -126,7 +124,6 @@ def bootstrap(name, data, matrices, reqs, gt):
 
 def measure_timings(engine, report, save):
     report['timings'] = []
-    # One unrecorded warmup, five measured runs; rotate method order between repeats.
     large = build_dataset_large()
     methods = ['baseline_tfidf', 'baseline_bert', 'hybrid_bert_aoc']
     for size in [20, 60, 100, 150, 200, 300]:
@@ -201,7 +198,6 @@ def main():
         data['bootstrap'] = bootstrap(name, data, matrices[name], reqs, gt)
         save()
 
-    # Threshold transfer: chosen on M, applied without tuning on the target ground truth.
     for source, targets in [('M-auto', ['Eng-auto', 'Rent-auto']), ('M-prepared', ['Rent-prepared'])]:
         for name in targets:
             reqs, gt = case_map[name]
@@ -210,7 +206,6 @@ def main():
                                  report['datasets'][source]['methods'][method]['best']['tau'])
                 for method in METHODS})
 
-    # Ablation of the hybrid SBERT + AOC on M-prepared and M-auto; τ calibrated per variant.
     for name in ['M-prepared', 'M-auto']:
         reqs, gt = case_map[name]
         report['ablation'][name] = []

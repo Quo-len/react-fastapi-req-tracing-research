@@ -12,7 +12,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block mb-1.5 text-sm font-medium text-gray-700">
+          <label
+            htmlFor={inputId}
+            className="block mb-1.5 text-sm font-medium text-gray-700"
+          >
             {label}
           </label>
         )}

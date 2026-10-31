@@ -122,7 +122,7 @@ class SimulateRequest(BaseModel):
     text: str
     threshold: float = 0.42
     alpha: float = 0.60
-    mode: Optional[str] = "add"  # "add" | "modify"
+    mode: Optional[str] = "add"  
     target_requirement_id: Optional[str] = None
     component: Optional[str] = "Загальні"
     method: Optional[str] = "hybrid_bert_aoc"

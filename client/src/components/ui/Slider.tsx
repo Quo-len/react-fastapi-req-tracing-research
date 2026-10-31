@@ -85,7 +85,9 @@ export function Slider({
             disabled={disabled}
             onChange={handleInputChange}
             className={`w-14 h-7 text-right px-1.5 text-[12px] font-mono rounded-[6px] border bg-[var(--panel)] text-[var(--ink)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] ${
-              error ? "border-[var(--bad)] text-[var(--bad)]" : "border-[var(--line)]"
+              error
+                ? "border-[var(--bad)] text-[var(--bad)]"
+                : "border-[var(--line)]"
             }`}
           />
         </div>
@@ -106,7 +108,9 @@ export function Slider({
       </div>
 
       {error ? (
-        <span className="text-[11px] text-[var(--bad)] leading-tight">{error}</span>
+        <span className="text-[11px] text-[var(--bad)] leading-tight">
+          {error}
+        </span>
       ) : disabled && disabledReason ? (
         <span className="text-[11px] text-[var(--muted)] leading-tight italic">
           {disabledReason}

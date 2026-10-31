@@ -14,7 +14,9 @@ const pages: [string, string, RegExp][] = [
 test("кореневий шлях відкриває стенд трасування", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/lab/);
-  await expect(page.getByRole("heading", { name: "Кандидатні зв’язки" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Кандидатні зв’язки" }),
+  ).toBeVisible();
 });
 
 test("кожен пункт лівого меню відкриває свою сторінку", async ({ page }) => {

@@ -27,12 +27,10 @@ tags_metadata = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # 1. Database schema and tables initialization
     async with engine.begin() as conn:
         await conn.run_sync(migrate_schema)
         await conn.run_sync(Base.metadata.create_all)
     
-    # 2. Pre-warm SentenceTransformer and pre-cache benchmark matrices
     warm_up_cache()
     
     yield

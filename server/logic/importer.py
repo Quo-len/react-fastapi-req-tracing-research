@@ -18,7 +18,6 @@ HEADER_RE = re.compile(
     re.IGNORECASE
 )
 
-# Підтримує ідентифікатори: REQ-S-01, REQ-M-22, NEW-ENG-01, SEC-03, REQ-1, R-01, 12, тощо
 REQ_ID_RE = re.compile(
     r'^([A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)\s*[:.]\s+(.+)$'
 )
@@ -63,14 +62,12 @@ def parse_requirements_file_content(
         nonlocal current_id, current_text_parts
         if current_id and current_text_parts:
             full_text = " ".join(current_text_parts).strip()
-            # Очищення від маркерів цитування, наприклад [cite: 1]
             full_text = re.sub(r'\[cite:\s*\d+\]', '', full_text).strip()
             
             if full_text:
                 cid = current_id.strip()
                 if cid in seen_ids:
                     duplicate_ids.append(cid)
-                    # Додаємо суфікс для запобігання втрати даних при колізіях
                     cid_final = f"{cid}_dup{len(duplicate_ids)}"
                 else:
                     cid_final = cid
@@ -99,7 +96,6 @@ def parse_requirements_file_content(
             flush_current()
             continue
 
-        # 1. Перевірка на заголовок секції/компонента
         hm = HEADER_RE.match(line)
         if hm and not REQ_ID_RE.match(line):
             flush_current()
@@ -109,14 +105,12 @@ def parse_requirements_file_content(
                 current_component = comp_name
             continue
 
-        # 2. Перевірка на рядок з ідентифікатором вимоги
         rm = REQ_ID_RE.match(line)
         if rm:
             flush_current()
             current_id = rm.group(1).strip().upper()
             current_text_parts = [rm.group(2).strip()]
         else:
-            # 3. Багаторядкове продовження або вимога без явного ID
             if current_id:
                 current_text_parts.append(line)
             else:
@@ -127,7 +121,6 @@ def parse_requirements_file_content(
     flush_current()
 
     if duplicate_ids:
-        # Можемо логувати або попередити про дублікати
         pass
 
     return reqs

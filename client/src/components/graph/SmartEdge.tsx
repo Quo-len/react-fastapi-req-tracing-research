@@ -149,7 +149,13 @@ const SmartEdge = ({
         >
           {label && (
             <div className="flex flex-col items-center">
-              <button type="button" disabled={!onEdgeSelect} onClick={() => onEdgeSelect?.(id)} aria-label={`Відкрити пару ${source} та ${target}`} className="bg-white/90 px-1.5 py-0.5 rounded border border-blue-100 text-sm font-bold text-blue-700 shadow-sm backdrop-blur-sm">
+              <button
+                type="button"
+                disabled={!onEdgeSelect}
+                onClick={() => onEdgeSelect?.(id)}
+                aria-label={`Відкрити пару ${source} та ${target}`}
+                className="bg-white/90 px-1.5 py-0.5 rounded border border-blue-100 text-sm font-bold text-blue-700 shadow-sm backdrop-blur-sm"
+              >
                 {label}
               </button>
               {sourceLabel && (
@@ -187,22 +193,24 @@ const SmartEdge = ({
               />
             </button>
           )}
-          {onEdgeDelete && <button
-            className="w-5 h-5 bg-white border border-gray-200 rounded-full flex items-center justify-center text-red-500 shadow-sm hover:bg-red-50 hover:border-red-200 transition-all cursor-pointer group"
-            onClick={(event) => {
-              event.stopPropagation();
-              if (window.confirm("Видалити цей зв’язок?")) {
-                onEdgeDelete?.(id);
-              }
-            }}
-            title="Видалити зв’язок"
-          >
-            <X
-              size={10}
-              strokeWidth={3}
-              className="group-hover:scale-110 transition-transform"
-            />
-          </button>}
+          {onEdgeDelete && (
+            <button
+              className="w-5 h-5 bg-white border border-gray-200 rounded-full flex items-center justify-center text-red-500 shadow-sm hover:bg-red-50 hover:border-red-200 transition-all cursor-pointer group"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (window.confirm("Видалити цей зв’язок?")) {
+                  onEdgeDelete?.(id);
+                }
+              }}
+              title="Видалити зв’язок"
+            >
+              <X
+                size={10}
+                strokeWidth={3}
+                className="group-hover:scale-110 transition-transform"
+              />
+            </button>
+          )}
         </div>
       </EdgeLabelRenderer>
     </>

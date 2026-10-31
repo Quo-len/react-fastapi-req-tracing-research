@@ -1,130 +1,127 @@
-﻿# Стенд трасування вимог
+# Requirements Traceability Testbed
 
-Однокористувацький дослідницький вебзастосунок магістерської роботи: порівняння TF-IDF, SBERT, AOC, RAE та гібридного методу; аналіз впливу змін вимог. Реєстрація та облікові записи відсутні.
+A single-user research web application developed for a master's project. It compares TF-IDF, SBERT, AOC, RAE, and hybrid scoring and analyzes the impact of requirement changes. The application has no registration or user accounts.
 
-## Розділи інтерфейсу
+## Interface
 
-| Маршрут | Призначення |
+| Route | Purpose |
 | --- | --- |
-| `/lab` | Матриця, граф зв’язків і метрики трасування |
-| `/data` | Перегляд та редагування вимог |
-| `/sweep` | Пошук параметрів α і τ, теплова карта та чутливість F1 |
-| `/transfer` | Перенесення порогів M-auto → Eng-auto / Rent-auto |
-| `/impact` | Сценарії додавання й модифікації, власна вимога, IR та SSR |
-| `/benchmark` | Час ядра для 20–300 вимог, середнє та SD |
-| `/runs` | Журнал, фільтри, деталі, видалення й CSV |
+| `/lab` | Traceability matrix, link graph, and metrics |
+| `/data` | View and edit requirements |
+| `/sweep` | Search α and τ, visualize the grid as a heatmap, and measure F1 sensitivity |
+| `/transfer` | Transfer thresholds from M-auto to Eng-auto and Rent-auto |
+| `/impact` | Addition and modification scenarios, custom requirements, IR, and SSR |
+| `/benchmark` | Core algorithm runtime for 20–300 requirements, reported as mean and SD |
+| `/runs` | Run history, filters, details, deletion, and CSV export |
 
-Пошук використовує активні dataset/mode з URL. Перенесення та швидкодія мають власні фіксовані протоколи. Результати надходять від API, а не копіюються з тексту записки. Фонові задачі зберігаються у пам’яті сервера; після його перезапуску вони недоступні. Результати `/lab/run` зберігаються в БД і доступні в журналі.
+The sweep uses the active dataset and mode from the URL. Threshold transfer and benchmarking follow their own fixed protocols. Results come from the API. Background jobs are stored in server memory and disappear when the server restarts. Results from `/lab/run` are saved to the database and available in the run history.
 
-## Локальний запуск
+## Run locally
 
-Потрібні Node.js 22.12+, Python із залежностями `server/requirements.txt` та SQLite або PostgreSQL. Для PostgreSQL можна використати `docker compose up -d`.
+You need Node.js 22.12+, Python with the dependencies in `server/requirements.txt`, and SQLite or PostgreSQL. You can start PostgreSQL with `docker compose up -d`.
 
-Із директорії `server`:
+Run the following from `server`.
 
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-# Налаштуйте DATABASE_URL у .env
+# Configure DATABASE_URL in .env
 uvicorn main:app --reload
 ```
 
-Модель SentenceTransformers завантажується при першому використанні; для роботи без мережі вона має бути в локальному кеші.
+The SentenceTransformers model downloads on first use. Offline use requires a locally cached copy.
 
-В іншому терміналі, з `client`:
+In a separate terminal, run the following from `client`.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Інтерфейс: http://localhost:5173. API: http://localhost:8000/docs. Vite проксі очікує API на порту 8000; HTML-навігація обробляється SPA. Для окремого розгортання налаштуйте `VITE_API_BASE`; конфігурації — `render.yaml` та `docker-compose.yaml`.
+The interface runs at http://localhost:5173, and the API documentation is at http://localhost:8000/docs. The Vite proxy expects the API on port 8000, and the SPA handles HTML navigation. For separate deployments, configure `VITE_API_BASE`. Deployment configuration is in `render.yaml` and `docker-compose.yaml`.
 
-## Відтворення експериментів
+## Reproduce experiments
 
-Усі експерименти розділу 4 записки запускаються звичайними Python-скриптами з каталогу `server/experiments/`; для зручності їх зібрано в команди [just](https://github.com/casey/just) у файлі `justfile` у корені репозиторію.
+Python scripts in `server/experiments/` run the experiments. The root `justfile` defines the [just](https://github.com/casey/just) commands.
 
-1. Встановіть just: `winget install Casey.Just` (Windows) або `brew install just` (macOS).
-2. Підготуйте середовище (один раз): `just setup`. Модель SBERT `paraphrase-multilingual-MiniLM-L12-v2` завантажується при першому запуску й надалі береться з локального кешу.
-3. Відтворіть експерименти: `just reproduce`.
+1. Install just with `winget install Casey.Just` on Windows or `brew install just` on macOS.
+2. Set up the environment once with `just setup`. The first run downloads the `paraphrase-multilingual-MiniLM-L12-v2` SBERT model. Later runs use the local cache.
+3. Reproduce the experiments with `just reproduce`.
 
-`just reproduce` виконує дві дії:
+`just reproduce` runs two commands.
 
-- `just experiments` – заново обчислює всі вимірювання (набори S, M, Rent, Eng, перебір порогів, бутстреп, перенесення порогів, абляцію, аналіз впливу змін, час обчислень) і записує їх у `server/experiments/results/demo/`. Триває кілька хвилин;
-- `just compare` – порівнює отримані таблиці зі знімком `server/experiments/results/final/`, на якому побудовано розділ 4. Таблиці якості мають збігатися повністю, оскільки обчислення детерміновані; час виконання залежить від комп’ютера й виводиться поруч для порівняння.
+- `just experiments` recomputes all measurements for the S, M, Rent, and Eng datasets, including threshold sweeps, bootstrapping, threshold transfer, ablation, change impact analysis, and timing. It takes a few minutes and writes to `server/experiments/results/demo/`.
+- `just compare` compares the new tables with the snapshot in `server/experiments/results/final/`. The quality tables should match exactly because their calculations are deterministic. Runtime depends on the computer and appears alongside the reference values for comparison.
 
-Знімок `results/final/` позначено файлом `FROZEN` і повторним запуском не перезаписується.
+The `FROZEN` marker protects the `results/final/` snapshot from being overwritten by a routine rerun.
 
-### Розташування файлів
+### File locations
 
-**Вхідні дані** – `server/experiments/data/`:
+**Input data** is in `server/experiments/data/`.
 
-| Файл | Вміст | Де використовується |
+| File | Contents | Used by |
 | --- | --- | --- |
-| `dataset_s.json`, `dataset_m.json`, `dataset_rent.json` | тексти вимог, компоненти, підготовлені поля AOC / RAE та еталонні пари | S-prepared, M-prepared, Rent-prepared |
-| `raw/requirements_m.txt`, `raw/requirements_rent.txt` | вихідні тексти специфікацій, згруповані за розділами; поля вилучає екстрактор | M-auto, Rent-auto |
-| `ground_truth/ground_truth_m.json`, `ground_truth_rent.json` | еталонні пари для режиму auto | M-auto, Rent-auto |
-| `dataset_eng.json` | англомовний набір без підготовлених полів, з еталонними парами | Eng-auto |
-| `dataset_l.json` | набір до 300 вимог без еталона | час обчислень |
-| `new_requirement.json`, `modified_requirement.json` | сценарії змін (нова вимога REQ-NEW-01 і нова редакція REQ-S-13) з еталонними залежностями | аналіз впливу змін |
+| `dataset_s.json`, `dataset_m.json`, `dataset_rent.json` | Requirement texts, components, prepared AOC and RAE fields, and ground-truth pairs | S-prepared, M-prepared, Rent-prepared |
+| `raw/requirements_m.txt`, `raw/requirements_rent.txt` | Source specifications grouped by section, with fields extracted automatically | M-auto, Rent-auto |
+| `ground_truth/ground_truth_m.json`, `ground_truth/ground_truth_rent.json` | Ground-truth pairs for auto mode | M-auto, Rent-auto |
+| `dataset_eng.json` | English-language dataset with ground-truth pairs and no prepared fields | Eng-auto |
+| `dataset_l.json` | Up to 300 requirements without ground truth | Runtime benchmarks |
+| `new_requirement.json`, `modified_requirement.json` | Change scenarios for the new requirement REQ-NEW-01 and the revised requirement REQ-S-13, with ground-truth dependencies | Change impact analysis |
 
-Вміст `raw/` і `ground_truth/` згенеровано з `dataset_*.json` скриптом `split_raw_data.py`: ті самі тексти без підготовлених полів, щоб режим auto отримував лише текст і розділи специфікації. Файли `raw/requirements_s.txt`, `raw/new_requirement.txt`, `ground_truth/ground_truth_s.json` і `ground_truth/ground_truth_impact.json` у вимірюваннях не читаються.
+The `split_raw_data.py` script generates `raw/` and `ground_truth/` from `dataset_*.json`. Auto mode receives the original text and specification sections with the prepared fields removed. The measurements do not read `raw/requirements_s.txt`, `raw/new_requirement.txt`, `ground_truth/ground_truth_s.json`, or `ground_truth/ground_truth_impact.json`.
 
-**Обчислювальне ядро** – `server/logic/` (той самий код використовує вебзастосунок):
+**Scoring logic** is in `server/logic/` and is shared with the web application.
 
-- `structuring.py` – правиловий екстрактор полів AOC і RAE;
-- `core_tracing.py` – TF-IDF, SBERT, структурні оцінки AOC / RAE, компонентне послаблення, гібридна оцінка та оцінка впливу змін;
-- `tracing.py` – завантаження моделі SBERT і адаптер ядра для API.
+- `structuring.py` extracts AOC and RAE fields using rules.
+- `core_tracing.py` implements TF-IDF, SBERT, AOC and RAE structural scores, component attenuation, hybrid scoring, and change impact scoring.
+- `tracing.py` loads the SBERT model and adapts the scoring logic for the API.
 
-**Код експериментів** – `server/experiments/`:
+**Experiment code** is in `server/experiments/`.
 
-| Файл | Призначення |
+| File | Purpose |
 | --- | --- |
-| `datasets.py` | завантаження наборів, сценаріїв змін і еталона |
-| `engine.py` | запуск методів трасування на наборі та обчислення метрик |
-| `research_audit.py` | усі експерименти розділу 4: перебір порогів, бутстреп, перенесення порогів, абляція, аналіз впливу змін, час обчислень; результат – `measurements.json` з SHA-256 вхідних даних і коду |
-| `render_audit.py` | таблиці розділу 4 з `measurements.json` |
-| `compare_snapshots.py` | порівняння повторного запуску зі знімком записки |
-| `verify_audit.py` | перевірка записки щодо знімка |
-| `test_audit_metrics.py` | модульні тести метрик |
+| `datasets.py` | Loads datasets, change scenarios, and ground truth |
+| `engine.py` | Runs tracing methods on a dataset and calculates metrics |
+| `research_audit.py` | Runs threshold sweeps, bootstrapping, threshold transfer, ablation, change impact analysis, and timing. Writes the results and SHA-256 hashes of input data and code to `measurements.json`. |
+| `render_audit.py` | Builds tables from `measurements.json` |
+| `compare_snapshots.py` | Compares a rerun with the frozen snapshot |
+| `verify_audit.py` | Checks the frozen snapshot's metrics and hashes |
+| `test_audit_metrics.py` | Contains unit tests for the metrics |
 
-**Вихідні результати** – `server/experiments/results/`:
+**Experiment outputs** are in `server/experiments/results/`.
 
-| Каталог / файл | Вміст |
+| Directory or file | Contents |
 | --- | --- |
-| `final/measurements.json` | первинні вимірювання, на яких побудовано розділ 4 (заморожений знімок) |
-| `final/tables.json`, `final/EXPERIMENT_RESULTS.md` | таблиці розділу 4 у форматі записки |
-| `final/key_numbers.json`, `final/factor_grid.csv` | ключові числа висновків і дані поверхні F1(α, τ) |
-| `demo/` | результати повторного запуску `just experiments` (не зберігаються в git) |
+| `final/measurements.json` | Frozen snapshot of the original measurements |
+| `final/tables.json`, `final/EXPERIMENT_RESULTS.md` | Results summary tables |
+| `final/key_numbers.json`, `final/factor_grid.csv` | Key metrics and data for the F1(α, τ) surface |
+| `demo/` | Output from `just experiments`, excluded from Git |
 
-Рисунки 4.1–4.3 будує `docs/masters-thesis/scripts/generate_charts.py` з того самого `final/measurements.json`.
+Run `just` for the full command list.
 
-Інші команди (повний перелік – `just`):
-
-| Команда | Дія |
+| Command | Purpose |
 | --- | --- |
-| `just test-metrics` | модульні тести обчислення P, R, F1, FDR і вибору порогу |
-| `just test` | усі тести сервера |
-| `just show` | таблиці повторного запуску у вигляді Markdown |
-| `just verify` | перевірка, що таблиці й ключові числа записки збігаються зі знімком, а вхідні дані й код ядра не змінено після вимірювань (SHA-256) |
-| `just server`, `just client` | запуск API та інтерфейсу стенда |
+| `just test-metrics` | Run unit tests for P, R, F1, FDR, and threshold selection |
+| `just test` | Run all server tests |
+| `just show` | Display the rerun's tables as Markdown |
+| `just verify` | Check snapshot metrics and the SHA-256 hashes of input data and core code |
+| `just server`, `just client` | Start the API and the web interface |
 
-Кожна команда лише викликає відповідний скрипт, тому їх можна запускати й напряму, наприклад `server/venv/Scripts/python.exe server/experiments/research_audit.py` зі змінною `AUDIT_OUT_DIR`, яка задає каталог результатів.
+You can also run the scripts directly. For example, run `server/venv/Scripts/python.exe server/experiments/research_audit.py` and set `AUDIT_OUT_DIR` to choose the output directory.
 
-## Перевірки
+## Checks
 
-- Із `client`: `npm run build` та `npm run lint` (повний lint також охоплює попередні компоненти).
-- Із `server`: `python -m pytest tests -q`; тести працюють з окремою SQLite.
-- `client/tests/research-smoke.cjs`: браузерна перевірка п’яти нових маршрутів із контрольованими відповідями API. Запустіть Vite на 5175, встановіть Playwright і його Chromium, виконайте `node tests/research-smoke.cjs` із client. За потреби шлях до модуля Playwright передається першим аргументом, шлях до браузера — змінною `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+- From `client`, run `npm run build` and `npm run lint`. The full lint run also covers older components.
+- From `server`, run `python -m pytest tests -q`. The tests use a separate SQLite database.
+- `client/tests/research-smoke.cjs` checks five routes in a browser with controlled API responses. Start Vite on port 5175, install Playwright and its Chromium browser, and run `node tests/research-smoke.cjs` from `client`. You can pass the Playwright module path as the first argument and set the browser path with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
-## Документація та дані
+## Documentation and data
 
-- [GEMINI.md](GEMINI.md) — актуальна архітектура й інструкції для роботи з кодом.
-- [Магістерська записка](docs/masters-thesis/) та [правила оформлення](docs/masters-thesis/RULES.md).
-- `server/experiments/data/` — набори та еталонні зв’язки.
-- `server/experiments/results/audit/measurements.json` — дослідницькі вимірювання; інтерактивні запуски можуть відрізнятися через дані, параметри й обладнання.
-- `server/experiments/run_all.py` — повний конвеєр автора: таблиці, рисунки й перевірка записки зі знімка `results/final/`; для демонстрації відтворення використовуйте `just reproduce`.
+- [GEMINI.md](GEMINI.md) describes the current architecture and how to work with the code.
+- `server/experiments/data/` contains datasets and ground-truth links.
+- `server/experiments/results/audit/measurements.json` contains research measurements. Interactive runs may differ due to data, parameters, and hardware.
+- `server/experiments/run_all.py` builds tables, exports results for the interface, and verifies the `results/final/` snapshot. Use `just reproduce` to rerun the experiments.
 
-Новий журнал використовує `Run` / `runs`; попереднє API проєктів — `TracingRun` / `tracing_runs`. Автоматична міграція старої схеми описана в `server/migrations.py`.
+The new run history uses `Run` and `runs`. The earlier project API uses `TracingRun` and `tracing_runs`. The automatic schema migration is in `server/migrations.py`.

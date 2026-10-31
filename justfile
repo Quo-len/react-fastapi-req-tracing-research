@@ -1,28 +1,28 @@
-# Команди стенда трасування вимог. Список: `just`; запуск: `just <команда>`.
+# Run `just` to list the requirements traceability recipes and `just <recipe>` to run one.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 py := if os_family() == "windows" { "server/venv/Scripts/python.exe" } else { "server/venv/bin/python" }
 demo := "server/experiments/results/demo"
 
-# Показати всі команди
+# List all recipes
 default:
     @just --list --unsorted
 
-# Створити віртуальне середовище Python і встановити залежності
+# Create a Python virtual environment and install dependencies
 setup:
     python -m venv server/venv
     {{py}} -m pip install -r server/requirements.txt
 
-# Модульні тести метрик дослідження (P, R, F1, FDR, вибір порогу)
+# Run unit tests for precision, recall, F1, FDR, and threshold selection
 test-metrics:
     {{py}} -m pytest server/experiments/test_audit_metrics.py -v
 
-# Усі тести сервера
+# Run all server tests
 test:
     cd server; ../{{py}} -m pytest tests -q
 
-# Повторно провести всі експерименти (близько 3–5 хв) у results/demo; знімок записки не змінюється
+# Rerun all experiments in results/demo (about 3–5 minutes) and preserve the frozen snapshot
 [windows]
 experiments:
     $env:AUDIT_OUT_DIR = "{{demo}}"; {{py}} server/experiments/research_audit.py; {{py}} server/experiments/render_audit.py
@@ -32,14 +32,14 @@ experiments:
     AUDIT_OUT_DIR={{demo}} {{py}} server/experiments/research_audit.py
     AUDIT_OUT_DIR={{demo}} {{py}} server/experiments/render_audit.py
 
-# Порівняти повторний запуск зі знімком, на якому побудовано розділ 4
+# Compare the rerun with the frozen snapshot
 compare:
     {{py}} server/experiments/compare_snapshots.py results/demo results/final
 
-# Повторити експерименти й одразу порівняти з результатами записки
+# Rerun the experiments and compare the results with the frozen snapshot
 reproduce: experiments compare
 
-# Переглянути таблиці повторного запуску
+# Show the tables from the rerun
 [windows]
 show:
     Get-Content -Encoding utf8 {{demo}}/EXPERIMENT_RESULTS.md
@@ -48,14 +48,14 @@ show:
 show:
     cat {{demo}}/EXPERIMENT_RESULTS.md
 
-# Перевірити, що числа записки відповідають замороженому знімку і код не змінено після вимірювань
+# Verify the frozen measurements and check the hashes of the input data and code
 verify:
     {{py}} server/experiments/verify_audit.py
 
-# Запустити API (http://localhost:8000/docs)
+# Start the API (http://localhost:8000/docs)
 server:
     cd server; ../{{py}} -m uvicorn main:app --reload
 
-# Запустити інтерфейс (http://localhost:5173)
+# Start the web interface (http://localhost:5173)
 client:
     cd client; npm run dev

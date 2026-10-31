@@ -1,12 +1,12 @@
-# Перевірені результати експериментів
+# Verified Experiment Results
 
-Джерело: `audit/measurements.json`. Усі оптимуми обмежені дослідженою сіткою. Пороги у порівняльних таблицях підібрано на тих самих наборах; окремо наведено перенесення порогів без налаштування на цільовій розмітці. SSR характеризує скорочення кількості кандидатів, а не виміряний час роботи людини.
+Source: `audit/measurements.json`. All optima are limited to the tested grid. Thresholds in the comparison tables were tuned on the same datasets used for evaluation. The threshold transfer results are reported separately and use the target labels only for evaluation. SSR measures the reduction in the number of candidates. Human review time was outside the scope of the measurement.
 
-Середовище: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]", "platform": "Windows-11-10.0.26300-SP0", "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD", "logical_cpus": 12, "device": "cpu", "model": "paraphrase-multilingual-MiniLM-L12-v2", "model_revision": "main", "packages": {"numpy": "2.5.3", "torch": "2.14.1", "sentence-transformers": "6.1.0", "scikit-learn": "1.9.1", "scipy": "1.18.1"}}
+Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]", "platform": "Windows-11-10.0.26300-SP0", "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD", "logical_cpus": 12, "device": "cpu", "model": "paraphrase-multilingual-MiniLM-L12-v2", "model_revision": "main", "packages": {"numpy": "2.5.3", "torch": "2.14.1", "sentence-transformers": "6.1.0", "scikit-learn": "1.9.1", "scipy": "1.18.1"}}
 
 ## datasets
 
-| Набір / режим | Кількість вимог | Архітектурних компонентів | Кількість можливих пар | Еталонних зв’язків |
+| Dataset / Mode | Number of requirements | Architectural components | Possible pairs | Ground-truth links |
 | --- | --- | --- | --- | --- |
 | S-prepared | 20 | 1 | 190 | 19 |
 | M-prepared | 60 | 4 | 1770 | 103 |
@@ -17,7 +17,7 @@
 
 ## M-prepared
 
-| Метод | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
+| Method | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0.10 | 55 | 246 | 48 | 0.183 | 0.534 | 0.272 | 81.7 |
 | BERT | 0.50 | 41 | 88 | 62 | 0.318 | 0.398 | 0.353 | 68.2 |
@@ -27,7 +27,7 @@
 
 ## M-auto
 
-| Метод | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
+| Method | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0.10 | 55 | 246 | 48 | 0.183 | 0.534 | 0.272 | 81.7 |
 | BERT | 0.50 | 41 | 88 | 62 | 0.318 | 0.398 | 0.353 | 68.2 |
@@ -37,7 +37,7 @@
 
 ## Eng-auto
 
-| Метод | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
+| Method | τ* | TP | FP | FN | P | R | F₁ | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0.15 | 6 | 59 | 12 | 0.092 | 0.333 | 0.145 | 90.8 |
 | BERT | 0.55 | 3 | 4 | 15 | 0.429 | 0.167 | 0.240 | 57.1 |
@@ -47,7 +47,7 @@
 
 ## cross_dataset
 
-| Набір | TF-IDF | BERT | AOC | RAE | BERT + AOC |
+| Dataset | TF-IDF | BERT | AOC | RAE | BERT + AOC |
 | --- | --- | --- | --- | --- | --- |
 | S-prepared | 0.415 | 0.500 | 0.400 | 0.250 | 0.509 |
 | M-prepared | 0.272 | 0.353 | 0.339 | 0.283 | 0.471 |
@@ -58,7 +58,7 @@
 
 ## reference
 
-| Набір | AOC, формула (2.1) | Гібрид, формула (2.3) | Компонентний гібрид |
+| Dataset | AOC, formula (2.1) | Hybrid, formula (2.3) | Component-aware hybrid |
 | --- | --- | --- | --- |
 | S-prepared | 0.308 | 0.491 | 0.509 |
 | M-prepared | 0.289 | 0.358 | 0.471 |
@@ -80,7 +80,7 @@
 
 ## tau
 
-| τ | Кандидатів | TP | FP | P | R | F₁ |
+| τ | Candidates | TP | FP | P | R | F₁ |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0.10 | 1599 | 103 | 1496 | 0.064 | 1.000 | 0.121 |
 | 0.15 | 1383 | 103 | 1280 | 0.074 | 1.000 | 0.139 |
@@ -102,7 +102,7 @@
 
 ## transfer
 
-| Метод | τ з M-auto | F₁, Eng-auto | F₁, Rent-auto |
+| Method | τ from M-auto | F₁, Eng-auto | F₁, Rent-auto |
 | --- | --- | --- | --- |
 | TF-IDF | 0.10 | 0.067 | 0.192 |
 | BERT | 0.50 | 0.200 | 0.345 |
@@ -112,7 +112,7 @@
 
 ## impact
 
-| Набір | Метод | Кандидатів | TP | FP | FN | IDA, % | P | SSR, % |
+| Dataset | Method | Candidates | TP | FP | FN | IDA, % | P | SSR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M-prepared | TF-IDF | 0 | 0 | 0 | 5 | 0.0 | 0.000 | 100.0 |
 | M-prepared | BERT | 20 | 2 | 18 | 3 | 40.0 | 0.100 | 66.7 |
@@ -133,7 +133,7 @@
 
 ## grouping
 
-| Набір | ARI | Однорідність | Збіг компонентів, % | Наскрізних кандидатів |
+| Dataset | ARI | Homogeneity | Component match, % | Cross-component candidates |
 | --- | --- | --- | --- | --- |
 | S-prepared | 1.000 | 1.000 | 100.0 | 0 |
 | M-prepared | 0.514 | 0.537 | 75.0 | 9 |
@@ -144,7 +144,7 @@
 
 ## timings
 
-| N | Пар | TF-IDF, с | BERT, с | BERT + AOC, с |
+| N | Pairs | TF-IDF, s | BERT, s | BERT + AOC, s |
 | --- | --- | --- | --- | --- |
 | 20 | 190 | 0.006 ± 0.001 | 0.133 ± 0.003 | 0.332 ± 0.016 |
 | 60 | 1770 | 0.016 ± 0.002 | 0.476 ± 0.017 | 1.084 ± 0.089 |

@@ -1,4 +1,3 @@
-# Runtime scratch files; retain measured JSON, CSV, XML and logs.
 *.db
 .matplotlib/
 __pycache__/

@@ -62,7 +62,6 @@ async def update_requirement(
     if not req:
         return None
 
-    # Знімок попереднього стану перед оновленням
     snapshot_data = {
         "version": req.version,
         "text": req.text,
@@ -75,7 +74,6 @@ async def update_requirement(
 
     text_changed = (text is not None and text.strip() != req.text.strip())
     comp_changed = (component is not None and component.strip() != (req.component or "").strip())
-    # Edited AOC/RAE fields feed the structural score, so they also invalidate earlier runs.
     structure_changed = (structured_data is not None and structured_data != req.structured_data)
     
     if text is not None:
@@ -89,15 +87,12 @@ async def update_requirement(
     if priority is not None:
         req.priority = priority.strip()
 
-    # Якщо текст змінився, а нові структурні дані не передані явно:
-    # автоматично оновлюємо структуру під новий текст (запобігаємо використанню старої структури)
     if structured_data is not None:
         req.structured_data = structured_data
     elif text_changed:
         variants = extract_all_variants(req.text)
         req.structured_data = json.dumps(variants, ensure_ascii=False)
 
-    # Оновлення версії вимоги
     parts = (req.version or "1.0.0").split(".")
     if len(parts) == 3 and parts[2].isdigit():
         req.version = f"{parts[0]}.{parts[1]}.{int(parts[2]) + 1}"

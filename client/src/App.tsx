@@ -37,7 +37,10 @@ function App() {
               <Route path="benchmark" element={<BenchmarkPage />} />
               <Route path="runs" element={<RunsPage />} />
               <Route path="projects" element={<ProjectsPage />} />
-              <Route path="projects/:projectId" element={<ProjectWorkspace />} />
+              <Route
+                path="projects/:projectId"
+                element={<ProjectWorkspace />}
+              />
               <Route path="*" element={<Navigate to="/lab" replace />} />
             </Route>
           </Routes>

@@ -43,9 +43,6 @@ class ExperimentEngine:
     def __init__(self):
         self.bert_model = get_bert_model()
 
-    # --------------------------------------------------------------------------
-    # Обчислення попарних матриць подібності (спільне ядро logic.core_tracing)
-    # --------------------------------------------------------------------------
     def _compute_pairwise_scores(self, reqs: List[RequirementItem], method: str, 
                                   alpha: float = 0.6, params: Optional[Dict[str, Any]] = None) -> np.ndarray:
         """
@@ -54,9 +51,6 @@ class ExperimentEngine:
         """
         return compute_pairwise_matrix(reqs, method=method, alpha=alpha, model=self.bert_model, params=params)
 
-    # --------------------------------------------------------------------------
-    # Основний метод запуску трасування з розрахунком метрик
-    # --------------------------------------------------------------------------
     def run_method(self, reqs: List[RequirementItem], method: str, threshold: float, 
                    alpha: float = 0.6, gt_pairs: Optional[List[Tuple[str, str]]] = None) -> TraceResult:
         n = len(reqs)
@@ -105,9 +99,6 @@ class ExperimentEngine:
             precision=precision, recall=recall, f1=f1, fdr=fdr if fdr is not None else 0.0
         )
 
-    # --------------------------------------------------------------------------
-    # Автоматичний пошук оптимального порогу τ* за критерієм max(F₁)
-    # --------------------------------------------------------------------------
     def find_optimal_threshold(self, reqs: List[RequirementItem], method: str,
                                 gt_pairs: List[Tuple[str, str]], alpha: float = 0.6,
                                 tau_range: Tuple[float, float] = (0.10, 0.70),
@@ -140,9 +131,6 @@ class ExperimentEngine:
 
         return best_tau, best_f1
 
-    # --------------------------------------------------------------------------
-    # Оцінка впливу додавання нової вимоги (Impact Analysis + IDA + SSR)
-    # --------------------------------------------------------------------------
     def evaluate_new_requirement_impact(self, existing_reqs: List[RequirementItem], 
                                          new_req: RequirementItem, 
                                          expected_impact_pairs: List[Tuple[str, str]],
@@ -173,7 +161,6 @@ class ExperimentEngine:
         )
         exec_time = time.perf_counter() - start_time
 
-        # Кандидати ідентифікаторів
         predicted_ids = set()
         for c in res["candidates"]:
             predicted_ids.add(c["requirement_id"])
@@ -181,7 +168,6 @@ class ExperimentEngine:
 
         expected_ids = {v for u, v in expected_impact_pairs}
         
-        # Істинно позитивні: збіг по id або custom_id
         tp_ids = set()
         for r in existing_reqs:
             if (r.id in predicted_ids or getattr(r, 'custom_id', None) in predicted_ids) and (r.id in expected_ids):
@@ -211,9 +197,6 @@ class ExperimentEngine:
             "candidates": res["candidates"]
         }
 
-    # --------------------------------------------------------------------------
-    # Автоматичне групування вимог за компонентами (leave-one-out, без hardcoded IDs)
-    # --------------------------------------------------------------------------
     def evaluate_component_grouping(self, reqs: List[RequirementItem]) -> Dict[str, Any]:
         """
         Оцінка профілювання компонентів за протоколом leave-one-out.
@@ -249,7 +232,6 @@ class ExperimentEngine:
             pred_idx = int(np.argmax(sims))
             predictions.append(pred_idx)
 
-            # Критерій наскрізної вимоги: близькість >= 0.58 до 2 або більше компонентів
             high_match_comps = [j for j, s in enumerate(sims) if s >= 0.58]
             if len(high_match_comps) >= 2:
                 cross_cutting_detected.append(req.id)

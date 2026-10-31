@@ -1,4 +1,10 @@
-import { useSearchParams, NavLink, Outlet, Navigate, useLocation } from "react-router-dom";
+import {
+  useSearchParams,
+  NavLink,
+  Outlet,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Database,
@@ -22,22 +28,29 @@ export function Shell() {
   const dataset = searchParams.get("dataset") || "M";
   const mode = searchParams.get("mode") || "prepared";
 
-  // 1. Live Health Check
   const { data: health, isError: isHealthError } = useQuery({
     queryKey: ["health"],
     queryFn: () => apiClient.getHealth(),
     refetchInterval: 12000,
   });
 
-  // 2. Datasets Metadata
-  const { data: datasets = [], isPending, isError, refetch } = useQuery({
+  const {
+    data: datasets = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["datasets"],
     queryFn: () => apiClient.getDatasets(),
   });
 
   const activeDatasetMeta = datasets.find((d) => d.id === dataset);
-  if (datasets.length && (!activeDatasetMeta || !activeDatasetMeta.modes.includes(mode))) {
-    const meta = activeDatasetMeta || datasets.find(d => d.id === "M") || datasets[0];
+  if (
+    datasets.length &&
+    (!activeDatasetMeta || !activeDatasetMeta.modes.includes(mode))
+  ) {
+    const meta =
+      activeDatasetMeta || datasets.find((d) => d.id === "M") || datasets[0];
     const normalized = new URLSearchParams(searchParams);
     normalized.set("dataset", meta.id);
     normalized.set("mode", meta.modes.includes(mode) ? mode : meta.modes[0]);
@@ -51,7 +64,7 @@ export function Shell() {
       newMode = targetMeta.modes[0];
     }
     const nextParams = new URLSearchParams(searchParams);
-    ["target", "text", "component"].forEach(key => nextParams.delete(key));
+    ["target", "text", "component"].forEach((key) => nextParams.delete(key));
     nextParams.set("dataset", newDs);
     nextParams.set("mode", newMode);
     setSearchParams(nextParams);
@@ -80,9 +93,7 @@ export function Shell() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col font-sans">
-      {/* Top Bar (Sticky 56px) */}
       <header className="sticky top-0 z-40 h-[56px] border-b border-[var(--line)] bg-[var(--panel)] px-4 sm:px-6 flex items-center justify-between gap-4">
-        {/* Logo & Title */}
         <div className="flex items-center gap-3">
           <div className="w-7 h-7 rounded-[6px] bg-[var(--accent)] text-white flex items-center justify-center font-bold text-sm select-none">
             T
@@ -92,11 +103,15 @@ export function Shell() {
           </span>
         </div>
 
-        {/* Global Context Selectors: [Набір] [Режим] (research stand only) */}
-        <div className={`flex items-center gap-2.5 ${isProjects ? "invisible" : ""}`} aria-hidden={isProjects}>
-          {/* Dataset Selector */}
+        <div
+          className={`flex items-center gap-2.5 ${isProjects ? "invisible" : ""}`}
+          aria-hidden={isProjects}
+        >
           <div className="flex items-center gap-1.5">
-            <label htmlFor="global-dataset-select" className="text-[12px] font-medium text-[var(--muted)] select-none">
+            <label
+              htmlFor="global-dataset-select"
+              className="text-[12px] font-medium text-[var(--muted)] select-none"
+            >
               Набір:
             </label>
             <select
@@ -113,9 +128,11 @@ export function Shell() {
             </select>
           </div>
 
-          {/* Mode Selector */}
           <div className="flex items-center gap-1.5">
-            <label htmlFor="global-mode-select" className="text-[12px] font-medium text-[var(--muted)] select-none">
+            <label
+              htmlFor="global-mode-select"
+              className="text-[12px] font-medium text-[var(--muted)] select-none"
+            >
               Режим:
             </label>
             <select
@@ -126,9 +143,14 @@ export function Shell() {
             >
               <option
                 value="prepared"
-                disabled={activeDatasetMeta ? !activeDatasetMeta.modes.includes("prepared") : false}
+                disabled={
+                  activeDatasetMeta
+                    ? !activeDatasetMeta.modes.includes("prepared")
+                    : false
+                }
                 title={
-                  activeDatasetMeta && !activeDatasetMeta.modes.includes("prepared")
+                  activeDatasetMeta &&
+                  !activeDatasetMeta.modes.includes("prepared")
                     ? "Недоступно для набору Eng"
                     : undefined
                 }
@@ -140,7 +162,6 @@ export function Shell() {
           </div>
         </div>
 
-        {/* Live Model & API Health Indicator */}
         <div className="flex items-center gap-2 text-[12px] border-l border-[var(--line)] pl-4">
           {isHealthError ? (
             <span className="flex items-center gap-1.5 text-[var(--bad)] font-medium">
@@ -161,15 +182,17 @@ export function Shell() {
         </div>
       </header>
 
-      {/* Main Body with Sidebar + Content */}
       <div className="flex flex-1">
-        {/* Left Navigation (≤7 items, 200px) */}
         <aside className="w-52 border-r border-[var(--line)] bg-[var(--panel)] p-3 shrink-0 hidden md:block">
           <nav className="flex flex-col gap-1 sticky top-[68px]">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
-                to={item.to === "/projects" ? item.to : `${item.to}${currentSearch}`}
+                to={
+                  item.to === "/projects"
+                    ? item.to
+                    : `${item.to}${currentSearch}`
+                }
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-colors select-none ${
                     isActive
@@ -185,13 +208,45 @@ export function Shell() {
           </nav>
         </aside>
 
-        {/* Main Workspace Area (Max 1280px) */}
         <main className="flex-1 p-6 max-w-[1280px] w-full min-w-0">
-          {!isProjects && <nav aria-label="Демонстрація" className="flex flex-wrap gap-4 mb-5 border-b border-[var(--line)] pb-3 text-sm">
-            <span className="font-semibold">Демонстрація:</span>
-            {[["/data", "1. Вимоги й AOC / RAE"], ["/lab", "2. Кандидатні зв’язки"], ["/impact", "3. Зміна та вплив"], ["/runs", "4. Підсумок і журнал"]].map(([path, label]) => <NavLink key={path} to={`${path}${currentSearch}`} className={({ isActive }) => isActive ? "text-[var(--accent)] font-semibold underline" : "text-[var(--muted)] hover:underline"}>{label}</NavLink>)}
-          </nav>}
-          {isPending ? <p role="status">Завантаження наборів…</p> : isError ? <div role="alert">API недоступний. <button onClick={() => void refetch()} className="underline">Повторити</button></div> : <Outlet key={isProjects ? "projects" : `${dataset}:${mode}`} />}
+          {!isProjects && (
+            <nav
+              aria-label="Демонстрація"
+              className="flex flex-wrap gap-4 mb-5 border-b border-[var(--line)] pb-3 text-sm"
+            >
+              <span className="font-semibold">Демонстрація:</span>
+              {[
+                ["/data", "1. Вимоги й AOC / RAE"],
+                ["/lab", "2. Кандидатні зв’язки"],
+                ["/impact", "3. Зміна та вплив"],
+                ["/runs", "4. Підсумок і журнал"],
+              ].map(([path, label]) => (
+                <NavLink
+                  key={path}
+                  to={`${path}${currentSearch}`}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-[var(--accent)] font-semibold underline"
+                      : "text-[var(--muted)] hover:underline"
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          {isPending ? (
+            <p role="status">Завантаження наборів…</p>
+          ) : isError ? (
+            <div role="alert">
+              API недоступний.{" "}
+              <button onClick={() => void refetch()} className="underline">
+                Повторити
+              </button>
+            </div>
+          ) : (
+            <Outlet key={isProjects ? "projects" : `${dataset}:${mode}`} />
+          )}
         </main>
       </div>
     </div>

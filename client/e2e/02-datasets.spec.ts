@@ -19,15 +19,25 @@ test.describe("Набори: вимоги та структурні поля", (
 
   test("вибір вимоги показує поля AOC і RAE", async ({ page }) => {
     await page.getByRole("button", { name: /REQ-S-13/ }).click();
-    await expect(page.getByRole("button", { name: /REQ-S-13/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: /REQ-S-13/ }),
+    ).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText(/рольову модель доступу/).last()).toBeVisible();
   });
 
-  test("порівняння prepared та auto відкривається і ховається", async ({ page }) => {
-    await page.getByRole("button", { name: "Порівняти prepared та auto" }).click();
-    await expect(page.getByRole("heading", { name: "Ті самі вихідні дані · auto" })).toBeVisible();
+  test("порівняння prepared та auto відкривається і ховається", async ({
+    page,
+  }) => {
+    await page
+      .getByRole("button", { name: "Порівняти prepared та auto" })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Ті самі вихідні дані · auto" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Сховати порівняння" }).click();
-    await expect(page.getByRole("heading", { name: "Ті самі вихідні дані · auto" })).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Ті самі вихідні дані · auto" }),
+    ).toBeHidden();
   });
 
   test("перемикач режиму auto змінює адресу й дані", async ({ page }) => {
@@ -35,12 +45,20 @@ test.describe("Набори: вимоги та структурні поля", (
     await expect(page.getByText("Вихідний текст і поля · auto")).toBeVisible();
   });
 
-  test("посилання моделювання зміни відкриває сценарій модифікації", async ({ page }) => {
+  test("посилання моделювання зміни відкриває сценарій модифікації", async ({
+    page,
+  }) => {
     await page.getByRole("button", { name: /REQ-S-13/ }).click();
-    await page.getByRole("link", { name: "Змоделювати зміну цієї вимоги" }).click();
+    await page
+      .getByRole("link", { name: "Змоделювати зміну цієї вимоги" })
+      .click();
     await expect(page).toHaveURL(/\/impact\?.*target=REQ-S-13/);
     await expect(page.getByLabel("Сценарій")).toHaveValue("custom");
-    await expect(page.getByRole("radio", { name: "Модифікація" })).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByLabel("Текст нової або зміненої вимоги")).toHaveValue(/рольову модель доступу/);
+    await expect(
+      page.getByRole("radio", { name: "Модифікація" }),
+    ).toHaveAttribute("aria-checked", "true");
+    await expect(
+      page.getByLabel("Текст нової або зміненої вимоги"),
+    ).toHaveValue(/рольову модель доступу/);
   });
 });

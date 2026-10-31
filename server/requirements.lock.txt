@@ -1,4 +1,3 @@
-# Exact versions of server/venv used for the frozen thesis measurements; torch is installed separately from the CPU index.
 aiosqlite==0.22.1
 annotated-doc==0.0.5
 annotated-types==0.8.0

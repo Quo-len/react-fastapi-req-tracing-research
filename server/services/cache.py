@@ -13,7 +13,6 @@ from experiments.datasets import RequirementItem
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "experiments", "data")
 
-# Memory caches
 _dataset_cache: Dict[Tuple[str, str], Tuple[List[RequirementItem], List[Tuple[str, str]]]] = {}
 _matrix_cache: Dict[Tuple[str, str, str, float], np.ndarray] = {}
 _matrix_runtime_cache: Dict[Tuple[str, str, str, float], float] = {}
@@ -57,7 +56,7 @@ DATASET_META = {
         "n_components": 7,
         "n_pairs": 1225,
         "n_ground_truth": 18,
-        "modes": ["auto"],  # Prepared does NOT exist for Eng
+        "modes": ["auto"],  
         "is_benchmark_only": False,
     },
     "Rent": {
@@ -151,7 +150,6 @@ METHOD_MAP = {
     "struct_rae": "struct_rae",
     "hybrid": "hybrid_bert_aoc",
     "hybrid_bert_aoc": "hybrid_bert_aoc",
-    # Symmetric control to the AOC hybrid (chapter 4): same α, RAE structural channel
     "hybrid_rae": "hybrid_bert_rae",
     "hybrid_bert_rae": "hybrid_bert_rae",
 }

@@ -1,5 +1,3 @@
-# Backend image for the end-to-end test stack (docker-compose.e2e.yml).
-# Library versions match server/venv, so the UI shows the same numbers as the frozen thesis snapshot.
 FROM python:3.14-slim
 
 WORKDIR /app

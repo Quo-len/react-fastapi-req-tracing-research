@@ -1,6 +1,9 @@
 import type { ReactNode, HTMLAttributes } from "react";
 
-export interface PanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+export interface PanelProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   title?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
@@ -33,7 +36,9 @@ export function Panel({
               </h2>
             )}
             {subtitle && (
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {subtitle}
+              </p>
             )}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}

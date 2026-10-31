@@ -16,7 +16,6 @@ async def test_create_project(async_client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_get_projects(async_client: AsyncClient):
-    # Create one first
     await test_create_project(async_client)
     
     response = await async_client.get("/projects/")
@@ -56,7 +55,6 @@ async def test_delete_project(async_client: AsyncClient):
     response = await async_client.delete(f"/projects/{project_id}")
     assert response.status_code == 200
     
-    # Verify it is deleted
     response2 = await async_client.get(f"/projects/{project_id}")
     assert response2.status_code == 404
 

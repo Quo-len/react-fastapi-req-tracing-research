@@ -3,32 +3,48 @@ import { expect, test } from "@playwright/test";
 test("тест продуктивності будує таблицю для N = 20…300", async ({ page }) => {
   await page.goto("/benchmark");
   const repeats = page.getByLabel("Кількість повторів");
-  const button = page.getByRole("button", { name: "Запустити тест продуктивності" });
+  const button = page.getByRole("button", {
+    name: "Запустити тест продуктивності",
+  });
   await repeats.fill("1");
   await expect(button).toBeDisabled();
   await repeats.fill("2");
   await expect(button).toBeEnabled();
   await button.click();
-  await expect(page.getByText("Детальні заміри")).toBeVisible({ timeout: 170_000 });
+  await expect(page.getByText("Детальні заміри")).toBeVisible({
+    timeout: 170_000,
+  });
   const rows = page.locator("table").last().locator("tbody tr");
   await expect(rows).toHaveCount(6);
   for (const [i, n] of [20, 60, 100, 150, 200, 300].entries()) {
     await expect(rows.nth(i).locator("th")).toHaveText(String(n));
-    await expect(rows.nth(i).locator("td").nth(2)).toHaveText(/^\d+,\d{4} ± \d+,\d{4}$/);
+    await expect(rows.nth(i).locator("td").nth(2)).toHaveText(
+      /^\d+,\d{4} ± \d+,\d{4}$/,
+    );
   }
 });
 
 test.describe("Журнал розрахунків", () => {
   test.beforeEach(async ({ request }) => {
-    // A known run in the log, independent of the order of other specs
-    const res = await request.post("/lab/run", { data: { dataset: "S", mode: "prepared", methods: ["hybrid"], alpha: 0.6, tau: 0.45, tau_mode: "manual" } });
+    const res = await request.post("/lab/run", {
+      data: {
+        dataset: "S",
+        mode: "prepared",
+        methods: ["hybrid"],
+        alpha: 0.6,
+        tau: 0.45,
+        tau_mode: "manual",
+      },
+    });
     expect(res.ok()).toBeTruthy();
   });
 
   test("фільтри, перегляд і видалення запуску", async ({ page }) => {
     await page.goto("/runs");
     await page.getByLabel("Набір вимог").selectOption("S");
-    await page.getByLabel("Метод").selectOption({ label: "Гібрид SBERT + AOC" });
+    await page
+      .getByLabel("Метод")
+      .selectOption({ label: "Гібрид SBERT + AOC" });
     const rows = page.locator("tbody tr");
     await expect(rows.first()).toContainText("Гібрид SBERT + AOC");
     const before = await rows.count();

@@ -19,7 +19,6 @@ def configure_sqlite_transactions(engine):
     @event.listens_for(engine, "connect")
     def disable_legacy_transactions(dbapi_connection, _):
         dbapi_connection.isolation_level = None
-        # SQLite перевіряє зовнішні ключі лише за ввімкненого параметра з'єднання.
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
@@ -34,7 +33,6 @@ def migrate_schema(connection):
     if dialect not in {"postgresql", "sqlite"}:
         raise RuntimeError("Schema migration supports PostgreSQL and SQLite only")
     if dialect == "postgresql":
-        # Serialize schema changes when more than one API worker starts.
         connection.exec_driver_sql("SELECT pg_advisory_xact_lock(2026111801)")
 
     inspector = inspect(connection)
@@ -72,14 +70,12 @@ def migrate_schema(connection):
     if "runs" in tables:
         run_columns = {c["name"] for c in inspector.get_columns("runs")}
         if "batch_id" not in run_columns:
-            # Групує записи різних методів, отримані одним запуском стенда.
             connection.exec_driver_sql("ALTER TABLE runs ADD COLUMN batch_id VARCHAR")
             connection.exec_driver_sql("CREATE INDEX ix_runs_batch_id ON runs (batch_id)")
 
     add_foreign_keys(connection)
 
 
-# (таблиця, стовпець, батьківська таблиця); усі обмеження мають ON DELETE CASCADE.
 FOREIGN_KEYS = [
     ("requirements", "project_id", "projects"),
     ("tracing_runs", "project_id", "projects"),
@@ -107,7 +103,6 @@ def add_foreign_keys(connection):
         }
         if (column,) in existing:
             continue
-        # Осиротілі рядки (посилання на неіснуючий запис) порушили б нове обмеження.
         connection.exec_driver_sql(
             f"DELETE FROM {table} WHERE {column} IS NOT NULL "
             f"AND NOT EXISTS (SELECT 1 FROM {parent} WHERE {parent}.id = {table}.{column})"
@@ -120,7 +115,7 @@ def add_foreign_keys(connection):
 
 async def main():
     from database import engine, Base
-    from models import models  # Register all ORM tables before create_all.
+    from models import models   
 
     try:
         async with engine.begin() as connection:

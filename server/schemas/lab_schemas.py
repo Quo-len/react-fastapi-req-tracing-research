@@ -50,7 +50,7 @@ class TraceLinkOut(BaseModel):
 class MethodRunResult(BaseModel):
     method: str
     tau: float
-    tau_source: str  # 'manual' | 'calibrated' | 'transferred'
+    tau_source: str   
     tp: int
     fp: int
     fn: int
@@ -114,8 +114,8 @@ class TransferRequest(BaseModel):
 
 class ImpactScenarioOut(BaseModel):
     id: str
-    dataset: str = "M"  # the scenario and its ground truth belong to this dataset
-    type: str  # 'add' | 'modify'
+    dataset: str = "M" 
+    type: str  
     title: str
     description: str
     target_requirement_id: str
@@ -133,7 +133,7 @@ class ImpactCandidateOut(BaseModel):
     semantic_score: float
     struct_score: float
     reasons: List[str]
-    status: str  # 'tp' | 'fp' | 'fn' | 'unlabeled'
+    status: str  
 
 class ImpactMethodResult(BaseModel):
     method: str
@@ -154,7 +154,7 @@ class AOCFields(BaseModel):
 
 class ImpactRunRequest(BaseModel):
     scenario_id: Optional[str] = None
-    type: str = "add"  # 'add' | 'modify'
+    type: str = "add"  
     target_requirement_id: Optional[str] = None
     component: str = "Автентифікація та доступ"
     text: str

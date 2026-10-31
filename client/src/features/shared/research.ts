@@ -1,1 +1,2 @@
-﻿export * from "./researchState"; export * from "./ResearchUI";
+﻿export * from "./researchState";
+export * from "./ResearchUI";

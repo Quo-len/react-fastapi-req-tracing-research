@@ -41,7 +41,7 @@ def verify_manuscript(r, errors):
         if f'figures/{fig}' not in part4:
             errors.append(f'Figure {fig} is not referenced in part-4.md')
 
-    decimal_point = re.compile(r'(?<![\w.\-/])(?:0\.\d+|\d+\.\d{3,})(?![\w.\-/])')  # measured values, not section numbers
+    decimal_point = re.compile(r'(?<![\w.\-/])(?:0\.\d+|\d+\.\d{3,})(?![\w.\-/])')
     for chapter in CHAPTERS:
         text = (THESIS / chapter).read_text(encoding='utf-8')
         text = re.sub(r'\$[^$]*\$', '', text)

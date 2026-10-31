@@ -51,10 +51,6 @@ from logic.structuring import AOCExtractor, RAEExtractor
 
 router = APIRouter(prefix="", tags=["lab"])
 
-# -----------------------------------------------------------------------------
-# 1. System Health & Configuration Defaults
-# -----------------------------------------------------------------------------
-
 @router.get("/health", response_model=HealthResponse)
 async def get_health():
     from logic import core_tracing
@@ -67,10 +63,6 @@ async def get_health():
 @router.get("/config/defaults", response_model=ConfigDefaultsResponse)
 async def get_config_defaults():
     return ConfigDefaultsResponse()
-
-# -----------------------------------------------------------------------------
-# 2. Datasets & Requirements Inspection
-# -----------------------------------------------------------------------------
 
 @router.get("/datasets", response_model=List[DatasetMetaOut])
 async def list_datasets():
@@ -120,9 +112,6 @@ async def patch_dataset_requirement(dataset_id: str, req_id: str, patch: Require
         is_auto_extracted=False
     )
 
-# -----------------------------------------------------------------------------
-# 3. Scenario 1: Lab Tracing Execution & Calibration
-# -----------------------------------------------------------------------------
 
 def evaluate_predictions_at_tau(matrix: np.ndarray, req_ids: List[str], tau: float, gt_pairs: List[Tuple[str, str]]):
     n = len(req_ids)
@@ -226,7 +215,6 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         )
         results.append(res)
 
-        # Save record into runs table
         db_run = Run(
             id=str(uuid.uuid4()),
             batch_id=run_batch_id,
@@ -248,7 +236,6 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         )
         db.add(db_run)
 
-        # Use the first or hybrid method for links view and matrix visualization
         if method == candidate_method:
             all_links = links
             if len(req_ids) <= 60:
@@ -293,10 +280,6 @@ async def calibrate_lab(
         optimal_f1=round(best_f1, 3),
         points=points
     )
-
-# -----------------------------------------------------------------------------
-# 4. Background Jobs: Sweep, Transfer, Benchmark
-# -----------------------------------------------------------------------------
 
 def _execute_sweep_job(job: BackgroundJob, dataset: str, mode: str, alphas: List[float], taus: List[float]):
     reqs, gt_pairs = load_dataset_bundle(dataset, mode)
@@ -459,11 +442,6 @@ async def get_background_job(job_id: str):
         raise HTTPException(status_code=404, detail="Завдання не знайдено.")
     return JobResponse(**job.to_dict())
 
-# -----------------------------------------------------------------------------
-# 5. Scenario 2: Requirement Change Impact Analysis
-# -----------------------------------------------------------------------------
-
-# Change scenarios with ground truth: id -> (file, change type, dataset the ground truth belongs to)
 IMPACT_SCENARIOS = {
     "scenario-new-01": ("new_requirement.json", "add", "M"),
     "scenario-mod-s13": ("modified_requirement.json", "modify", "M"),
@@ -609,10 +587,6 @@ async def run_impact_analysis(payload: ImpactRunRequest):
         runtime_ms=(time.perf_counter() - started) * 1000,
         candidate_method=candidate_method,
     )
-
-# -----------------------------------------------------------------------------
-# 6. Runs History & Journal
-# -----------------------------------------------------------------------------
 
 @router.get("/runs", response_model=List[RunOut])
 async def list_runs(

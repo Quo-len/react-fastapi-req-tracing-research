@@ -25,17 +25,14 @@ async def test_datasets_metadata_and_requirements(async_client):
     ids = {d["id"] for d in datasets}
     assert {"S", "M", "Eng", "Rent", "L"}.issubset(ids)
 
-    # Eng cannot be prepared
     eng_meta = next(d for d in datasets if d["id"] == "Eng")
     assert "auto" in eng_meta["modes"]
     assert "prepared" not in eng_meta["modes"]
 
-    # Requesting Eng + prepared must return 400 with specific Ukrainian explanation
     res_err = await async_client.get("/datasets/Eng/requirements?mode=prepared")
     assert res_err.status_code == 400
     assert "комбінація Eng + prepared недоступна" in res_err.json()["detail"]
 
-    # Requirements for dataset S
     res_s = await async_client.get("/datasets/S/requirements?mode=prepared")
     assert res_s.status_code == 200
     reqs = res_s.json()
@@ -63,13 +60,11 @@ async def test_lab_run_metrics_dataset_s(async_client):
     assert hybrid_res["recall"] > 0.0
     assert hybrid_res["tp"] > 0
 
-    # Verify run is persisted in /runs
     res_runs = await async_client.get("/runs?dataset=S")
     assert res_runs.status_code == 200
     saved_runs = res_runs.json()
     assert len(saved_runs) >= 3
 
-    # All methods of one launch share the batch id returned as run_id
     batch = [r for r in saved_runs if r["batch_id"] == data["run_id"]]
     assert sorted(r["method"] for r in batch) == ["bert", "hybrid", "tfidf"]
     assert all(list(r["metrics"]).count("fdr") == 1 for r in batch)
@@ -93,10 +88,8 @@ async def test_impact_analysis_ida_ssr(async_client):
     assert data["has_ground_truth"] is True
     assert len(data["methods"]) == 1
     m = data["methods"][0]
-    # Must report IDA, SSR and precision together
     assert m["ida"] is not None
-    assert m["ida"] > 0.5  # Detects at least 60% of impact targets
-    # Prepared scenario fields select 31/60 candidates; SSR measures count reduction.
+    assert m["ida"] > 0.5   
     assert m["ssr"] == round(100 * (1 - m["candidates_count"] / m["total_requirements"]), 1)
     assert m["precision"] is not None
     assert m["precision"] > 0.0

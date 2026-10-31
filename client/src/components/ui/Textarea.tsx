@@ -1,20 +1,21 @@
 import { forwardRef, useId, type TextareaHTMLAttributes } from "react";
 
-export interface TextareaProps
-  extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ label, error, className = "", id, ...props }, ref) => {
-    // Without an id the label is not associated with the field (inaccessible to screen readers and getByLabel)
     const generatedId = useId();
     const textareaId = id || generatedId;
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={textareaId} className="block mb-1.5 text-sm font-medium text-gray-700">
+          <label
+            htmlFor={textareaId}
+            className="block mb-1.5 text-sm font-medium text-gray-700"
+          >
             {label}
           </label>
         )}

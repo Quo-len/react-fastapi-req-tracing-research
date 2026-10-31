@@ -1,9 +1,11 @@
 import type { components } from "./generated";
 
 export type HealthResponse = components["schemas"]["HealthResponse"];
-export type ConfigDefaultsResponse = components["schemas"]["ConfigDefaultsResponse"];
+export type ConfigDefaultsResponse =
+  components["schemas"]["ConfigDefaultsResponse"];
 export type DatasetMetaOut = components["schemas"]["DatasetMetaOut"];
-export type RequirementDetailOut = components["schemas"]["RequirementDetailOut"];
+export type RequirementDetailOut =
+  components["schemas"]["RequirementDetailOut"];
 export type RequirementPatchIn = components["schemas"]["RequirementPatchIn"];
 export type MethodRunResult = components["schemas"]["MethodRunResult"];
 export type TraceLinkOut = components["schemas"]["TraceLinkOut"];
@@ -43,9 +45,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     try {
       const errJson = await response.json();
       if (errJson && errJson.detail) {
-        errorDetail = typeof errJson.detail === "string" ? errJson.detail : Array.isArray(errJson.detail)
-          ? errJson.detail.map((item: { loc?: string[]; msg?: string }) => `${item.loc?.slice(1).join(".")}: ${item.msg}`).join("; ")
-          : JSON.stringify(errJson.detail);
+        errorDetail =
+          typeof errJson.detail === "string"
+            ? errJson.detail
+            : Array.isArray(errJson.detail)
+              ? errJson.detail
+                  .map(
+                    (item: { loc?: string[]; msg?: string }) =>
+                      `${item.loc?.slice(1).join(".")}: ${item.msg}`,
+                  )
+                  .join("; ")
+              : JSON.stringify(errJson.detail);
       }
     } catch {
       // ignore
@@ -69,8 +79,13 @@ export const apiClient = {
     return request<DatasetMetaOut[]>("/datasets");
   },
 
-  getDatasetRequirements(datasetId: string, mode: string = "prepared"): Promise<RequirementDetailOut[]> {
-    return request<RequirementDetailOut[]>(`/datasets/${datasetId}/requirements?mode=${encodeURIComponent(mode)}`);
+  getDatasetRequirements(
+    datasetId: string,
+    mode: string = "prepared",
+  ): Promise<RequirementDetailOut[]> {
+    return request<RequirementDetailOut[]>(
+      `/datasets/${datasetId}/requirements?mode=${encodeURIComponent(mode)}`,
+    );
   },
 
   patchRequirement(
@@ -99,7 +114,7 @@ export const apiClient = {
     dataset: string,
     mode: string,
     method: string,
-    alpha: number = 0.60,
+    alpha: number = 0.6,
   ): Promise<CalibrateResponse> {
     return request<CalibrateResponse>(
       `/lab/calibrate?dataset=${encodeURIComponent(dataset)}&mode=${encodeURIComponent(mode)}&method=${encodeURIComponent(method)}&alpha=${alpha}`,

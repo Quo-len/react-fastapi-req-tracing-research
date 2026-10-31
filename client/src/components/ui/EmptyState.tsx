@@ -23,7 +23,9 @@ export function EmptyState({
       <div className="w-10 h-10 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] flex items-center justify-center text-[var(--muted)] mb-3">
         {icon || <FolderGit2 size={20} />}
       </div>
-      <h3 className="text-[15px] font-semibold text-[var(--ink)] mb-1">{title}</h3>
+      <h3 className="text-[15px] font-semibold text-[var(--ink)] mb-1">
+        {title}
+      </h3>
       {description && (
         <p className="text-[13px] text-[var(--muted)] max-w-sm mb-4 leading-relaxed">
           {description}

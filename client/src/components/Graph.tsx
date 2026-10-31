@@ -43,7 +43,13 @@ const Flow: React.FC<GraphProps> = ({
 }) => {
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges.map(e => ({ ...e, type: "smart", data: { ...e.data, onEdgeDelete, onEdgeAccept, onEdgeSelect } })));
+  const [edges, setEdges, onEdgesChange] = useEdgesState(
+    initialEdges.map((e) => ({
+      ...e,
+      type: "smart",
+      data: { ...e.data, onEdgeDelete, onEdgeAccept, onEdgeSelect },
+    })),
+  );
   const [hoveredNodeText, setHoveredNodeText] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
 
@@ -190,15 +196,33 @@ const Flow: React.FC<GraphProps> = ({
 
 const Graph: React.FC<GraphProps> = (props) => {
   const layout = useMemo(() => {
-    const focus = props.nodes.find(n => n.data.focused);
+    const focus = props.nodes.find((n) => n.data.focused);
     if (focus) {
-      const neighbors = props.nodes.filter(n => n.id !== focus.id);
-      return { nodes: props.nodes.map(n => {
-        const angle = 2 * Math.PI * neighbors.findIndex(other => other.id === n.id) / Math.max(1, neighbors.length);
-        return { ...n, type: "traceable", position: n.id === focus.id ? { x: 350, y: 170 } : { x: 350 + 290 * Math.cos(angle), y: 170 + 135 * Math.sin(angle) } };
-      }), edges: props.edges };
+      const neighbors = props.nodes.filter((n) => n.id !== focus.id);
+      return {
+        nodes: props.nodes.map((n) => {
+          const angle =
+            (2 * Math.PI * neighbors.findIndex((other) => other.id === n.id)) /
+            Math.max(1, neighbors.length);
+          return {
+            ...n,
+            type: "traceable",
+            position:
+              n.id === focus.id
+                ? { x: 350, y: 170 }
+                : {
+                    x: 350 + 290 * Math.cos(angle),
+                    y: 170 + 135 * Math.sin(angle),
+                  },
+          };
+        }),
+        edges: props.edges,
+      };
     }
-    return getDagreLayout(props.nodes.map(n => ({ ...n, type: "traceable" })), props.edges.map(e => ({ ...e })));
+    return getDagreLayout(
+      props.nodes.map((n) => ({ ...n, type: "traceable" })),
+      props.edges.map((e) => ({ ...e })),
+    );
   }, [props.nodes, props.edges]);
   return (
     <div
@@ -212,7 +236,12 @@ const Graph: React.FC<GraphProps> = (props) => {
       }}
     >
       <ReactFlowProvider>
-        <Flow key={JSON.stringify([props.nodes, props.edges])} {...props} nodes={layout.nodes} edges={layout.edges} />
+        <Flow
+          key={JSON.stringify([props.nodes, props.edges])}
+          {...props}
+          nodes={layout.nodes}
+          edges={layout.edges}
+        />
       </ReactFlowProvider>
     </div>
   );

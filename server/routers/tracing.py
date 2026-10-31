@@ -405,7 +405,6 @@ async def simulate_impact(
                 status_code=404,
                 detail=f"Target requirement '{payload.target_requirement_id}' not found in project"
             )
-        # Якщо текст не зазнав кардинальних змін і структура вже існує, використовуємо наявну
         if target_req.text.strip() == payload.text.strip() and target_req.structured_data:
             target_aoc = core_tracing.get_requirement_aoc(target_req)
 

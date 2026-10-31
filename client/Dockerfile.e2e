@@ -1,4 +1,3 @@
-# Production build of the client served by `vite preview`, proxying API calls to the e2e API container.
 FROM node:22-slim
 WORKDIR /app
 COPY package.json package-lock.json ./

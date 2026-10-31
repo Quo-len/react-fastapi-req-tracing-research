@@ -1,4 +1,3 @@
-# Test runner: Playwright with a matching browser build. Specs click through the real UI of the `web` container.
 FROM mcr.microsoft.com/playwright:v1.65.1-noble
 WORKDIR /app
 COPY package.json package-lock.json ./

@@ -169,7 +169,6 @@ async def upload_artifacts(project_id: str, file: UploadFile = File(...), db: As
     content = await file.read()
     filename = file.filename or "uploaded.txt"
     
-    # Check if JSON file
     is_json = filename.lower().endswith(".json")
     if not is_json:
         sample = content.strip()[:1]
@@ -338,9 +337,7 @@ async def delete_requirements_batch(project_id: str, req_ids: List[str], db: Asy
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
         
-    # Видаляємо лише вимоги, що належать саме цьому проєкту
     await db.execute(delete(Requirement).where(and_(Requirement.id.in_(req_ids), Requirement.project_id == project_id)))
-    # Видаляємо зв'язки лише в межах цього проєкту
     await db.execute(delete(Link).where(and_(
         Link.project_id == project_id,
         or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids))

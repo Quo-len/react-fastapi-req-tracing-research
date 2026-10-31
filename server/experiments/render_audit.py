@@ -113,7 +113,6 @@ def build_tables(r):
             row += [span([b['tau'] for b in sel], 2), span([b['f1'] for b in sel], 3)]
         rows.append(row)
     t['ablation'] = table(['Варіант гібрида SBERT + AOC', 'τ*, M-prepared', 'F1, M-prepared', 'τ*, M-auto', 'F1, M-auto'], rows)
-    # The scenario identifies the target requirement (named in section 4.3.3), so no separate requirement column.
     t['impact'] = table(['Набір', 'Режим', 'Сценарій', 'Метод', 'Кандидатів', 'TP', 'FP', 'FN', 'IR, %', 'SSR, %'], [
         [*SPLIT[name], IMPACT_LABELS[name][0], SHORT[m], x['predicted_count'], x['tp'], x['fp'], x['fn'],
          pct(x['ida'] * 100), pct(x['search_reduction_percent'])]

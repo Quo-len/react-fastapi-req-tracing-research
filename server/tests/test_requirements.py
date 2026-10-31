@@ -38,7 +38,6 @@ async def test_upload_requirements_file(async_client: AsyncClient, project_id: s
     assert response.status_code == 200
     assert "Successfully uploaded 2 requirements" in response.json()["message"]
     
-    # Verify they were added
     response2 = await async_client.get(f"/projects/{project_id}/requirements")
     assert response2.status_code == 200
     reqs = response2.json()

@@ -42,14 +42,12 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Dialog box */}
       <div
         role="dialog"
         aria-modal="true"
@@ -58,11 +56,16 @@ export function Modal({
       >
         <header className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3.5">
           <div>
-            <h2 id="modal-title" className="text-[16px] font-semibold text-[var(--ink)]">
+            <h2
+              id="modal-title"
+              className="text-[16px] font-semibold text-[var(--ink)]"
+            >
               {title}
             </h2>
             {subtitle && (
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {subtitle}
+              </p>
             )}
           </div>
           <button
