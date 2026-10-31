@@ -25,16 +25,18 @@ tags_metadata = [
     },
 ]
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(migrate_schema)
         await conn.run_sync(Base.metadata.create_all)
-    
+
     warm_up_cache()
-    
+
     yield
     await engine.dispose()
+
 
 app = FastAPI(
     title="Requirements Traceability API",
@@ -50,12 +52,12 @@ A research-grade API for automated software requirements traceability.
     """,
     version="2.0.0",
     openapi_tags=tags_metadata,
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -64,6 +66,7 @@ app.include_router(lab.router)
 app.include_router(projects.router)
 app.include_router(tracing.router)
 app.include_router(export.router)
+
 
 @app.get("/")
 async def root():

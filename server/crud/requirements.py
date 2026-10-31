@@ -8,41 +8,46 @@ from datetime import datetime
 from logic.structuring import extract_all_variants
 import json
 
+
 async def get_requirements(db: AsyncSession, project_id: str) -> List[Requirement]:
-    result = await db.execute(select(Requirement).where(Requirement.project_id == project_id))
+    result = await db.execute(
+        select(Requirement).where(Requirement.project_id == project_id)
+    )
     return list(result.scalars().all())
 
+
 async def create_requirement(
-    db: AsyncSession, 
-    project_id: str, 
-    custom_id: str, 
-    text: str, 
-    file_name: str = "manual", 
+    db: AsyncSession,
+    project_id: str,
+    custom_id: str,
+    text: str,
+    file_name: str = "manual",
     component: str = "Загальні",
-    category: str = "Functional", 
+    category: str = "Functional",
     priority: str = "Medium",
-    structured_data: Optional[str] = None
+    structured_data: Optional[str] = None,
 ) -> Requirement:
     if not structured_data:
         variants = extract_all_variants(text)
         structured_data = json.dumps(variants, ensure_ascii=False)
-    
+
     req = Requirement(
-        project_id=project_id, 
-        custom_id=custom_id, 
-        text=text, 
+        project_id=project_id,
+        custom_id=custom_id,
+        text=text,
         file_name=file_name,
         component=component,
         category=category,
         priority=priority,
         structured_data=structured_data,
-        version="1.0.0"
+        version="1.0.0",
     )
     db.add(req)
     await mark_tracing_runs_outdated(db, project_id)
     await db.commit()
     await db.refresh(req)
     return req
+
 
 async def update_requirement(
     db: AsyncSession,
@@ -53,10 +58,12 @@ async def update_requirement(
     component: Optional[str] = None,
     structured_data: Optional[str] = None,
     category: Optional[str] = None,
-    priority: Optional[str] = None
+    priority: Optional[str] = None,
 ) -> Optional[Requirement]:
     res = await db.execute(
-        select(Requirement).where(and_(Requirement.id == req_id, Requirement.project_id == project_id))
+        select(Requirement).where(
+            and_(Requirement.id == req_id, Requirement.project_id == project_id)
+        )
     )
     req = res.scalars().first()
     if not req:
@@ -68,14 +75,18 @@ async def update_requirement(
         "custom_id": req.custom_id,
         "component": req.component,
         "structured_data": req.structured_data,
-        "updated_at": req.updated_at.isoformat() if req.updated_at else None
+        "updated_at": req.updated_at.isoformat() if req.updated_at else None,
     }
     req.previous_snapshot = json.dumps(snapshot_data, ensure_ascii=False)
 
-    text_changed = (text is not None and text.strip() != req.text.strip())
-    comp_changed = (component is not None and component.strip() != (req.component or "").strip())
-    structure_changed = (structured_data is not None and structured_data != req.structured_data)
-    
+    text_changed = text is not None and text.strip() != req.text.strip()
+    comp_changed = (
+        component is not None and component.strip() != (req.component or "").strip()
+    )
+    structure_changed = (
+        structured_data is not None and structured_data != req.structured_data
+    )
+
     if text is not None:
         req.text = text.strip()
     if custom_id is not None:
@@ -100,7 +111,7 @@ async def update_requirement(
         req.version = "1.0.1"
 
     req.updated_at = datetime.utcnow()
-    
+
     if text_changed or comp_changed or structure_changed:
         await mark_tracing_runs_outdated(db, project_id)
 
@@ -108,15 +119,20 @@ async def update_requirement(
     await db.refresh(req)
     return req
 
+
 async def delete_all_requirements(db: AsyncSession, project_id: str):
     reqs = await get_requirements(db, project_id)
     req_ids = [r.id for r in reqs]
-    
+
     await db.execute(delete(Requirement).where(Requirement.project_id == project_id))
     if req_ids:
-        await db.execute(delete(Link).where(and_(
-            Link.project_id == project_id,
-            or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids))
-        )))
+        await db.execute(
+            delete(Link).where(
+                and_(
+                    Link.project_id == project_id,
+                    or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids)),
+                )
+            )
+        )
     await mark_tracing_runs_outdated(db, project_id)
     await db.commit()

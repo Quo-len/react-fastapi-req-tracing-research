@@ -13,7 +13,9 @@ from experiments.datasets import RequirementItem
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "experiments", "data")
 
-_dataset_cache: Dict[Tuple[str, str], Tuple[List[RequirementItem], List[Tuple[str, str]]]] = {}
+_dataset_cache: Dict[
+    Tuple[str, str], Tuple[List[RequirementItem], List[Tuple[str, str]]]
+] = {}
 _matrix_cache: Dict[Tuple[str, str, str, float], np.ndarray] = {}
 _matrix_runtime_cache: Dict[Tuple[str, str, str, float], float] = {}
 
@@ -56,7 +58,7 @@ DATASET_META = {
         "n_components": 7,
         "n_pairs": 1225,
         "n_ground_truth": 18,
-        "modes": ["auto"],  
+        "modes": ["auto"],
         "is_benchmark_only": False,
     },
     "Rent": {
@@ -83,27 +85,36 @@ DATASET_META = {
     },
 }
 
+
 def get_datasets_metadata() -> List[Dict[str, Any]]:
     return list(DATASET_META.values())
 
-def load_dataset_bundle(dataset_id: str, mode: str = "prepared") -> Tuple[List[RequirementItem], List[Tuple[str, str]]]:
+
+def load_dataset_bundle(
+    dataset_id: str, mode: str = "prepared"
+) -> Tuple[List[RequirementItem], List[Tuple[str, str]]]:
     key = (dataset_id, mode)
     if key in _dataset_cache:
         return _dataset_cache[key]
 
     if dataset_id not in DATASET_FILES:
-        raise HTTPException(status_code=404, detail=f"Набір даних '{dataset_id}' не знайдено.")
+        raise HTTPException(
+            status_code=404, detail=f"Набір даних '{dataset_id}' не знайдено."
+        )
 
     meta = DATASET_META[dataset_id]
     if mode not in meta["modes"]:
         raise HTTPException(
             status_code=400,
-            detail=f"Не вдалося запустити: комбінація {dataset_id} + {mode} недоступна."
+            detail=f"Не вдалося запустити: комбінація {dataset_id} + {mode} недоступна.",
         )
 
     filepath = os.path.join(DATA_DIR, DATASET_FILES[dataset_id])
     if not os.path.exists(filepath):
-        raise HTTPException(status_code=404, detail=f"Файл набору {DATASET_FILES[dataset_id]} не знайдено.")
+        raise HTTPException(
+            status_code=404,
+            detail=f"Файл набору {DATASET_FILES[dataset_id]} не знайдено.",
+        )
 
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -128,16 +139,13 @@ def load_dataset_bundle(dataset_id: str, mode: str = "prepared") -> Tuple[List[R
             aoc = item.get("aoc")
             rae = item.get("rae")
 
-        reqs.append(RequirementItem(
-            req_id=cid,
-            text=text,
-            component=comp,
-            aoc=aoc,
-            rae=rae
-        ))
+        reqs.append(
+            RequirementItem(req_id=cid, text=text, component=comp, aoc=aoc, rae=rae)
+        )
 
     _dataset_cache[key] = (reqs, gt_pairs)
     return reqs, gt_pairs
+
 
 METHOD_MAP = {
     "tfidf": "baseline_tfidf",
@@ -156,7 +164,10 @@ METHOD_MAP = {
 
 HYBRID_METHODS = {"hybrid_bert_aoc", "hybrid_bert_rae"}
 
-def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float = 0.60) -> Tuple[np.ndarray, float]:
+
+def get_similarity_matrix(
+    dataset_id: str, mode: str, method: str, alpha: float = 0.60
+) -> Tuple[np.ndarray, float]:
     std_method = METHOD_MAP.get(method.lower(), method.lower())
     alpha_key = round(alpha, 2) if std_method in HYBRID_METHODS else 0.0
     cache_key = (dataset_id, mode, std_method, alpha_key)
@@ -168,24 +179,33 @@ def get_similarity_matrix(dataset_id: str, mode: str, method: str, alpha: float 
     bert_model = None if std_method == "baseline_tfidf" else get_bert_model()
 
     start_time = time.perf_counter()
-    matrix = compute_pairwise_matrix(reqs, method=std_method, alpha=alpha, model=bert_model)
+    matrix = compute_pairwise_matrix(
+        reqs, method=std_method, alpha=alpha, model=bert_model
+    )
     calc_time_ms = (time.perf_counter() - start_time) * 1000.0
 
     _matrix_cache[cache_key] = matrix
     _matrix_runtime_cache[cache_key] = calc_time_ms
     return matrix, calc_time_ms
 
+
 def is_matrix_cached(dataset_id: str, mode: str, method: str, alpha: float) -> bool:
     std_method = METHOD_MAP.get(method.lower(), method.lower())
     alpha_key = round(alpha, 2) if std_method in HYBRID_METHODS else 0.0
     return (dataset_id, mode, std_method, alpha_key) in _matrix_cache
 
+
 def invalidate_dataset_cache(dataset_id: str, mode: Optional[str] = None):
     """Invalidates matrix caches when requirement fields are patched."""
-    keys_to_del = [k for k in _matrix_cache if k[0] == dataset_id and (mode is None or k[1] == mode)]
+    keys_to_del = [
+        k
+        for k in _matrix_cache
+        if k[0] == dataset_id and (mode is None or k[1] == mode)
+    ]
     for k in keys_to_del:
         _matrix_cache.pop(k, None)
         _matrix_runtime_cache.pop(k, None)
+
 
 def warm_up_cache():
     """Warms up BERT model and pre-caches Dataset-M prepared matrices."""

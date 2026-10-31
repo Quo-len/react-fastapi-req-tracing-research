@@ -38,10 +38,18 @@ def migrate_schema(connection):
     inspector = inspect(connection)
     tables = set(inspector.get_table_names())
     if {"experiments", "tracing_runs"} <= tables:
-        raise RuntimeError("Both experiments and tracing_runs exist; reconcile them before migration")
-    link_columns = {c["name"] for c in inspector.get_columns("links")} if "links" in tables else set()
+        raise RuntimeError(
+            "Both experiments and tracing_runs exist; reconcile them before migration"
+        )
+    link_columns = (
+        {c["name"] for c in inspector.get_columns("links")}
+        if "links" in tables
+        else set()
+    )
     if {"experiment_id", "tracing_run_id"} <= link_columns:
-        raise RuntimeError("Both link run columns exist; reconcile them before migration")
+        raise RuntimeError(
+            "Both link run columns exist; reconcile them before migration"
+        )
 
     if "experiments" in tables:
         connection.exec_driver_sql("ALTER TABLE experiments RENAME TO tracing_runs")
@@ -57,10 +65,14 @@ def migrate_schema(connection):
         if "ix_experiments_id" in indexes:
             connection.exec_driver_sql("DROP INDEX ix_experiments_id")
             if "ix_tracing_runs_id" not in indexes:
-                connection.exec_driver_sql("CREATE INDEX ix_tracing_runs_id ON tracing_runs (id)")
+                connection.exec_driver_sql(
+                    "CREATE INDEX ix_tracing_runs_id ON tracing_runs (id)"
+                )
 
     if "experiment_id" in link_columns:
-        connection.exec_driver_sql("ALTER TABLE links RENAME COLUMN experiment_id TO tracing_run_id")
+        connection.exec_driver_sql(
+            "ALTER TABLE links RENAME COLUMN experiment_id TO tracing_run_id"
+        )
     if "projects" in tables:
         columns = {c["name"] for c in inspector.get_columns("projects")}
         if "owner_id" in columns:
@@ -71,7 +83,9 @@ def migrate_schema(connection):
         run_columns = {c["name"] for c in inspector.get_columns("runs")}
         if "batch_id" not in run_columns:
             connection.exec_driver_sql("ALTER TABLE runs ADD COLUMN batch_id VARCHAR")
-            connection.exec_driver_sql("CREATE INDEX ix_runs_batch_id ON runs (batch_id)")
+            connection.exec_driver_sql(
+                "CREATE INDEX ix_runs_batch_id ON runs (batch_id)"
+            )
 
     add_foreign_keys(connection)
 
@@ -91,14 +105,21 @@ def add_foreign_keys(connection):
     inspector = inspect(connection)
     tables = set(inspector.get_table_names())
     columns = {t: {c["name"] for c in inspector.get_columns(t)} for t in tables}
-    present = [fk for fk in FOREIGN_KEYS if fk[0] in tables and fk[2] in tables and fk[1] in columns[fk[0]]]
+    present = [
+        fk
+        for fk in FOREIGN_KEYS
+        if fk[0] in tables and fk[2] in tables and fk[1] in columns[fk[0]]
+    ]
     for table, column, _ in present:
-        connection.exec_driver_sql(f"CREATE INDEX IF NOT EXISTS ix_{table}_{column} ON {table} ({column})")
+        connection.exec_driver_sql(
+            f"CREATE INDEX IF NOT EXISTS ix_{table}_{column} ON {table} ({column})"
+        )
     if connection.dialect.name != "postgresql":
         return
     for table, column, parent in present:
         existing = {
-            tuple(fk["constrained_columns"]) for fk in inspect(connection).get_foreign_keys(table)
+            tuple(fk["constrained_columns"])
+            for fk in inspect(connection).get_foreign_keys(table)
             if fk["referred_table"] == parent
         }
         if (column,) in existing:
@@ -115,7 +136,7 @@ def add_foreign_keys(connection):
 
 async def main():
     from database import engine, Base
-    from models import models   
+    from models import models
 
     try:
         async with engine.begin() as connection:
@@ -128,4 +149,5 @@ async def main():
 
 if __name__ == "__main__":
     import asyncio
+
     asyncio.run(main())

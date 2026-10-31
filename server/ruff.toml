@@ -1,0 +1,13 @@
+force-exclude = true
+
+[format]
+# The frozen experiment snapshot records hashes of these source files.
+exclude = [
+    "experiments/datasets.py",
+    "experiments/engine.py",
+    "experiments/research_audit.py",
+    "logic/core_tracing.py",
+    "logic/importer.py",
+    "logic/structuring.py",
+    "logic/tracing.py",
+]

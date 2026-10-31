@@ -16,3 +16,4 @@ pytest-asyncio
 httpx
 aiosqlite
 flake8
+ruff==0.17.6

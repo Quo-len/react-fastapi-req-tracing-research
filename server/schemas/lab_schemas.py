@@ -1,10 +1,12 @@
 from typing import List, Dict, Optional, Any, Literal
 from pydantic import BaseModel, Field
 
+
 class HealthResponse(BaseModel):
     status: str = "ok"
     model_loaded: bool = True
     model_name: str = "paraphrase-multilingual-MiniLM-L12-v2"
+
 
 class ConfigDefaultsResponse(BaseModel):
     alpha: float = 0.60
@@ -12,6 +14,7 @@ class ConfigDefaultsResponse(BaseModel):
     methods: List[str] = ["tfidf", "bert", "aoc", "rae", "hybrid"]
     default_dataset: str = "M"
     default_mode: str = "prepared"
+
 
 class DatasetMetaOut(BaseModel):
     id: str
@@ -24,6 +27,7 @@ class DatasetMetaOut(BaseModel):
     modes: List[str]
     is_benchmark_only: bool
 
+
 class RequirementDetailOut(BaseModel):
     id: str
     custom_id: str
@@ -33,11 +37,13 @@ class RequirementDetailOut(BaseModel):
     rae: Optional[Dict[str, Any]] = None
     is_auto_extracted: bool = False
 
+
 class RequirementPatchIn(BaseModel):
     text: Optional[str] = None
     component: Optional[str] = None
     aoc: Optional[Dict[str, Any]] = None
     rae: Optional[Dict[str, Any]] = None
+
 
 class TraceLinkOut(BaseModel):
     source_id: str
@@ -47,10 +53,11 @@ class TraceLinkOut(BaseModel):
     struct_score: Optional[float] = None
     in_ground_truth: bool = False
 
+
 class MethodRunResult(BaseModel):
     method: str
     tau: float
-    tau_source: str   
+    tau_source: str
     tp: int
     fp: int
     fn: int
@@ -62,13 +69,17 @@ class MethodRunResult(BaseModel):
     n_links: int
     cache_hit: bool = False
 
+
 class LabRunRequest(BaseModel):
     dataset: str = "M"
     mode: str = "prepared"
-    methods: List[Literal["tfidf", "bert", "aoc", "rae", "hybrid", "hybrid_rae"]] = Field(default=["tfidf", "bert", "aoc", "rae", "hybrid"], min_length=1)
+    methods: List[Literal["tfidf", "bert", "aoc", "rae", "hybrid", "hybrid_rae"]] = (
+        Field(default=["tfidf", "bert", "aoc", "rae", "hybrid"], min_length=1)
+    )
     alpha: float = Field(default=0.60, ge=0, le=1)
     tau: float = Field(default=0.42, ge=0, le=1)
     tau_mode: Literal["manual", "calibrated"] = "manual"
+
 
 class LabRunResponse(BaseModel):
     run_id: str
@@ -81,6 +92,7 @@ class LabRunResponse(BaseModel):
     candidate_method: str = "hybrid"
     runtime_ms: float = 0.0
 
+
 class CalibrateCurvePoint(BaseModel):
     tau: float
     precision: float
@@ -88,6 +100,7 @@ class CalibrateCurvePoint(BaseModel):
     f1: float
     fdr: float
     n_links: int
+
 
 class CalibrateResponse(BaseModel):
     dataset: str
@@ -98,11 +111,13 @@ class CalibrateResponse(BaseModel):
     optimal_f1: float
     points: List[CalibrateCurvePoint]
 
+
 class SweepRequest(BaseModel):
     dataset: str = "M"
     mode: str = "prepared"
     alphas: Optional[List[float]] = None
     taus: Optional[List[float]] = None
+
 
 class TransferRequest(BaseModel):
     source_dataset: str = "M"
@@ -112,10 +127,11 @@ class TransferRequest(BaseModel):
     methods: List[str] = ["tfidf", "bert", "aoc", "rae", "hybrid"]
     alpha: float = 0.60
 
+
 class ImpactScenarioOut(BaseModel):
     id: str
-    dataset: str = "M" 
-    type: str  
+    dataset: str = "M"
+    type: str
     title: str
     description: str
     target_requirement_id: str
@@ -123,6 +139,7 @@ class ImpactScenarioOut(BaseModel):
     text: str
     has_ground_truth: bool
     expected_impact_count: int
+
 
 class ImpactCandidateOut(BaseModel):
     id: str
@@ -133,7 +150,8 @@ class ImpactCandidateOut(BaseModel):
     semantic_score: float
     struct_score: float
     reasons: List[str]
-    status: str  
+    status: str
+
 
 class ImpactMethodResult(BaseModel):
     method: str
@@ -146,6 +164,7 @@ class ImpactMethodResult(BaseModel):
     fp: Optional[int] = None
     fn: Optional[int] = None
 
+
 class AOCFields(BaseModel):
     action: str = ""
     object: str = ""
@@ -154,7 +173,7 @@ class AOCFields(BaseModel):
 
 class ImpactRunRequest(BaseModel):
     scenario_id: Optional[str] = None
-    type: str = "add"  
+    type: str = "add"
     target_requirement_id: Optional[str] = None
     component: str = "Автентифікація та доступ"
     text: str
@@ -167,6 +186,7 @@ class ImpactRunRequest(BaseModel):
     guard_link_enabled: bool = True
     guard_link_threshold: float = Field(default=0.0, ge=0.0, le=1.0)
 
+
 class ImpactRunResponse(BaseModel):
     type: str
     target_text: str
@@ -178,10 +198,12 @@ class ImpactRunResponse(BaseModel):
     runtime_ms: float = 0.0
     candidate_method: str = "hybrid"
 
+
 class BenchmarkRequest(BaseModel):
     sizes: List[int] = [20, 60, 100, 150, 200, 300]
     repeats: int = 5
     methods: List[str] = ["tfidf", "bert", "aoc", "rae", "hybrid"]
+
 
 class SweepCell(BaseModel):
     alpha: float
@@ -190,6 +212,7 @@ class SweepCell(BaseModel):
     precision: float
     recall: float
     fdr: Optional[float] = None
+
 
 class SweepResult(BaseModel):
     dataset: str
@@ -200,11 +223,13 @@ class SweepResult(BaseModel):
     max_f1: float
     max_cell: Optional[List[float]] = None
 
+
 class TransferTarget(BaseModel):
     mode: str
     f1: float
     precision: float
     recall: float
+
 
 class TransferRow(BaseModel):
     method: str
@@ -212,9 +237,11 @@ class TransferRow(BaseModel):
     source_f1: float
     targets: Dict[str, TransferTarget]
 
+
 class TransferResult(BaseModel):
     source: str
     rows: List[TransferRow]
+
 
 class BenchmarkStats(BaseModel):
     mean_ms: float
@@ -222,15 +249,18 @@ class BenchmarkStats(BaseModel):
     min_ms: float
     max_ms: float
 
+
 class BenchmarkRow(BaseModel):
     n: int
     pairs: int
     stats: Dict[str, BenchmarkStats]
 
+
 class BenchmarkResult(BaseModel):
     sizes: List[int]
     repeats: int
     table: List[BenchmarkRow]
+
 
 class RunMetrics(BaseModel):
     tp: Optional[int] = None
@@ -241,6 +271,7 @@ class RunMetrics(BaseModel):
     f1: Optional[float] = None
     fdr: Optional[float] = None
 
+
 class JobResponse(BaseModel):
     id: str
     type: str
@@ -249,6 +280,7 @@ class JobResponse(BaseModel):
     result: Optional[SweepResult | TransferResult | BenchmarkResult] = None
     error: Optional[str] = None
     created_at: str
+
 
 class RunOut(BaseModel):
     id: str

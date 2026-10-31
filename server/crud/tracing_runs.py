@@ -4,9 +4,13 @@ from sqlalchemy import update
 from models.models import TracingRun
 from typing import List, Optional
 
+
 async def get_tracing_runs(db: AsyncSession, project_id: str) -> List[TracingRun]:
-    result = await db.execute(select(TracingRun).where(TracingRun.project_id == project_id))
+    result = await db.execute(
+        select(TracingRun).where(TracingRun.project_id == project_id)
+    )
     return list(result.scalars().all())
+
 
 async def mark_tracing_runs_outdated(db: AsyncSession, project_id: str) -> int:
     """Позначає попередні запуски трасування як застарілі при зміні набору вимог."""
@@ -19,30 +23,31 @@ async def mark_tracing_runs_outdated(db: AsyncSession, project_id: str) -> int:
     await db.commit()
     return res.rowcount or 0
 
+
 async def create_tracing_run(
-    db: AsyncSession, 
-    project_id: str, 
-    method: str, 
-    threshold: float, 
-    execution_time: float, 
-    link_count: int = 0, 
+    db: AsyncSession,
+    project_id: str,
+    method: str,
+    threshold: float,
+    execution_time: float,
+    link_count: int = 0,
     alpha: float = 0.60,
-    precision: Optional[float] = 0.0, 
-    recall: Optional[float] = 0.0, 
-    f1: Optional[float] = 0.0, 
-    fdr: Optional[float] = 0.0, 
-    tp: Optional[int] = 0, 
-    fp: Optional[int] = 0, 
-    fn: Optional[int] = 0, 
-    tn: Optional[int] = 0
+    precision: Optional[float] = 0.0,
+    recall: Optional[float] = 0.0,
+    f1: Optional[float] = 0.0,
+    fdr: Optional[float] = 0.0,
+    tp: Optional[int] = 0,
+    fp: Optional[int] = 0,
+    fn: Optional[int] = 0,
+    tn: Optional[int] = 0,
 ) -> TracingRun:
     run = TracingRun(
-        project_id=project_id, 
-        method=method, 
-        threshold=threshold, 
+        project_id=project_id,
+        method=method,
+        threshold=threshold,
         alpha=alpha,
         is_outdated=False,
-        execution_time=execution_time, 
+        execution_time=execution_time,
         link_count=link_count,
         precision=precision,
         recall=recall,
@@ -51,7 +56,7 @@ async def create_tracing_run(
         tp=tp,
         fp=fp,
         fn=fn,
-        tn=tn
+        tn=tn,
     )
     db.add(run)
     await db.commit()

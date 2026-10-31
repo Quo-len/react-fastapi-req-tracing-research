@@ -1,4 +1,5 @@
 """Посилальна цілісність на рівні СКБД: обмеження FOREIGN KEY з ON DELETE CASCADE."""
+
 import pytest
 from sqlalchemy import create_engine, delete, func, inspect, select
 from sqlalchemy.exc import IntegrityError
@@ -14,15 +15,31 @@ async def _seed(db):
     await db.flush()
     r1 = Requirement(custom_id="R1", text="a", project_id=project.id, file_name="f")
     r2 = Requirement(custom_id="R2", text="b", project_id=project.id, file_name="f")
-    run = TracingRun(project_id=project.id, method="TF-IDF", threshold=0.4, execution_time=1.0)
+    run = TracingRun(
+        project_id=project.id, method="TF-IDF", threshold=0.4, execution_time=1.0
+    )
     db.add_all([r1, r2, run])
     await db.flush()
-    db.add_all([
-        Link(source_id=r1.id, target_id=r2.id, similarity_score=0.9, method="TF-IDF",
-             tracing_run_id=run.id, project_id=project.id),
-        Link(source_id=r1.id, target_id=r2.id, similarity_score=1.0, method="Manual",
-             is_manual=True, project_id=project.id),
-    ])
+    db.add_all(
+        [
+            Link(
+                source_id=r1.id,
+                target_id=r2.id,
+                similarity_score=0.9,
+                method="TF-IDF",
+                tracing_run_id=run.id,
+                project_id=project.id,
+            ),
+            Link(
+                source_id=r1.id,
+                target_id=r2.id,
+                similarity_score=1.0,
+                method="Manual",
+                is_manual=True,
+                project_id=project.id,
+            ),
+        ]
+    )
     await db.commit()
     return project, r1, run
 
@@ -33,8 +50,15 @@ async def _count(db, model):
 
 async def test_link_to_missing_requirement_is_rejected(test_db):
     project, r1, _ = await _seed(test_db)
-    test_db.add(Link(source_id=r1.id, target_id="missing", similarity_score=0.5,
-                     method="Manual", project_id=project.id))
+    test_db.add(
+        Link(
+            source_id=r1.id,
+            target_id="missing",
+            similarity_score=0.5,
+            method="Manual",
+            project_id=project.id,
+        )
+    )
     with pytest.raises(IntegrityError):
         await test_db.commit()
     await test_db.rollback()
@@ -70,8 +94,14 @@ def test_new_schema_declares_foreign_keys(tmp_path):
         migrate_schema(conn)
         Base.metadata.create_all(conn)
         migrate_schema(conn)
-        fks = {(fk["constrained_columns"][0], fk["referred_table"], fk["options"].get("ondelete"))
-               for fk in inspect(conn).get_foreign_keys("links")}
+        fks = {
+            (
+                fk["constrained_columns"][0],
+                fk["referred_table"],
+                fk["options"].get("ondelete"),
+            )
+            for fk in inspect(conn).get_foreign_keys("links")
+        }
     engine.dispose()
     assert fks == {
         ("project_id", "projects", "CASCADE"),

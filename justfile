@@ -22,6 +22,10 @@ test-metrics:
 test:
     cd server; ../{{py}} -m pytest tests -q
 
+# Format the Python backend
+format-python:
+    {{py}} -m ruff format server
+
 # Rerun all experiments in results/demo (about 3–5 minutes) and preserve the frozen snapshot
 [windows]
 experiments:

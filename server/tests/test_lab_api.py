@@ -1,5 +1,6 @@
 import pytest
 
+
 @pytest.mark.asyncio
 async def test_health_and_defaults(async_client):
     res = await async_client.get("/health")
@@ -7,6 +8,7 @@ async def test_health_and_defaults(async_client):
     data = res.json()
     assert data["status"] == "ok"
     from logic import core_tracing
+
     assert data["model_loaded"] is (core_tracing._SHARED_BERT_MODEL is not None)
     assert "MiniLM" in data["model_name"]
 
@@ -16,6 +18,7 @@ async def test_health_and_defaults(async_client):
     assert defaults["alpha"] == 0.60
     assert defaults["tau"] == 0.42
     assert "hybrid" in defaults["methods"]
+
 
 @pytest.mark.asyncio
 async def test_datasets_metadata_and_requirements(async_client):
@@ -40,6 +43,7 @@ async def test_datasets_metadata_and_requirements(async_client):
     assert reqs[0]["custom_id"] == "REQ-S-01"
     assert reqs[0]["aoc"] is not None
 
+
 @pytest.mark.asyncio
 async def test_lab_run_metrics_dataset_s(async_client):
     payload = {
@@ -48,7 +52,7 @@ async def test_lab_run_metrics_dataset_s(async_client):
         "methods": ["tfidf", "bert", "hybrid"],
         "alpha": 0.60,
         "tau": 0.40,
-        "tau_mode": "manual"
+        "tau_mode": "manual",
     }
     res = await async_client.post("/lab/run", json=payload)
     assert res.status_code == 200
@@ -69,6 +73,7 @@ async def test_lab_run_metrics_dataset_s(async_client):
     assert sorted(r["method"] for r in batch) == ["bert", "hybrid", "tfidf"]
     assert all(list(r["metrics"]).count("fdr") == 1 for r in batch)
 
+
 @pytest.mark.asyncio
 async def test_impact_analysis_ida_ssr(async_client):
     payload = {
@@ -80,7 +85,7 @@ async def test_impact_analysis_ida_ssr(async_client):
         "mode": "prepared",
         "methods": ["hybrid"],
         "alpha": 0.60,
-        "tau": 0.42
+        "tau": 0.42,
     }
     res = await async_client.post("/impact/run", json=payload)
     assert res.status_code == 200
@@ -89,15 +94,20 @@ async def test_impact_analysis_ida_ssr(async_client):
     assert len(data["methods"]) == 1
     m = data["methods"][0]
     assert m["ida"] is not None
-    assert m["ida"] > 0.5   
-    assert m["ssr"] == round(100 * (1 - m["candidates_count"] / m["total_requirements"]), 1)
+    assert m["ida"] > 0.5
+    assert m["ssr"] == round(
+        100 * (1 - m["candidates_count"] / m["total_requirements"]), 1
+    )
     assert m["precision"] is not None
     assert m["precision"] > 0.0
 
 
 @pytest.mark.asyncio
 async def test_run_export_detail_and_delete(async_client):
-    response = await async_client.post("/lab/run", json={"dataset": "S", "mode": "prepared", "methods": ["tfidf"], "tau": 0.4})
+    response = await async_client.post(
+        "/lab/run",
+        json={"dataset": "S", "mode": "prepared", "methods": ["tfidf"], "tau": 0.4},
+    )
     assert response.status_code == 200
     runs = (await async_client.get("/runs?dataset=S&method=tfidf")).json()
     run_id = runs[0]["id"]
@@ -114,7 +124,17 @@ async def test_run_export_detail_and_delete(async_client):
 async def test_impact_custom_structure_and_modify_denominator(async_client):
     scenarios = (await async_client.get("/impact/scenarios")).json()
     scenario = next(s for s in scenarios if s["type"] == "modify")
-    payload = {"scenario_id": scenario["id"], "type": "modify", "target_requirement_id": scenario["target_requirement_id"], "text": scenario["text"], "component": scenario["component"], "dataset": "M", "methods": ["aoc"], "aoc": {"action": "", "object": "", "condition": ""}, "guard_link_enabled": False}
+    payload = {
+        "scenario_id": scenario["id"],
+        "type": "modify",
+        "target_requirement_id": scenario["target_requirement_id"],
+        "text": scenario["text"],
+        "component": scenario["component"],
+        "dataset": "M",
+        "methods": ["aoc"],
+        "aoc": {"action": "", "object": "", "condition": ""},
+        "guard_link_enabled": False,
+    }
     response = await async_client.post("/impact/run", json=payload)
     assert response.status_code == 200
     data = response.json()
@@ -134,22 +154,40 @@ def test_transfer_uses_auto_targets_and_benchmark_resolves_methods(monkeypatch):
     from routers import lab
     from services.jobs import BackgroundJob
     from schemas.lab_schemas import JobResponse
+
     calls = []
+
     def load(dataset, mode):
         calls.append((dataset, mode))
         return [SimpleNamespace(id="A"), SimpleNamespace(id="B")], [("A", "B")]
+
     monkeypatch.setattr(lab, "load_dataset_bundle", load)
-    monkeypatch.setattr(lab, "get_similarity_matrix", lambda *args: (np.array([[1., .8], [.8, 1.]]), 0))
-    transfer = lab._execute_transfer_job(BackgroundJob("transfer"), "M", "auto", ["Rent", "Eng"], ["tfidf"], .6)
+    monkeypatch.setattr(
+        lab,
+        "get_similarity_matrix",
+        lambda *args: (np.array([[1.0, 0.8], [0.8, 1.0]]), 0),
+    )
+    transfer = lab._execute_transfer_job(
+        BackgroundJob("transfer"), "M", "auto", ["Rent", "Eng"], ["tfidf"], 0.6
+    )
     assert ("Rent", "auto") in calls and ("Eng", "auto") in calls
     assert transfer["rows"][0]["targets"]["Rent"]["mode"] == "auto"
     import logic.core_tracing as core
     import logic.tracing as tracing
+
     measured = []
     monkeypatch.setattr(tracing, "get_bert_model", lambda: object())
-    monkeypatch.setattr(core, "compute_pairwise_matrix", lambda *args, **kwargs: measured.append(kwargs["method"]))
-    benchmark = lab._execute_benchmark_job(BackgroundJob("benchmark"), [2], 2, ["tfidf", "bert", "hybrid"])
-    assert measured == [lab.METHOD_MAP[m] for m in ["tfidf", "bert", "hybrid"] for _ in range(2)]
+    monkeypatch.setattr(
+        core,
+        "compute_pairwise_matrix",
+        lambda *args, **kwargs: measured.append(kwargs["method"]),
+    )
+    benchmark = lab._execute_benchmark_job(
+        BackgroundJob("benchmark"), [2], 2, ["tfidf", "bert", "hybrid"]
+    )
+    assert measured == [
+        lab.METHOD_MAP[m] for m in ["tfidf", "bert", "hybrid"] for _ in range(2)
+    ]
     job = BackgroundJob("benchmark")
     job.complete(benchmark)
     assert JobResponse(**job.to_dict()).result.table[0].pairs == 1

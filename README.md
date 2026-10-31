@@ -111,11 +111,45 @@ Run `just` for the full command list.
 
 You can also run the scripts directly. For example, run `server/venv/Scripts/python.exe server/experiments/research_audit.py` and set `AUDIT_OUT_DIR` to choose the output directory.
 
-## Checks
+## Run tests and checks
 
-- From `client`, run `npm run build` and `npm run lint`. The full lint run also covers older components.
-- From `server`, run `python -m pytest tests -q`. The tests use a separate SQLite database.
-- `client/tests/research-smoke.cjs` checks five routes in a browser with controlled API responses. Start Vite on port 5175, install Playwright and its Chromium browser, and run `node tests/research-smoke.cjs` from `client`. You can pass the Playwright module path as the first argument and set the browser path with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+### Backend and research metrics
+
+Set up and activate the server's Python environment as described in [Run locally](#run-locally). From `server`, run both suites with one command.
+
+```powershell
+python -m pytest tests experiments/test_audit_metrics.py -q
+```
+
+The backend tests use isolated SQLite databases. From the repository root, you can also run the suites separately with `just test` and `just test-metrics`.
+
+### Frontend lint and build
+
+From `client`, install the locked dependencies and run the same checks as CI.
+
+```powershell
+npm ci --legacy-peer-deps
+npm run lint
+npm run build
+```
+
+### Browser end-to-end tests
+
+Start Docker with a Linux container engine. The end-to-end stack runs PostgreSQL, the API, the built frontend, and Playwright. Before the first run, download the SBERT model into the Hugging Face cache using the server's Python environment. The API container uses that cache in offline mode. Set `HF_CACHE` to the cache directory if it is outside `~/.cache/huggingface`.
+
+From the repository root, run the following commands. Run `down` after the tests finish to clean up the test containers and volumes.
+
+```powershell
+python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit --exit-code-from e2e
+docker compose -f docker-compose.e2e.yml down -v
+```
+
+On Windows with Docker Desktop's `desktop-linux` context, you can also run `npm run test:e2e` and `npm run test:e2e:down` from `client`. Open the HTML report with `npm run test:e2e:report` from `client`. The report and test artifacts are in `client/e2e-results/`.
+
+For a browser smoke check with mocked API responses, install Chromium with `npx playwright install chromium` from `client`, start Vite with `npm run dev -- --port 5175` in one terminal, and run `node tests/research-smoke.cjs` from `client` in another.
+
+The [CI workflow](.github/workflows/ci.yml) runs the Python suites, frontend lint and build, and the Docker browser suite.
 
 ## Documentation and data
 

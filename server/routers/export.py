@@ -11,6 +11,7 @@ import json
 
 router = APIRouter(prefix="/export", tags=["export"])
 
+
 @router.get("/{project_id}/json")
 async def export_json(project_id: str, db: AsyncSession = Depends(get_db)):
     project = await projects_crud.get_project(db, project_id)
@@ -18,32 +19,27 @@ async def export_json(project_id: str, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Project not found")
 
     reqs = await requirements_crud.get_requirements(db, project_id)
-    links_res = await db.execute(select(Link).where(and_(
-        Link.project_id == project_id,
-        Link.is_manual == True
-    )))
+    links_res = await db.execute(
+        select(Link).where(and_(Link.project_id == project_id, Link.is_manual == True))
+    )
     manual_links = links_res.scalars().all()
 
     import json
-    
+
     export_data = {
         "metadata": {
             "dataset_id": project.id,
             "title": project.name,
             "description": project.description,
             "total_requirements": len(reqs),
-            "total_ground_truth_links": len(manual_links)
+            "total_ground_truth_links": len(manual_links),
         },
         "requirements": [],
-        "ground_truth_pairs": []
+        "ground_truth_pairs": [],
     }
 
     for r in reqs:
-        req_obj = {
-            "id": r.custom_id,
-            "text": r.text,
-            "component": r.category
-        }
+        req_obj = {"id": r.custom_id, "text": r.text, "component": r.category}
         if r.structured_data:
             try:
                 struct = json.loads(r.structured_data)
@@ -54,8 +50,12 @@ async def export_json(project_id: str, db: AsyncSession = Depends(get_db)):
         export_data["requirements"].append(req_obj)
 
     for l in manual_links:
-        source_id = next((r.custom_id for r in reqs if r.id == l.source_id), l.source_id)
-        target_id = next((r.custom_id for r in reqs if r.id == l.target_id), l.target_id)
+        source_id = next(
+            (r.custom_id for r in reqs if r.id == l.source_id), l.source_id
+        )
+        target_id = next(
+            (r.custom_id for r in reqs if r.id == l.target_id), l.target_id
+        )
         export_data["ground_truth_pairs"].append([source_id, target_id])
 
     return export_data

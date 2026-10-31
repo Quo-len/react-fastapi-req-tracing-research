@@ -51,24 +51,31 @@ from logic.structuring import AOCExtractor, RAEExtractor
 
 router = APIRouter(prefix="", tags=["lab"])
 
+
 @router.get("/health", response_model=HealthResponse)
 async def get_health():
     from logic import core_tracing
+
     return HealthResponse(
         status="ok",
         model_loaded=core_tracing._SHARED_BERT_MODEL is not None,
-        model_name="paraphrase-multilingual-MiniLM-L12-v2"
+        model_name="paraphrase-multilingual-MiniLM-L12-v2",
     )
+
 
 @router.get("/config/defaults", response_model=ConfigDefaultsResponse)
 async def get_config_defaults():
     return ConfigDefaultsResponse()
 
+
 @router.get("/datasets", response_model=List[DatasetMetaOut])
 async def list_datasets():
     return get_datasets_metadata()
 
-@router.get("/datasets/{dataset_id}/requirements", response_model=List[RequirementDetailOut])
+
+@router.get(
+    "/datasets/{dataset_id}/requirements", response_model=List[RequirementDetailOut]
+)
 async def get_dataset_requirements(dataset_id: str, mode: str = "prepared"):
     reqs, _ = load_dataset_bundle(dataset_id, mode)
     return [
@@ -79,13 +86,18 @@ async def get_dataset_requirements(dataset_id: str, mode: str = "prepared"):
             text=r.text,
             aoc=r.aoc,
             rae=r.rae,
-            is_auto_extracted=(mode == "auto")
+            is_auto_extracted=(mode == "auto"),
         )
         for r in reqs
     ]
 
-@router.patch("/datasets/{dataset_id}/requirements/{req_id}", response_model=RequirementDetailOut)
-async def patch_dataset_requirement(dataset_id: str, req_id: str, patch: RequirementPatchIn, mode: str = "prepared"):
+
+@router.patch(
+    "/datasets/{dataset_id}/requirements/{req_id}", response_model=RequirementDetailOut
+)
+async def patch_dataset_requirement(
+    dataset_id: str, req_id: str, patch: RequirementPatchIn, mode: str = "prepared"
+):
     reqs, _ = load_dataset_bundle(dataset_id, mode)
     target = next((r for r in reqs if r.id == req_id), None)
     if not target:
@@ -109,11 +121,13 @@ async def patch_dataset_requirement(dataset_id: str, req_id: str, patch: Require
         text=target.text,
         aoc=target.aoc,
         rae=target.rae,
-        is_auto_extracted=False
+        is_auto_extracted=False,
     )
 
 
-def evaluate_predictions_at_tau(matrix: np.ndarray, req_ids: List[str], tau: float, gt_pairs: List[Tuple[str, str]]):
+def evaluate_predictions_at_tau(
+    matrix: np.ndarray, req_ids: List[str], tau: float, gt_pairs: List[Tuple[str, str]]
+):
     n = len(req_ids)
     pred_pairs = set()
     links = []
@@ -127,12 +141,14 @@ def evaluate_predictions_at_tau(matrix: np.ndarray, req_ids: List[str], tau: flo
             is_gt = pair in normalized_gt
             if score >= tau:
                 pred_pairs.add(pair)
-                links.append(TraceLinkOut(
-                    source_id=req_ids[i],
-                    target_id=req_ids[j],
-                    score=round(score, 3),
-                    in_ground_truth=is_gt
-                ))
+                links.append(
+                    TraceLinkOut(
+                        source_id=req_ids[i],
+                        target_id=req_ids[j],
+                        score=round(score, 3),
+                        in_ground_truth=is_gt,
+                    )
+                )
 
     tp = len(pred_pairs.intersection(normalized_gt))
     fp = len(pred_pairs.difference(normalized_gt))
@@ -145,34 +161,47 @@ def evaluate_predictions_at_tau(matrix: np.ndarray, req_ids: List[str], tau: flo
 
     return tp, fp, fn, prec, rec, f1, fdr, links
 
-def calibrate_method_threshold(matrix: np.ndarray, req_ids: List[str], gt_pairs: List[Tuple[str, str]]):
+
+def calibrate_method_threshold(
+    matrix: np.ndarray, req_ids: List[str], gt_pairs: List[Tuple[str, str]]
+):
     taus = [round(t, 2) for t in np.arange(0.10, 0.95, 0.05)]
     best_tau = 0.40
     best_f1 = -1.0
     points = []
 
     for t in taus:
-        tp, fp, fn, prec, rec, f1, fdr, links = evaluate_predictions_at_tau(matrix, req_ids, t, gt_pairs)
-        points.append(CalibrateCurvePoint(
-            tau=t,
-            precision=round(prec, 3),
-            recall=round(rec, 3),
-            f1=round(f1, 3),
-            fdr=round(fdr, 3),
-            n_links=len(links)
-        ))
+        tp, fp, fn, prec, rec, f1, fdr, links = evaluate_predictions_at_tau(
+            matrix, req_ids, t, gt_pairs
+        )
+        points.append(
+            CalibrateCurvePoint(
+                tau=t,
+                precision=round(prec, 3),
+                recall=round(rec, 3),
+                f1=round(f1, 3),
+                fdr=round(fdr, 3),
+                n_links=len(links),
+            )
+        )
         if f1 > best_f1:
             best_f1 = f1
             best_tau = t
 
     return best_tau, best_f1, points
 
+
 @router.post("/lab/run", response_model=LabRunResponse)
-async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(get_db)):
+async def run_lab_experiment(
+    payload: LabRunRequest, db: AsyncSession = Depends(get_db)
+):
     started = time.perf_counter()
     reqs, gt_pairs = load_dataset_bundle(payload.dataset, payload.mode)
     if DATASET_META[payload.dataset]["is_benchmark_only"]:
-        raise HTTPException(status_code=422, detail="Набір L призначений лише для вимірювання швидкодії.")
+        raise HTTPException(
+            status_code=422,
+            detail="Набір L призначений лише для вимірювання швидкодії.",
+        )
     req_ids = [r.id for r in reqs]
 
     results: List[MethodRunResult] = []
@@ -180,12 +209,17 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
     primary_matrix: Optional[Dict[str, Any]] = None
 
     import uuid
+
     run_batch_id = str(uuid.uuid4())
 
     candidate_method = "hybrid" if "hybrid" in payload.methods else payload.methods[0]
     for method in dict.fromkeys(payload.methods):
-        cache_hit = is_matrix_cached(payload.dataset, payload.mode, method, payload.alpha)
-        matrix, runtime_ms = get_similarity_matrix(payload.dataset, payload.mode, method, payload.alpha)
+        cache_hit = is_matrix_cached(
+            payload.dataset, payload.mode, method, payload.alpha
+        )
+        matrix, runtime_ms = get_similarity_matrix(
+            payload.dataset, payload.mode, method, payload.alpha
+        )
 
         if payload.tau_mode == "calibrated" and gt_pairs:
             effective_tau, _, _ = calibrate_method_threshold(matrix, req_ids, gt_pairs)
@@ -224,15 +258,19 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
             alpha=payload.alpha if method in ("hybrid", "hybrid_rae") else None,
             tau=effective_tau,
             tau_source=tau_source,
-            metrics=json.dumps({
-                "tp": tp, "fp": fp, "fn": fn,
-                "precision": round(prec, 3),
-                "recall": round(rec, 3),
-                "f1": round(f1, 3),
-                "fdr": round(fdr, 3) if fdr is not None else None,
-            }),
+            metrics=json.dumps(
+                {
+                    "tp": tp,
+                    "fp": fp,
+                    "fn": fn,
+                    "precision": round(prec, 3),
+                    "recall": round(rec, 3),
+                    "f1": round(f1, 3),
+                    "fdr": round(fdr, 3) if fdr is not None else None,
+                }
+            ),
             runtime_ms=round(runtime_ms, 1),
-            n_links=len(links)
+            n_links=len(links),
         )
         db.add(db_run)
 
@@ -241,7 +279,7 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
             if len(req_ids) <= 60:
                 primary_matrix = {
                     "labels": req_ids,
-                    "scores": np.round(matrix, 3).tolist()
+                    "scores": np.round(matrix, 3).tolist(),
                 }
 
     await db.commit()
@@ -258,12 +296,13 @@ async def run_lab_experiment(payload: LabRunRequest, db: AsyncSession = Depends(
         runtime_ms=(time.perf_counter() - started) * 1000,
     )
 
+
 @router.get("/lab/calibrate", response_model=CalibrateResponse)
 async def calibrate_lab(
     dataset: str = "M",
     mode: str = "prepared",
     method: str = "hybrid",
-    alpha: float = 0.60
+    alpha: float = 0.60,
 ):
     reqs, gt_pairs = load_dataset_bundle(dataset, mode)
     req_ids = [r.id for r in reqs]
@@ -278,10 +317,13 @@ async def calibrate_lab(
         alpha=alpha,
         optimal_tau=best_tau,
         optimal_f1=round(best_f1, 3),
-        points=points
+        points=points,
     )
 
-def _execute_sweep_job(job: BackgroundJob, dataset: str, mode: str, alphas: List[float], taus: List[float]):
+
+def _execute_sweep_job(
+    job: BackgroundJob, dataset: str, mode: str, alphas: List[float], taus: List[float]
+):
     reqs, gt_pairs = load_dataset_bundle(dataset, mode)
     req_ids = [r.id for r in reqs]
 
@@ -296,7 +338,9 @@ def _execute_sweep_job(job: BackgroundJob, dataset: str, mode: str, alphas: List
         row = []
         matrix, _ = get_similarity_matrix(dataset, mode, "hybrid", a)
         for t in taus:
-            tp, fp, fn, prec, rec, f1, fdr, _ = evaluate_predictions_at_tau(matrix, req_ids, t, gt_pairs)
+            tp, fp, fn, prec, rec, f1, fdr, _ = evaluate_predictions_at_tau(
+                matrix, req_ids, t, gt_pairs
+            )
             cell = {
                 "alpha": round(a, 2),
                 "tau": round(t, 2),
@@ -319,18 +363,30 @@ def _execute_sweep_job(job: BackgroundJob, dataset: str, mode: str, alphas: List
         "taus": taus,
         "heatmap": heatmap,
         "max_f1": round(max_f1, 3),
-        "max_cell": max_cell
+        "max_cell": max_cell,
     }
+
 
 @router.post("/sweep", response_model=JobResponse)
 async def start_sweep(payload: SweepRequest):
     alphas = payload.alphas or [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
     taus = payload.taus or [round(t, 2) for t in np.arange(0.10, 0.95, 0.05)]
 
-    job = create_job("sweep", _execute_sweep_job, payload.dataset, payload.mode, alphas, taus)
+    job = create_job(
+        "sweep", _execute_sweep_job, payload.dataset, payload.mode, alphas, taus
+    )
     return JobResponse(**job.to_dict())
 
-def _execute_transfer_job(job: BackgroundJob, source_ds: str, source_mode: str, target_dss: List[str], methods: List[str], alpha: float, target_mode: str = "auto"):
+
+def _execute_transfer_job(
+    job: BackgroundJob,
+    source_ds: str,
+    source_mode: str,
+    target_dss: List[str],
+    methods: List[str],
+    alpha: float,
+    target_mode: str = "auto",
+):
     src_reqs, src_gt = load_dataset_bundle(source_ds, source_mode)
     src_ids = [r.id for r in src_reqs]
 
@@ -351,27 +407,29 @@ def _execute_transfer_job(job: BackgroundJob, source_ds: str, source_mode: str, 
             tgt_ids = [r.id for r in tgt_reqs]
             tgt_matrix, _ = get_similarity_matrix(tgt, tgt_mode, method, alpha)
 
-            tp, fp, fn, prec, rec, f1, fdr, _ = evaluate_predictions_at_tau(tgt_matrix, tgt_ids, src_tau, tgt_gt)
+            tp, fp, fn, prec, rec, f1, fdr, _ = evaluate_predictions_at_tau(
+                tgt_matrix, tgt_ids, src_tau, tgt_gt
+            )
             target_results[tgt] = {
                 "mode": tgt_mode,
                 "f1": round(f1, 3),
                 "precision": round(prec, 3),
-                "recall": round(rec, 3)
+                "recall": round(rec, 3),
             }
             step += 1
             job.update_progress(step / total)
 
-        rows.append({
-            "method": method,
-            "source_tau": src_tau,
-            "source_f1": round(src_f1, 3),
-            "targets": target_results
-        })
+        rows.append(
+            {
+                "method": method,
+                "source_tau": src_tau,
+                "source_f1": round(src_f1, 3),
+                "targets": target_results,
+            }
+        )
 
-    return {
-        "source": f"{source_ds}-{source_mode}",
-        "rows": rows
-    }
+    return {"source": f"{source_ds}-{source_mode}", "rows": rows}
+
 
 @router.post("/transfer", response_model=JobResponse)
 async def start_transfer(payload: TransferRequest):
@@ -387,13 +445,17 @@ async def start_transfer(payload: TransferRequest):
     )
     return JobResponse(**job.to_dict())
 
-def _execute_benchmark_job(job: BackgroundJob, sizes: List[int], repeats: int, methods: List[str]):
+
+def _execute_benchmark_job(
+    job: BackgroundJob, sizes: List[int], repeats: int, methods: List[str]
+):
     l_reqs, _ = load_dataset_bundle("L", "prepared")
     total_steps = len(sizes) * len(methods) * repeats
     step = 0
 
     from logic.core_tracing import compute_pairwise_matrix
     from logic.tracing import get_bert_model
+
     bert_model = get_bert_model()
 
     table = []
@@ -406,7 +468,9 @@ def _execute_benchmark_job(job: BackgroundJob, sizes: List[int], repeats: int, m
             times = []
             for _ in range(repeats):
                 t0 = time.perf_counter()
-                compute_pairwise_matrix(subset, method=METHOD_MAP[method], alpha=0.60, model=bert_model)
+                compute_pairwise_matrix(
+                    subset, method=METHOD_MAP[method], alpha=0.60, model=bert_model
+                )
                 times.append((time.perf_counter() - t0) * 1000.0)
                 step += 1
                 job.update_progress(step / total_steps)
@@ -415,25 +479,25 @@ def _execute_benchmark_job(job: BackgroundJob, sizes: List[int], repeats: int, m
                 "mean_ms": round(float(np.mean(times)), 1),
                 "std_ms": round(float(np.std(times)), 1),
                 "min_ms": round(float(np.min(times)), 1),
-                "max_ms": round(float(np.max(times)), 1)
+                "max_ms": round(float(np.max(times)), 1),
             }
 
-        table.append({
-            "n": n,
-            "pairs": n_pairs,
-            "stats": method_stats
-        })
+        table.append({"n": n, "pairs": n_pairs, "stats": method_stats})
 
-    return {
-        "sizes": sizes,
-        "repeats": repeats,
-        "table": table
-    }
+    return {"sizes": sizes, "repeats": repeats, "table": table}
+
 
 @router.post("/benchmark", response_model=JobResponse)
 async def start_benchmark(payload: BenchmarkRequest):
-    job = create_job("benchmark", _execute_benchmark_job, payload.sizes, payload.repeats, payload.methods)
+    job = create_job(
+        "benchmark",
+        _execute_benchmark_job,
+        payload.sizes,
+        payload.repeats,
+        payload.methods,
+    )
     return JobResponse(**job.to_dict())
+
 
 @router.get("/jobs/{job_id}", response_model=JobResponse)
 async def get_background_job(job_id: str):
@@ -442,11 +506,13 @@ async def get_background_job(job_id: str):
         raise HTTPException(status_code=404, detail="Завдання не знайдено.")
     return JobResponse(**job.to_dict())
 
+
 IMPACT_SCENARIOS = {
     "scenario-new-01": ("new_requirement.json", "add", "M"),
     "scenario-mod-s13": ("modified_requirement.json", "modify", "M"),
     "scenario-eng-new-01": ("new_requirement_eng.json", "add", "Eng"),
 }
+
 
 @router.get("/impact/scenarios", response_model=List[ImpactScenarioOut])
 async def list_impact_scenarios():
@@ -457,44 +523,61 @@ async def list_impact_scenarios():
             continue
         with open(path, "r", encoding="utf-8") as f:
             d = json.load(f)
-        scenarios.append(ImpactScenarioOut(
-            id=scenario_id,
-            dataset=dataset,
-            type=change_type,
-            title=d["metadata"]["title"],
-            description=d["metadata"]["description"],
-            target_requirement_id=d["requirement"]["id"],
-            component=d["requirement"]["component"],
-            text=d["requirement"]["text"],
-            has_ground_truth=True,
-            expected_impact_count=d["metadata"]["expected_impact_count"]
-        ))
+        scenarios.append(
+            ImpactScenarioOut(
+                id=scenario_id,
+                dataset=dataset,
+                type=change_type,
+                title=d["metadata"]["title"],
+                description=d["metadata"]["description"],
+                target_requirement_id=d["requirement"]["id"],
+                component=d["requirement"]["component"],
+                text=d["requirement"]["text"],
+                has_ground_truth=True,
+                expected_impact_count=d["metadata"]["expected_impact_count"],
+            )
+        )
     return scenarios
+
 
 @router.post("/impact/run", response_model=ImpactRunResponse)
 async def run_impact_analysis(payload: ImpactRunRequest):
     started = time.perf_counter()
     reqs, _ = load_dataset_bundle(payload.dataset, payload.mode)
     if not payload.text.strip() or not payload.component.strip() or not payload.methods:
-        raise HTTPException(status_code=422, detail="Text and at least one method are required")
+        raise HTTPException(
+            status_code=422, detail="Text and at least one method are required"
+        )
     if any(m not in {"tfidf", "bert", "aoc", "hybrid"} for m in payload.methods):
         raise HTTPException(status_code=422, detail="Unsupported impact method")
     if payload.type not in {"add", "modify"}:
         raise HTTPException(status_code=422, detail="Invalid impact type")
-    if payload.type == "modify" and not any(r.id == payload.target_requirement_id for r in reqs):
-        raise HTTPException(status_code=422, detail="Select an existing requirement to modify")
+    if payload.type == "modify" and not any(
+        r.id == payload.target_requirement_id for r in reqs
+    ):
+        raise HTTPException(
+            status_code=422, detail="Select an existing requirement to modify"
+        )
     gt_targets = set()
     has_gt = False
     target_aoc = payload.aoc.model_dump() if payload.aoc is not None else None
-    if payload.scenario_id in IMPACT_SCENARIOS and payload.dataset == IMPACT_SCENARIOS[payload.scenario_id][2]:
+    if (
+        payload.scenario_id in IMPACT_SCENARIOS
+        and payload.dataset == IMPACT_SCENARIOS[payload.scenario_id][2]
+    ):
         filename, expected_type, _ = IMPACT_SCENARIOS[payload.scenario_id]
         with open(os.path.join(DATA_DIR, filename), encoding="utf-8") as f:
             scenario = json.load(f)
         reference = scenario["requirement"]
-        if (payload.text.strip() == reference["text"].strip()
-                and payload.component == reference["component"]
-                and payload.type == expected_type
-                and (payload.type == "add" or payload.target_requirement_id == reference["id"])):
+        if (
+            payload.text.strip() == reference["text"].strip()
+            and payload.component == reference["component"]
+            and payload.type == expected_type
+            and (
+                payload.type == "add"
+                or payload.target_requirement_id == reference["id"]
+            )
+        ):
             gt_targets = {pair[1] for pair in scenario["expected_impact_pairs"]}
             has_gt = True
             if payload.mode == "prepared" and target_aoc is None:
@@ -502,7 +585,9 @@ async def run_impact_analysis(payload: ImpactRunRequest):
 
     aoc_ext = AOCExtractor()
     rae_ext = RAEExtractor()
-    extracted_aoc = target_aoc if target_aoc is not None else aoc_ext.extract(payload.text)
+    extracted_aoc = (
+        target_aoc if target_aoc is not None else aoc_ext.extract(payload.text)
+    )
     extracted_rae = rae_ext.extract(payload.text)
 
     method_results = []
@@ -535,17 +620,19 @@ async def run_impact_analysis(payload: ImpactRunRequest):
         prec = (tp / len(cand_ids)) if (has_gt and len(cand_ids) > 0) else None
         ssr = float(eval_res.get("reduction_percentage", 0.0))
 
-        method_results.append(ImpactMethodResult(
-            method=method,
-            candidates_count=len(candidates),
-            total_requirements=int(eval_res["total_requirements"]),
-            ida=round(ida, 3) if ida is not None else None,
-            ssr=round(ssr, 1),
-            precision=round(prec, 3) if prec is not None else None,
-            tp=tp,
-            fp=fp,
-            fn=fn
-        ))
+        method_results.append(
+            ImpactMethodResult(
+                method=method,
+                candidates_count=len(candidates),
+                total_requirements=int(eval_res["total_requirements"]),
+                ida=round(ida, 3) if ida is not None else None,
+                ssr=round(ssr, 1),
+                precision=round(prec, 3) if prec is not None else None,
+                tp=tp,
+                fp=fp,
+                fn=fn,
+            )
+        )
 
         if method == candidate_method:
             chosen_candidates = []
@@ -564,17 +651,19 @@ async def run_impact_analysis(payload: ImpactRunRequest):
                 if has_gt:
                     status = "tp" if cid in gt_targets else "fp"
 
-                chosen_candidates.append(ImpactCandidateOut(
-                    id=str(c["requirement_id"]),
-                    custom_id=cid,
-                    component=c.get("component") or "Загальні",
-                    text=c["text"],
-                    score=round(float(c["similarity_score"]), 3),
-                    semantic_score=round(float(c.get("bert_score", 0.0)), 3),
-                    struct_score=round(float(c.get("struct_score", 0.0)), 3),
-                    reasons=reasons,
-                    status=status
-                ))
+                chosen_candidates.append(
+                    ImpactCandidateOut(
+                        id=str(c["requirement_id"]),
+                        custom_id=cid,
+                        component=c.get("component") or "Загальні",
+                        text=c["text"],
+                        score=round(float(c["similarity_score"]), 3),
+                        semantic_score=round(float(c.get("bert_score", 0.0)), 3),
+                        struct_score=round(float(c.get("struct_score", 0.0)), 3),
+                        reasons=reasons,
+                        status=status,
+                    )
+                )
 
     return ImpactRunResponse(
         type=payload.type,
@@ -588,11 +677,12 @@ async def run_impact_analysis(payload: ImpactRunRequest):
         candidate_method=candidate_method,
     )
 
+
 @router.get("/runs", response_model=List[RunOut])
 async def list_runs(
     dataset: Optional[str] = None,
     method: Optional[str] = None,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     stmt = select(Run).order_by(Run.created_at.desc())
     if dataset:
@@ -606,7 +696,9 @@ async def list_runs(
         RunOut(
             id=r.id,
             batch_id=r.batch_id,
-            created_at=r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
+            created_at=r.created_at.strftime("%Y-%m-%d %H:%M:%S")
+            if r.created_at
+            else "",
             dataset=r.dataset,
             mode=r.mode,
             method=r.method,
@@ -616,10 +708,11 @@ async def list_runs(
             model_name=r.model_name,
             metrics=json.loads(r.metrics) if isinstance(r.metrics, str) else r.metrics,
             runtime_ms=r.runtime_ms,
-            n_links=r.n_links
+            n_links=r.n_links,
         )
         for r in runs
     ]
+
 
 @router.get("/runs/export")
 async def export_runs_csv(db: AsyncSession = Depends(get_db)):
@@ -628,41 +721,61 @@ async def export_runs_csv(db: AsyncSession = Depends(get_db)):
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow([
-        "ID", "Запуск", "Час", "Набір", "Режим", "Метод", "Альфа", "Тау", "Джерело Тау",
-        "Модель", "TP", "FP", "FN", "Точність (P)", "Повнота (R)", "F1", "FDR",
-        "Час (мс)", "Кількість зв'язків"
-    ])
+    writer.writerow(
+        [
+            "ID",
+            "Запуск",
+            "Час",
+            "Набір",
+            "Режим",
+            "Метод",
+            "Альфа",
+            "Тау",
+            "Джерело Тау",
+            "Модель",
+            "TP",
+            "FP",
+            "FN",
+            "Точність (P)",
+            "Повнота (R)",
+            "F1",
+            "FDR",
+            "Час (мс)",
+            "Кількість зв'язків",
+        ]
+    )
 
     for r in runs:
         m = json.loads(r.metrics) if isinstance(r.metrics, str) else r.metrics
-        writer.writerow([
-            r.id,
-            r.batch_id or "",
-            r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
-            r.dataset,
-            r.mode,
-            r.method,
-            r.alpha if r.alpha is not None else "",
-            r.tau,
-            r.tau_source,
-            r.model_name,
-            m.get("tp", ""),
-            m.get("fp", ""),
-            m.get("fn", ""),
-            m.get("precision", ""),
-            m.get("recall", ""),
-            m.get("f1", ""),
-            m.get("fdr", ""),
-            r.runtime_ms,
-            r.n_links
-        ])
+        writer.writerow(
+            [
+                r.id,
+                r.batch_id or "",
+                r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
+                r.dataset,
+                r.mode,
+                r.method,
+                r.alpha if r.alpha is not None else "",
+                r.tau,
+                r.tau_source,
+                r.model_name,
+                m.get("tp", ""),
+                m.get("fp", ""),
+                m.get("fn", ""),
+                m.get("precision", ""),
+                m.get("recall", ""),
+                m.get("f1", ""),
+                m.get("fdr", ""),
+                r.runtime_ms,
+                r.n_links,
+            ]
+        )
 
     csv_data = output.getvalue()
     return Response(
         content=csv_data,
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=traceability_runs.csv"}
+        headers={"Content-Disposition": "attachment; filename=traceability_runs.csv"},
     )
 
 
@@ -685,8 +798,9 @@ async def get_run_detail(run_id: str, db: AsyncSession = Depends(get_db)):
         model_name=r.model_name,
         metrics=json.loads(r.metrics) if isinstance(r.metrics, str) else r.metrics,
         runtime_ms=r.runtime_ms,
-        n_links=r.n_links
+        n_links=r.n_links,
     )
+
 
 @router.delete("/runs/{run_id}")
 async def delete_run_record(run_id: str, db: AsyncSession = Depends(get_db)):
@@ -697,4 +811,3 @@ async def delete_run_record(run_id: str, db: AsyncSession = Depends(get_db)):
     await db.delete(r)
     await db.commit()
     return {"message": "Запис успішно видалено."}
-

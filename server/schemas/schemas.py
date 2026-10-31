@@ -2,18 +2,22 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import Any, List, Optional
 from datetime import datetime
 
+
 class ProjectBase(BaseModel):
     name: str
     description: Optional[str] = None
 
+
 class ProjectCreate(ProjectBase):
     pass
+
 
 class ProjectOut(ProjectBase):
     id: str = Field(alias="_id")
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
 
 class RequirementBase(BaseModel):
     custom_id: str
@@ -25,8 +29,10 @@ class RequirementBase(BaseModel):
     structured_data: Optional[str] = None
     version: Optional[str] = "1.0.0"
 
+
 class RequirementCreate(RequirementBase):
     project_id: str
+
 
 class RequirementUpdate(BaseModel):
     custom_id: Optional[str] = None
@@ -36,6 +42,7 @@ class RequirementUpdate(BaseModel):
     category: Optional[str] = None
     priority: Optional[str] = None
 
+
 class RequirementOut(RequirementBase):
     id: str = Field(alias="_id")
     project_id: str
@@ -43,6 +50,7 @@ class RequirementOut(RequirementBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
+
 
 class LinkBase(BaseModel):
     source_id: str
@@ -54,8 +62,10 @@ class LinkBase(BaseModel):
     tracing_run_id: Optional[str] = None
     project_id: Optional[str] = None
 
+
 class LinkCreate(LinkBase):
     pass
+
 
 class LinkOut(LinkBase):
     id: str = Field(alias="_id")
@@ -70,14 +80,17 @@ class LinkOut(LinkBase):
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
+
 class TracingRunBase(BaseModel):
     method: str
     threshold: float
     alpha: Optional[float] = 0.60
 
+
 class TracingRunCreate(TracingRunBase):
     project_id: str
     execution_time: float
+
 
 class TracingRunOut(TracingRunBase):
     id: str = Field(alias="_id")
@@ -101,6 +114,7 @@ class TracingRunOut(TracingRunBase):
 
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
+
 class SimulateCandidateOut(BaseModel):
     requirement_id: str
     id: Optional[str] = None
@@ -118,14 +132,16 @@ class SimulateCandidateOut(BaseModel):
         if not self.id:
             self.id = self.requirement_id
 
+
 class SimulateRequest(BaseModel):
     text: str
     threshold: float = 0.42
     alpha: float = 0.60
-    mode: Optional[str] = "add"  
+    mode: Optional[str] = "add"
     target_requirement_id: Optional[str] = None
     component: Optional[str] = "Загальні"
     method: Optional[str] = "hybrid_bert_aoc"
+
 
 class SimulateResponse(BaseModel):
     affected_requirements: List[str]

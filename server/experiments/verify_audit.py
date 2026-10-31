@@ -7,11 +7,13 @@ part-4.md; a figure is missing or older than the snapshot; research inputs or co
 after the snapshot (SHA-256); a chapter uses a decimal point instead of a comma; a key number
 from key_numbers.json is absent from the conclusions.
 """
+
 import json
 import os
 import re
 import sys
 from pathlib import Path
+
 try:
     from server.experiments.render_audit import build_tables, key_numbers
     from server.experiments.snapshot_hashes import snapshot_hash_matches
@@ -20,81 +22,106 @@ except ModuleNotFoundError:
     from snapshot_hashes import snapshot_hash_matches
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(os.environ.get("AUDIT_OUT_DIR", str(ROOT / 'server/experiments/results/final')))
-THESIS = ROOT / 'docs/masters-thesis'
-CHAPTERS = ['intro.md', 'part-1.md', 'part-2.md', 'part-3.md', 'part-4.md', 'summary.md']
-FIGURES = ['4-1-f1-comparison.png', '4-2-factor-grid.png', '4-3-runtime.png']
+OUT = Path(
+    os.environ.get("AUDIT_OUT_DIR", str(ROOT / "server/experiments/results/final"))
+)
+THESIS = ROOT / "docs/masters-thesis"
+CHAPTERS = [
+    "intro.md",
+    "part-1.md",
+    "part-2.md",
+    "part-3.md",
+    "part-4.md",
+    "summary.md",
+]
+FIGURES = ["4-1-f1-comparison.png", "4-2-factor-grid.png", "4-3-runtime.png"]
 
 
 def verify_manuscript(r, errors):
-    part4 = (THESIS / 'part-4.md').read_text(encoding='utf-8')
+    part4 = (THESIS / "part-4.md").read_text(encoding="utf-8")
     for name, tbl in build_tables(r).items():
         if tbl not in part4:
-            errors.append(f'Table "{name}" in part-4.md differs from the snapshot; copy it from tables.json')
-    snapshot_time = (OUT / 'measurements.json').stat().st_mtime
+            errors.append(
+                f'Table "{name}" in part-4.md differs from the snapshot; copy it from tables.json'
+            )
+    snapshot_time = (OUT / "measurements.json").stat().st_mtime
     for fig in FIGURES:
-        path = THESIS / 'figures' / fig
+        path = THESIS / "figures" / fig
         if not path.exists():
-            errors.append(f'Missing figure {fig}')
+            errors.append(f"Missing figure {fig}")
         elif path.stat().st_mtime < snapshot_time:
-            errors.append(f'Figure {fig} is older than the snapshot; run generate_charts.py')
-        if f'figures/{fig}' not in part4:
-            errors.append(f'Figure {fig} is not referenced in part-4.md')
+            errors.append(
+                f"Figure {fig} is older than the snapshot; run generate_charts.py"
+            )
+        if f"figures/{fig}" not in part4:
+            errors.append(f"Figure {fig} is not referenced in part-4.md")
 
-    decimal_point = re.compile(r'(?<![\w.\-/])(?:0\.\d+|\d+\.\d{3,})(?![\w.\-/])')
+    decimal_point = re.compile(r"(?<![\w.\-/])(?:0\.\d+|\d+\.\d{3,})(?![\w.\-/])")
     for chapter in CHAPTERS:
-        text = (THESIS / chapter).read_text(encoding='utf-8')
-        text = re.sub(r'\$[^$]*\$', '', text)
-        text = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', text)
-        text = re.sub(r'`[^`]*`', '', text)
+        text = (THESIS / chapter).read_text(encoding="utf-8")
+        text = re.sub(r"\$[^$]*\$", "", text)
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+        text = re.sub(r"`[^`]*`", "", text)
         for line_no, line in enumerate(text.splitlines(), 1):
             for m in decimal_point.finditer(line):
                 errors.append(f'{chapter}:{line_no}: decimal point in "{m.group(0)}"')
-        if '—' in text:
-            errors.append(f'{chapter}: long dash is not allowed')
+        if "—" in text:
+            errors.append(f"{chapter}: long dash is not allowed")
 
     k = key_numbers(r)
-    summary = (THESIS / 'summary.md').read_text(encoding='utf-8') + (THESIS / 'intro.md').read_text(encoding='utf-8')
-    for value in [k['F1 M-prepared']['SBERT + AOC'], k['F1 M-prepared']['SBERT'], k['Гібрид 300 вимог, с']]:
+    summary = (THESIS / "summary.md").read_text(encoding="utf-8") + (
+        THESIS / "intro.md"
+    ).read_text(encoding="utf-8")
+    for value in [
+        k["F1 M-prepared"]["SBERT + AOC"],
+        k["F1 M-prepared"]["SBERT"],
+        k["Гібрид 300 вимог, с"],
+    ]:
         if value not in summary:
-            errors.append(f'Key number {value} is missing from the conclusions or introduction')
+            errors.append(
+                f"Key number {value} is missing from the conclusions or introduction"
+            )
 
 
 def main():
     errors = []
-    r = json.loads((OUT / 'measurements.json').read_text(encoding='utf-8'))
-    assert r.get('completed_utc'), 'Measurements are incomplete'
-    assert len(r['timings']) == 6
-    for d in r['datasets'].values():
-        for method in d['methods'].values():
-            for x in method['thresholds']:
-                assert sum(x[k] for k in ['tp', 'fp', 'fn', 'tn']) == d['pairs']
-                assert x['tp'] + x['fn'] == d['positives']
-                assert x['tp'] + x['fp'] == x['candidates']
-        for x in d['grid']:
-            assert 0 <= x['f1'] <= 1
-    for name, d in r['impact'].items():
-        for x in d['methods'].values():
-            assert x['tp'] + x['fn'] == len(d['expected_pairs']), name
-            assert x['tp'] + x['fp'] == x['predicted_count'], name
-    for x in r['timings']:
-        for m in x['methods'].values():
-            assert len(m['samples']) == 5
+    r = json.loads((OUT / "measurements.json").read_text(encoding="utf-8"))
+    assert r.get("completed_utc"), "Measurements are incomplete"
+    assert len(r["timings"]) == 6
+    for d in r["datasets"].values():
+        for method in d["methods"].values():
+            for x in method["thresholds"]:
+                assert sum(x[k] for k in ["tp", "fp", "fn", "tn"]) == d["pairs"]
+                assert x["tp"] + x["fn"] == d["positives"]
+                assert x["tp"] + x["fp"] == x["candidates"]
+        for x in d["grid"]:
+            assert 0 <= x["f1"] <= 1
+    for name, d in r["impact"].items():
+        for x in d["methods"].values():
+            assert x["tp"] + x["fn"] == len(d["expected_pairs"]), name
+            assert x["tp"] + x["fp"] == x["predicted_count"], name
+    for x in r["timings"]:
+        for m in x["methods"].values():
+            assert len(m["samples"]) == 5
 
-    for rel, digest in r['hashes'].items():
+    for rel, digest in r["hashes"].items():
         path = ROOT / rel
         if not snapshot_hash_matches(path, digest):
-            errors.append(f'Changed after the final run: {rel}')
+            errors.append(f"Changed after the final run: {rel}")
 
     if THESIS.is_dir():
         verify_manuscript(r, errors)
 
-    result = dict(snapshot=(OUT / 'measurements.json').as_posix(),
-                  completed_utc=r['completed_utc'], errors=errors, status='passed' if not errors else 'failed')
+    result = dict(
+        snapshot=(OUT / "measurements.json").as_posix(),
+        completed_utc=r["completed_utc"],
+        errors=errors,
+        status="passed" if not errors else "failed",
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if errors:
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

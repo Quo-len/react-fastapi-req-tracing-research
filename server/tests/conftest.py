@@ -10,13 +10,14 @@ os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
 
 from database import Base, get_db
 from migrations import configure_sqlite_transactions
-from models import models   
+from models import models
 from main import app
+
 
 @pytest.fixture
 async def test_db():
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
-    configure_sqlite_transactions(engine.sync_engine) 
+    configure_sqlite_transactions(engine.sync_engine)
     sessions = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -26,6 +27,7 @@ async def test_db():
     finally:
         await engine.dispose()
 
+
 @pytest.fixture
 async def async_client(test_db):
     async def override_get_db():
@@ -33,7 +35,9 @@ async def async_client(test_db):
 
     app.dependency_overrides[get_db] = override_get_db
     try:
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             yield client
     finally:
         app.dependency_overrides.clear()
