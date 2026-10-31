@@ -35,7 +35,7 @@ ABLATION_LABELS = {
 }
 IMPACT_ABLATION_LABELS = {
     'base': 'Формула (2.10)', 'без шлюзу (k = 1)': 'Без компонентного шлюзу',
-    'послаблення за (2.4)': 'Послаблення за зразком (2.4)', 'без GuardLink': 'Без оцінки GuardLink',
+    'послаблення за (2.4)': 'Послаблення за зразком (2.5)', 'без GuardLink': 'Без оцінки GuardLink',
     'поріг шлюзу 0,32': 'Поріг шлюзу 0,32', 'поріг шлюзу 0,52': 'Поріг шлюзу 0,52',
 }
 
@@ -114,7 +114,7 @@ def build_tables(r):
         rows.append(row)
     t['ablation'] = table(['Варіант гібрида SBERT + AOC', 'τ*, M-prepared', 'F1, M-prepared', 'τ*, M-auto', 'F1, M-auto'], rows)
     # The scenario identifies the target requirement (named in section 4.3.3), so no separate requirement column.
-    t['impact'] = table(['Набір', 'Режим', 'Сценарій', 'Метод', 'Кандидатів', 'TP', 'FP', 'FN', 'IDA, %', 'SSR, %'], [
+    t['impact'] = table(['Набір', 'Режим', 'Сценарій', 'Метод', 'Кандидатів', 'TP', 'FP', 'FN', 'IR, %', 'SSR, %'], [
         [*SPLIT[name], IMPACT_LABELS[name][0], SHORT[m], x['predicted_count'], x['tp'], x['fp'], x['fn'],
          pct(x['ida'] * 100), pct(x['search_reduction_percent'])]
         for name, d in r['impact'].items() for m, x in d['methods'].items()])
@@ -158,7 +158,7 @@ def key_numbers(r):
         'Гібрид 100 вимог, с': f"{num(t100['mean'])} ± {num(t100['sd'])}",
         'Гібрид 60 вимог, найдовший повтор, с': num(t60['max']),
         'Вплив': {name: {SHORT[m]: f"{x['tp']} із {x['tp'] + x['fn']}, кандидатів {x['predicted_count']}, "
-                         f"IDA {pct(100 * x['ida'])}, SSR {pct(x['search_reduction_percent'])}, P {pct(100 * x['precision'])}"
+                         f"IR {pct(100 * x['ida'])}, SSR {pct(x['search_reduction_percent'])}, P {pct(100 * x['precision'])}"
                          for m, x in d['methods'].items()} for name, d in imp.items()},
     }
     return k
