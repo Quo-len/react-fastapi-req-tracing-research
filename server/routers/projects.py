@@ -7,10 +7,9 @@ from schemas import schemas
 from models.models import Requirement, Link
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import or_, and_, delete
+from sqlalchemy import and_, delete
 from crud import projects as projects_crud
 from crud import requirements as requirements_crud
-from crud import tracing_runs as tracing_runs_crud
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -85,6 +84,64 @@ async def add_requirement_manual(
     )
 
 
+async def _build_imported_requirements(
+    project_id: str,
+    items: list[dict],
+    db: AsyncSession,
+    filename: str,
+    *,
+    from_dataset: bool,
+):
+    used_ids = {
+        req.custom_id
+        for req in await requirements_crud.get_requirements(db, project_id)
+    }
+    req_models = []
+    components_found = set()
+
+    for index, item in enumerate(items, 1):
+        if from_dataset:
+            base_id = str(item.get("id") or item.get("custom_id") or f"REQ-{index:03d}")
+            text = item.get("text", "")
+            aoc, rae = item.get("aoc"), item.get("rae")
+            if aoc or rae:
+                structure = {"aoc": aoc, "rae": rae}
+            else:
+                from logic.structuring import extract_all_variants
+
+                structure = extract_all_variants(text)
+            structured_data = json.dumps(structure, ensure_ascii=False)
+            version = item.get("version", "1.0.0")
+        else:
+            base_id = item["custom_id"]
+            text = item["text"]
+            structured_data = item["structured_data"]
+            version = "1.0.0"
+
+        cid, suffix = base_id, 2
+        while cid in used_ids:
+            cid = f"{base_id}_{suffix}"
+            suffix += 1
+        used_ids.add(cid)
+        comp = item.get("component") or "Загальні"
+        components_found.add(comp)
+
+        req_models.append(
+            Requirement(
+                custom_id=cid,
+                text=text,
+                project_id=project_id,
+                file_name=filename,
+                component=comp,
+                structured_data=structured_data,
+                category=item.get("category", "Functional"),
+                priority=item.get("priority", "Medium"),
+                version=version,
+            )
+        )
+    return req_models, components_found
+
+
 async def import_dataset_dict(
     project_id: str, data: dict, db: AsyncSession, filename: str = "dataset.json"
 ):
@@ -94,56 +151,9 @@ async def import_dataset_dict(
             status_code=400, detail="No requirements found in JSON dataset"
         )
 
-    from logic.structuring import extract_all_variants
-
-    existing_reqs = await requirements_crud.get_requirements(db, project_id)
-    existing_cids = {r.custom_id for r in existing_reqs}
-
-    req_models = []
-    seen_in_batch = set()
-    components_found = set()
-
-    for item in req_items:
-        cid = str(
-            item.get("id")
-            or item.get("custom_id")
-            or f"REQ-{len(seen_in_batch) + 1:03d}"
-        )
-        if cid in existing_cids or cid in seen_in_batch:
-            idx = 2
-            cand = f"{cid}_{idx}"
-            while cand in existing_cids or cand in seen_in_batch:
-                idx += 1
-                cand = f"{cid}_{idx}"
-            cid = cand
-
-        seen_in_batch.add(cid)
-        comp = item.get("component") or "Загальні"
-        components_found.add(comp)
-
-        aoc = item.get("aoc")
-        rae = item.get("rae")
-        if aoc or rae:
-            struct_payload = {"aoc": aoc, "rae": rae}
-            structured_json = json.dumps(struct_payload, ensure_ascii=False)
-        else:
-            extracted = extract_all_variants(item.get("text", ""))
-            structured_json = json.dumps(extracted, ensure_ascii=False)
-
-        req_models.append(
-            Requirement(
-                custom_id=cid,
-                text=item.get("text", ""),
-                project_id=project_id,
-                file_name=filename,
-                component=comp,
-                structured_data=structured_json,
-                category=item.get("category", "Functional"),
-                priority=item.get("priority", "Medium"),
-                version=item.get("version", "1.0.0"),
-            )
-        )
-
+    req_models, components_found = await _build_imported_requirements(
+        project_id, req_items, db, filename, from_dataset=True
+    )
     db.add_all(req_models)
     await db.flush()
 
@@ -237,41 +247,9 @@ async def upload_artifacts(
             status_code=400, detail="No requirements found in uploaded file"
         )
 
-    existing_reqs = await requirements_crud.get_requirements(db, project_id)
-    existing_cids = {r.custom_id for r in existing_reqs}
-
-    req_models = []
-    seen_in_batch = set()
-    components_found = set()
-
-    for item in parsed_items:
-        cid = item["custom_id"]
-        if cid in existing_cids or cid in seen_in_batch:
-            idx = 2
-            cand = f"{cid}_{idx}"
-            while cand in existing_cids or cand in seen_in_batch:
-                idx += 1
-                cand = f"{cid}_{idx}"
-            cid = cand
-
-        seen_in_batch.add(cid)
-        comp = item["component"] or "Загальні"
-        components_found.add(comp)
-
-        req_models.append(
-            Requirement(
-                custom_id=cid,
-                text=item["text"],
-                project_id=project_id,
-                file_name=filename,
-                component=comp,
-                structured_data=item["structured_data"],
-                category=item.get("category", "Functional"),
-                priority=item.get("priority", "Medium"),
-                version="1.0.0",
-            )
-        )
-
+    req_models, components_found = await _build_imported_requirements(
+        project_id, parsed_items, db, filename, from_dataset=False
+    )
     db.add_all(req_models)
     await db.commit()
 
@@ -390,7 +368,7 @@ async def delete_all_requirements(project_id: str, db: AsyncSession = Depends(ge
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    await requirements_crud.delete_all_requirements(db, project_id)
+    await requirements_crud.delete_requirements(db, project_id)
     return {"message": "All requirements and their links deleted"}
 
 
@@ -402,21 +380,7 @@ async def delete_requirements_batch(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    await db.execute(
-        delete(Requirement).where(
-            and_(Requirement.id.in_(req_ids), Requirement.project_id == project_id)
-        )
-    )
-    await db.execute(
-        delete(Link).where(
-            and_(
-                Link.project_id == project_id,
-                or_(Link.source_id.in_(req_ids), Link.target_id.in_(req_ids)),
-            )
-        )
-    )
-    await tracing_runs_crud.mark_tracing_runs_outdated(db, project_id)
-    await db.commit()
+    await requirements_crud.delete_requirements(db, project_id, req_ids)
     return {"message": f"Deleted {len(req_ids)} requirements and their links"}
 
 
@@ -437,19 +401,5 @@ async def delete_requirement(
     if not req:
         raise HTTPException(status_code=404, detail="Requirement not found")
 
-    await db.execute(
-        delete(Requirement).where(
-            and_(Requirement.id == req_id, Requirement.project_id == project_id)
-        )
-    )
-    await db.execute(
-        delete(Link).where(
-            and_(
-                Link.project_id == project_id,
-                or_(Link.source_id == req_id, Link.target_id == req_id),
-            )
-        )
-    )
-    await tracing_runs_crud.mark_tracing_runs_outdated(db, project_id)
-    await db.commit()
+    await requirements_crud.delete_requirements(db, project_id, [req_id])
     return {"message": "Requirement and its links deleted"}

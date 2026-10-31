@@ -2,7 +2,7 @@
 
 Tables are produced exactly in the manuscript format (decimal comma, separate «Набір» and
 «Режим» columns); verify_audit.py checks that each of them occurs verbatim in part-4.md.
-Figures are produced by docs/masters-thesis/scripts/generate_charts.py from the same file.
+Figures are produced by docs/scripts/generate_charts.py from the same file.
 """
 
 import json
@@ -19,8 +19,8 @@ NAMES = {
     "baseline_bert": "SBERT",
     "struct_aoc": "AOC",
     "struct_rae": "RAE",
-    "hybrid_bert_aoc": "Гібрид SBERT + AOC",
-    "hybrid_bert_rae": "Гібрид SBERT + RAE",
+    "hybrid_bert_aoc": "Гібрид SBERT+AOC",
+    "hybrid_bert_rae": "Гібрид SBERT+RAE",
 }
 SHORT = {
     "baseline_tfidf": "TF-IDF",

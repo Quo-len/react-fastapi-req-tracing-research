@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(
     os.environ.get("AUDIT_OUT_DIR", str(ROOT / "server/experiments/results/final"))
 )
-THESIS = ROOT / "docs/masters-thesis"
+THESIS = ROOT / "docs"
+INPUT = THESIS / "input"  # тексти розділів у Markdown
 CHAPTERS = [
     "intro.md",
     "part-1.md",
@@ -38,7 +39,7 @@ FIGURES = ["4-1-f1-comparison.png", "4-2-factor-grid.png", "4-3-runtime.png"]
 
 
 def verify_manuscript(r, errors):
-    part4 = (THESIS / "part-4.md").read_text(encoding="utf-8")
+    part4 = (INPUT / "part-4.md").read_text(encoding="utf-8")
     for name, tbl in build_tables(r).items():
         if tbl not in part4:
             errors.append(
@@ -58,7 +59,7 @@ def verify_manuscript(r, errors):
 
     decimal_point = re.compile(r"(?<![\w.\-/])(?:0\.\d+|\d+\.\d{3,})(?![\w.\-/])")
     for chapter in CHAPTERS:
-        text = (THESIS / chapter).read_text(encoding="utf-8")
+        text = (INPUT / chapter).read_text(encoding="utf-8")
         text = re.sub(r"\$[^$]*\$", "", text)
         text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
         text = re.sub(r"`[^`]*`", "", text)
@@ -69,8 +70,8 @@ def verify_manuscript(r, errors):
             errors.append(f"{chapter}: long dash is not allowed")
 
     k = key_numbers(r)
-    summary = (THESIS / "summary.md").read_text(encoding="utf-8") + (
-        THESIS / "intro.md"
+    summary = (INPUT / "summary.md").read_text(encoding="utf-8") + (
+        INPUT / "intro.md"
     ).read_text(encoding="utf-8")
     for value in [
         k["F1 M-prepared"]["SBERT + AOC"],

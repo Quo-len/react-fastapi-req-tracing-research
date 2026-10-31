@@ -19,8 +19,10 @@ export type { BadgeProps, BadgeVariant } from "./Badge";
 export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 
-export { ToastProvider, useToast } from "./Toast";
-export type { ToastType, ToastMessage } from "./Toast";
+export { ToastProvider } from "./Toast";
+export type { ToastMessage } from "./Toast";
+export { useToast } from "./useToast";
+export type { ToastType } from "./useToast";
 
 export { Skeleton, GraphSkeleton } from "./Skeleton";
 

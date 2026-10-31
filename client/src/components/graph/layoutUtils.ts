@@ -48,15 +48,20 @@ export const getForceLayout = (nodes: Node[], edges: Edge[]) => {
     x: n.position.x,
     y: n.position.y,
   }));
-  const simulationLinks = edges.map((e) => ({ ...e }));
+  type SimulationNode = (typeof simulationNodes)[number];
+  type SimulationLink = d3.SimulationLinkDatum<SimulationNode>;
+  const simulationLinks: SimulationLink[] = edges.map(({ source, target }) => ({
+    source,
+    target,
+  }));
 
   const simulation = d3
-    .forceSimulation(simulationNodes as any)
+    .forceSimulation<SimulationNode, SimulationLink>(simulationNodes)
     .force(
       "link",
       d3
-        .forceLink(simulationLinks)
-        .id((d: any) => d.id)
+        .forceLink<SimulationNode, SimulationLink>(simulationLinks)
+        .id((node) => node.id)
         .distance(250),
     )
     .force("charge", d3.forceManyBody().strength(-1000))

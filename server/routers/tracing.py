@@ -1,3 +1,4 @@
+from functools import partial
 from fastapi import APIRouter, Depends, HTTPException
 from typing import List, Optional
 from database import get_db
@@ -54,34 +55,18 @@ async def calculate_metrics(
     )
 
 
-@router.post("/{project_id}/run", response_model=schemas.TracingRunOut)
-async def run_tracing(
-    project_id: str,
-    method: str,
-    threshold: float,
-    alpha: float = 0.60,
-    db: AsyncSession = Depends(get_db),
-):
-    project = await projects_crud.get_project(db, project_id)
-    if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
+def _tracing_methods(alpha: float):
+    return {
+        "TF-IDF": tracing.tfidf_trace,
+        "BERT": tracing.bert_trace,
+        "Structural (AOC)": tracing.structural_trace,
+        "Structural (RAE)": tracing.structural_rae_trace,
+        "Hybrid (BERT+AOC)": partial(tracing.hybrid_trace, alpha=alpha),
+    }
 
-    reqs = await requirements_crud.get_requirements(db, project_id)
-    if len(reqs) < 2:
-        raise HTTPException(status_code=400, detail="Not enough requirements to trace")
 
-    if method == "TF-IDF":
-        links_data, execution_time = tracing.tfidf_trace(reqs, threshold)
-    elif method == "BERT":
-        links_data, execution_time = tracing.bert_trace(reqs, threshold)
-    elif method == "Structural (AOC)":
-        links_data, execution_time = tracing.structural_trace(reqs, threshold)
-    elif method == "Structural (RAE)":
-        links_data, execution_time = tracing.structural_rae_trace(reqs, threshold)
-    elif method == "Hybrid (BERT+AOC)":
-        links_data, execution_time = tracing.hybrid_trace(reqs, threshold, alpha)
-    else:
-        raise HTTPException(status_code=400, detail="Invalid tracing method")
+async def _execute_tracing_run(db, project_id, reqs, method, trace, threshold, alpha):
+    links_data, execution_time = trace(reqs, threshold)
     p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(
         db, project_id, links_data, len(reqs)
     )
@@ -104,9 +89,8 @@ async def run_tracing(
         tn=tn,
     )
 
-    db_links = []
-    for link in links_data:
-        new_link = Link(
+    db_links = [
+        Link(
             source_id=str(link["source_id"]),
             target_id=str(link["target_id"]),
             similarity_score=float(link["similarity_score"]),
@@ -115,12 +99,38 @@ async def run_tracing(
             project_id=project_id,
             is_manual=False,
         )
-        db_links.append(new_link)
+        for link in links_data
+    ]
 
     if db_links:
         db.add_all(db_links)
         await db.commit()
 
+    return tracing_run, db_links, execution_time
+
+
+@router.post("/{project_id}/run", response_model=schemas.TracingRunOut)
+async def run_tracing(
+    project_id: str,
+    method: str,
+    threshold: float,
+    alpha: float = 0.60,
+    db: AsyncSession = Depends(get_db),
+):
+    project = await projects_crud.get_project(db, project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    reqs = await requirements_crud.get_requirements(db, project_id)
+    if len(reqs) < 2:
+        raise HTTPException(status_code=400, detail="Not enough requirements to trace")
+
+    trace = _tracing_methods(alpha).get(method)
+    if trace is None:
+        raise HTTPException(status_code=400, detail="Invalid tracing method")
+    tracing_run, db_links, _ = await _execute_tracing_run(
+        db, project_id, reqs, method, trace, threshold, alpha
+    )
     setattr(tracing_run, "links", db_links)
     setattr(tracing_run, "link_count", len(db_links))
     return tracing_run
@@ -453,70 +463,17 @@ async def batch_run_tracing(
         raise HTTPException(status_code=404, detail="Project not found")
 
     reqs = await requirements_crud.get_requirements(db, project_id)
-    methods = [
-        "TF-IDF",
-        "BERT",
-        "Structural (AOC)",
-        "Structural (RAE)",
-        "Hybrid (BERT+AOC)",
-    ]
     summary = []
 
-    for m in methods:
-        if m == "TF-IDF":
-            links_data, t = tracing.tfidf_trace(reqs, threshold)
-        elif m == "BERT":
-            links_data, t = tracing.bert_trace(reqs, threshold)
-        elif m == "Structural (AOC)":
-            links_data, t = tracing.structural_trace(reqs, threshold)
-        elif m == "Structural (RAE)":
-            links_data, t = tracing.structural_rae_trace(reqs, threshold)
-        elif m == "Hybrid (BERT+AOC)":
-            links_data, t = tracing.hybrid_trace(reqs, threshold, alpha)
-        else:
-            continue
-
-        p, r, f1_score, fdr, tp, fp, fn, tn = await calculate_metrics(
-            db, project_id, links_data, len(reqs)
+    for method, trace in _tracing_methods(alpha).items():
+        tracing_run, db_links, execution_time = await _execute_tracing_run(
+            db, project_id, reqs, method, trace, threshold, alpha
         )
-        tracing_run = await tracing_runs_crud.create_tracing_run(
-            db,
-            project_id,
-            m,
-            threshold,
-            t,
-            link_count=len(links_data),
-            alpha=alpha,
-            precision=p,
-            recall=r,
-            f1=f1_score,
-            fdr=fdr,
-            tp=tp,
-            fp=fp,
-            fn=fn,
-            tn=tn,
-        )
-        db_links = [
-            Link(
-                source_id=str(l["source_id"]),
-                target_id=str(l["target_id"]),
-                similarity_score=float(l["similarity_score"]),
-                method=str(l["method"]),
-                tracing_run_id=tracing_run.id,
-                project_id=project_id,
-            )
-            for l in links_data
-        ]
-
-        if db_links:
-            db.add_all(db_links)
-            await db.commit()
-
         summary.append(
             {
-                "method": m,
+                "method": method,
                 "links_found": len(db_links),
-                "time": t,
+                "time": execution_time,
                 "tracing_run_id": tracing_run.id,
             }
         )

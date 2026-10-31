@@ -12,10 +12,8 @@ import {
 import { apiClient } from "../../api/client";
 import { Button, EmptyState, Input, Panel } from "../../components/ui";
 import {
-  Failure,
   fmt,
-  JobProgress,
-  Loading,
+  JobFeedback,
   methodColor,
   methodName,
   tableClass,
@@ -80,17 +78,7 @@ export function BenchmarkPage() {
           </Button>
         </div>
       </Panel>
-      <JobProgress job={task.job} />
-      {task.query.isError && (
-        <Failure
-          message={task.query.error.message}
-          retry={() => void task.query.refetch()}
-        />
-      )}
-      {task.mutation.isError && (
-        <p role="alert">{task.mutation.error.message}</p>
-      )}
-      {task.busy && <Loading />}
+      <JobFeedback task={task} />
       {result && result.table.length > 0 ? (
         <>
           <Panel

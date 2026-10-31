@@ -13,7 +13,7 @@ import { Button, EmptyState, Panel } from "../../components/ui";
 import {
   Failure,
   fmt,
-  JobProgress,
+  JobFeedback,
   Loading,
   Metric,
   tableClass,
@@ -91,17 +91,7 @@ export function SweepPage() {
           retry={() => void query.refetch()}
         />
       )}
-      <JobProgress job={task.job} />
-      {task.query.isError && (
-        <Failure
-          message={task.query.error.message}
-          retry={() => void task.query.refetch()}
-        />
-      )}
-      {task.mutation.isError && (
-        <p role="alert">{task.mutation.error.message}</p>
-      )}
-      {task.busy && <Loading />}
+      <JobFeedback task={task} />
       {best && result ? (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

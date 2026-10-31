@@ -6,8 +6,31 @@ import {
   Panel,
   Skeleton,
 } from "../../components/ui";
-import { fmt } from "./researchState";
-export function JobProgress({ job }: { job: JobResponse | null | undefined }) {
+import { fmt, type useJob } from "./researchState";
+
+export function JobFeedback({
+  task,
+}: {
+  task: Pick<ReturnType<typeof useJob>, "job" | "query" | "busy"> & {
+    mutation: { error: Error | null };
+  };
+}) {
+  return (
+    <>
+      <JobProgress job={task.job} />
+      {task.query.isError && (
+        <Failure
+          message={task.query.error.message}
+          retry={() => void task.query.refetch()}
+        />
+      )}
+      {task.mutation.error && <p role="alert">{task.mutation.error.message}</p>}
+      {task.busy && <Loading />}
+    </>
+  );
+}
+
+function JobProgress({ job }: { job: JobResponse | null | undefined }) {
   if (!job) return null;
   const progress = Math.min(100, Math.max(0, job.progress * 100));
   const labels: Record<string, string> = {

@@ -120,11 +120,16 @@ async def update_requirement(
     return req
 
 
-async def delete_all_requirements(db: AsyncSession, project_id: str):
-    reqs = await get_requirements(db, project_id)
-    req_ids = [r.id for r in reqs]
+async def delete_requirements(
+    db: AsyncSession, project_id: str, req_ids: list[str] | None = None
+):
+    statement = delete(Requirement).where(Requirement.project_id == project_id)
+    if req_ids is None:
+        req_ids = [req.id for req in await get_requirements(db, project_id)]
+    else:
+        statement = statement.where(Requirement.id.in_(req_ids))
 
-    await db.execute(delete(Requirement).where(Requirement.project_id == project_id))
+    await db.execute(statement)
     if req_ids:
         await db.execute(
             delete(Link).where(

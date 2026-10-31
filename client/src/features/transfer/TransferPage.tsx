@@ -11,10 +11,8 @@ import {
 import { apiClient } from "../../api/client";
 import { Button, EmptyState, Panel } from "../../components/ui";
 import {
-  Failure,
   fmt,
-  JobProgress,
-  Loading,
+  JobFeedback,
   methodName,
   methods,
   tableClass,
@@ -67,17 +65,7 @@ export function TransferPage() {
           Запустити оцінювання перенесення
         </Button>
       </Panel>
-      <JobProgress job={task.job} />
-      {task.query.isError && (
-        <Failure
-          message={task.query.error.message}
-          retry={() => void task.query.refetch()}
-        />
-      )}
-      {task.mutation.isError && (
-        <p role="alert">{task.mutation.error.message}</p>
-      )}
-      {task.busy && <Loading />}
+      <JobFeedback task={task} />
       {result && result.rows.length > 0 ? (
         <>
           <Panel title="Якість прямого перенесення">
