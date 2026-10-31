@@ -57,6 +57,50 @@ npm run dev
 
 Знімок `results/final/` позначено файлом `FROZEN` і повторним запуском не перезаписується.
 
+### Розташування файлів
+
+**Вхідні дані** – `server/experiments/data/`:
+
+| Файл | Вміст | Де використовується |
+| --- | --- | --- |
+| `dataset_s.json`, `dataset_m.json`, `dataset_rent.json` | тексти вимог, компоненти, підготовлені поля AOC / RAE та еталонні пари | S-prepared, M-prepared, Rent-prepared |
+| `raw/requirements_m.txt`, `raw/requirements_rent.txt` | вихідні тексти специфікацій, згруповані за розділами; поля вилучає екстрактор | M-auto, Rent-auto |
+| `ground_truth/ground_truth_m.json`, `ground_truth_rent.json` | еталонні пари для режиму auto | M-auto, Rent-auto |
+| `dataset_eng.json` | англомовний набір без підготовлених полів, з еталонними парами | Eng-auto |
+| `dataset_l.json` | набір до 300 вимог без еталона | час обчислень |
+| `new_requirement.json`, `modified_requirement.json` | сценарії змін (нова вимога REQ-NEW-01 і нова редакція REQ-S-13) з еталонними залежностями | аналіз впливу змін |
+
+Вміст `raw/` і `ground_truth/` згенеровано з `dataset_*.json` скриптом `split_raw_data.py`: ті самі тексти без підготовлених полів, щоб режим auto отримував лише текст і розділи специфікації. Файли `raw/requirements_s.txt`, `raw/new_requirement.txt`, `ground_truth/ground_truth_s.json` і `ground_truth/ground_truth_impact.json` у вимірюваннях не читаються.
+
+**Обчислювальне ядро** – `server/logic/` (той самий код використовує вебзастосунок):
+
+- `structuring.py` – правиловий екстрактор полів AOC і RAE;
+- `core_tracing.py` – TF-IDF, SBERT, структурні оцінки AOC / RAE, компонентне послаблення, гібридна оцінка та оцінка впливу змін;
+- `tracing.py` – завантаження моделі SBERT і адаптер ядра для API.
+
+**Код експериментів** – `server/experiments/`:
+
+| Файл | Призначення |
+| --- | --- |
+| `datasets.py` | завантаження наборів, сценаріїв змін і еталона |
+| `engine.py` | запуск методів трасування на наборі та обчислення метрик |
+| `research_audit.py` | усі експерименти розділу 4: перебір порогів, бутстреп, перенесення порогів, абляція, аналіз впливу змін, час обчислень; результат – `measurements.json` з SHA-256 вхідних даних і коду |
+| `render_audit.py` | таблиці розділу 4 з `measurements.json` |
+| `compare_snapshots.py` | порівняння повторного запуску зі знімком записки |
+| `verify_audit.py` | перевірка записки щодо знімка |
+| `test_audit_metrics.py` | модульні тести метрик |
+
+**Вихідні результати** – `server/experiments/results/`:
+
+| Каталог / файл | Вміст |
+| --- | --- |
+| `final/measurements.json` | первинні вимірювання, на яких побудовано розділ 4 (заморожений знімок) |
+| `final/tables.json`, `final/EXPERIMENT_RESULTS.md` | таблиці розділу 4 у форматі записки |
+| `final/key_numbers.json`, `final/factor_grid.csv` | ключові числа висновків і дані поверхні F1(α, τ) |
+| `demo/` | результати повторного запуску `just experiments` (не зберігаються в git) |
+
+Рисунки 4.1–4.3 будує `docs/masters-thesis/scripts/generate_charts.py` з того самого `final/measurements.json`.
+
 Інші команди (повний перелік – `just`):
 
 | Команда | Дія |
