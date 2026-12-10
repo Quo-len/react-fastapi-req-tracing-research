@@ -1,10 +1,10 @@
-# Final Experiment Results
+# Фінальні результати експериментів
 
-Source: `server/experiments/results/final/measurements.json`, run completed 2026-11-26T09:24:29.007431+00:00. All optima are limited to the tested grid. Thresholds in the comparison tables were tuned on the same datasets used for evaluation. The threshold transfer results are reported separately and use the target labels only for evaluation. SSR measures the reduction in the number of candidates. Human review time was outside the scope of the measurement.
+Джерело: `server/experiments/results/final/measurements.json`, запуск завершено 2026-11-26T09:24:29.007431+00:00. Усі оптимуми обмежені дослідженою сіткою. Пороги порівняльних таблиць підібрано на тих самих наборах; окремо наведено перенесення порогів без налаштування на цільовій розмітці. SSR характеризує скорочення кількості кандидатів, а не виміряний час роботи людини.
 
-Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]", "platform": "Windows-11-10.0.26300-SP0", "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD", "logical_cpus": 12, "device": "cpu", "model": "paraphrase-multilingual-MiniLM-L12-v2", "model_revision": "main", "packages": {"numpy": "2.5.3", "torch": "2.14.1", "sentence-transformers": "6.1.0", "scikit-learn": "1.9.1", "scipy": "1.18.1"}}
+Середовище: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]", "platform": "Windows-11-10.0.26300-SP0", "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD", "logical_cpus": 12, "device": "cpu", "model": "paraphrase-multilingual-MiniLM-L12-v2", "model_revision": "main", "packages": {"numpy": "2.5.3", "torch": "2.14.1", "sentence-transformers": "6.1.0", "scikit-learn": "1.9.1", "scipy": "1.18.1"}}
 
-## Key Figures
+## Числа для тексту
 
 ```json
 {
@@ -16,8 +16,8 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
     "SBERT + AOC": "0,471",
     "SBERT + RAE": "0,408"
   },
-  "Hybrid improvement over SBERT, %": "33,3",
-  "Hybrid improvement over TF-IDF, %": "73,0",
+  "Приріст гібрида проти SBERT, %": "33,3",
+  "Приріст гібрида проти TF-IDF, %": "73,0",
   "FDR M-prepared, %": {
     "TF-IDF": "81,7",
     "SBERT": "68,2",
@@ -26,42 +26,190 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
     "SBERT + AOC": "60,9",
     "SBERT + RAE": "64,8"
   },
-  "Hybrid runtime for 300 requirements, s": "3,587 ± 0,118",
-  "Hybrid runtime range for 300 requirements, s": "3,494–3,785",
-  "Hybrid runtime for 100 requirements, s": "1,306 ± 0,044",
-  "Longest hybrid run for 60 requirements, s": "0,832",
-  "Impact": {
+  "Гібрид 300 вимог, с": "3,374 ± 0,212",
+  "Гібрид 300 вимог, діапазон повторів, с": "3,137–4,031",
+  "Гібрид 100 вимог, с": "1,204 ± 0,059",
+  "Гібрид 60 вимог, найдовший повтор, с": "0,933",
+  "Вплив": {
     "M-prepared": {
-      "TF-IDF": "0 of 5, candidates 0, IR 0,0, SSR 100,0, P 0,0",
-      "SBERT": "2 of 5, candidates 20, IR 40,0, SSR 66,7, P 10,0",
-      "AOC": "5 of 5, candidates 46, IR 100,0, SSR 23,3, P 10,9",
-      "SBERT + AOC": "5 of 5, candidates 31, IR 100,0, SSR 48,3, P 16,1"
+      "TF-IDF": "0 із 5, кандидатів 0, IR 0,0, SSR 100,0, P 0,0",
+      "SBERT": "2 із 5, кандидатів 20, IR 40,0, SSR 66,7, P 10,0",
+      "AOC": "5 із 5, кандидатів 46, IR 100,0, SSR 23,3, P 10,9",
+      "SBERT + AOC": "5 із 5, кандидатів 31, IR 100,0, SSR 48,3, P 16,1"
     },
     "M-auto": {
-      "TF-IDF": "0 of 5, candidates 0, IR 0,0, SSR 100,0, P 0,0",
-      "SBERT": "2 of 5, candidates 20, IR 40,0, SSR 66,7, P 10,0",
-      "AOC": "2 of 5, candidates 17, IR 40,0, SSR 71,7, P 11,8",
-      "SBERT + AOC": "2 of 5, candidates 16, IR 40,0, SSR 73,3, P 12,5"
+      "TF-IDF": "0 із 5, кандидатів 0, IR 0,0, SSR 100,0, P 0,0",
+      "SBERT": "2 із 5, кандидатів 20, IR 40,0, SSR 66,7, P 10,0",
+      "AOC": "2 із 5, кандидатів 17, IR 40,0, SSR 71,7, P 11,8",
+      "SBERT + AOC": "2 із 5, кандидатів 16, IR 40,0, SSR 73,3, P 12,5"
     },
     "Eng-auto": {
-      "TF-IDF": "0 of 3, candidates 0, IR 0,0, SSR 100,0, P 0,0",
-      "SBERT": "1 of 3, candidates 2, IR 33,3, SSR 96,0, P 50,0",
-      "AOC": "0 of 3, candidates 12, IR 0,0, SSR 76,0, P 0,0",
-      "SBERT + AOC": "1 of 3, candidates 3, IR 33,3, SSR 94,0, P 33,3"
+      "TF-IDF": "0 із 3, кандидатів 0, IR 0,0, SSR 100,0, P 0,0",
+      "SBERT": "1 із 3, кандидатів 2, IR 33,3, SSR 96,0, P 50,0",
+      "AOC": "0 із 3, кандидатів 12, IR 0,0, SSR 76,0, P 0,0",
+      "SBERT + AOC": "1 із 3, кандидатів 3, IR 33,3, SSR 94,0, P 33,3"
     },
     "M-mod-REQ-S-13": {
-      "TF-IDF": "0 of 8, candidates 0, IR 0,0, SSR 100,0, P 0,0",
-      "SBERT": "2 of 8, candidates 15, IR 25,0, SSR 74,6, P 13,3",
-      "AOC": "8 of 8, candidates 50, IR 100,0, SSR 15,3, P 16,0",
-      "SBERT + AOC": "4 of 8, candidates 29, IR 50,0, SSR 50,8, P 13,8"
+      "TF-IDF": "0 із 8, кандидатів 0, IR 0,0, SSR 100,0, P 0,0",
+      "SBERT": "2 із 8, кандидатів 15, IR 25,0, SSR 74,6, P 13,3",
+      "AOC": "8 із 8, кандидатів 50, IR 100,0, SSR 15,3, P 16,0",
+      "SBERT + AOC": "4 із 8, кандидатів 29, IR 50,0, SSR 50,8, P 13,8"
     }
+  },
+  "Набори": {
+    "S-prepared": {
+      "Вимог": 20,
+      "Компонентів": 1,
+      "Еталонних зв’язків": 19
+    },
+    "M-prepared": {
+      "Вимог": 60,
+      "Компонентів": 4,
+      "Еталонних зв’язків": 103
+    },
+    "M-auto": {
+      "Вимог": 60,
+      "Компонентів": 4,
+      "Еталонних зв’язків": 103
+    },
+    "Eng-auto": {
+      "Вимог": 50,
+      "Компонентів": 7,
+      "Еталонних зв’язків": 18
+    },
+    "Rent-prepared": {
+      "Вимог": 20,
+      "Компонентів": 4,
+      "Еталонних зв’язків": 10
+    },
+    "Rent-auto": {
+      "Вимог": 20,
+      "Компонентів": 4,
+      "Еталонних зв’язків": 10
+    }
+  },
+  "Різниця F1 гібрида і SBERT, M-prepared": "0,118",
+  "F1 за наборами": {
+    "S-prepared": {
+      "TF-IDF": "0,415",
+      "SBERT": "0,500",
+      "AOC": "0,400",
+      "RAE": "0,250",
+      "SBERT + AOC": "0,509",
+      "SBERT + RAE": "0,431"
+    },
+    "M-prepared": {
+      "TF-IDF": "0,272",
+      "SBERT": "0,353",
+      "AOC": "0,339",
+      "RAE": "0,283",
+      "SBERT + AOC": "0,471",
+      "SBERT + RAE": "0,408"
+    },
+    "M-auto": {
+      "TF-IDF": "0,272",
+      "SBERT": "0,353",
+      "AOC": "0,340",
+      "RAE": "0,333",
+      "SBERT + AOC": "0,415",
+      "SBERT + RAE": "0,395"
+    },
+    "Eng-auto": {
+      "TF-IDF": "0,145",
+      "SBERT": "0,240",
+      "AOC": "0,090",
+      "RAE": "0,062",
+      "SBERT + AOC": "0,182",
+      "SBERT + RAE": "0,182"
+    },
+    "Rent-prepared": {
+      "TF-IDF": "0,200",
+      "SBERT": "0,345",
+      "AOC": "0,178",
+      "RAE": "0,286",
+      "SBERT + AOC": "0,444",
+      "SBERT + RAE": "0,438"
+    },
+    "Rent-auto": {
+      "TF-IDF": "0,200",
+      "SBERT": "0,345",
+      "AOC": "0,286",
+      "RAE": "0,242",
+      "SBERT + AOC": "0,357",
+      "SBERT + RAE": "0,364"
+    }
+  },
+  "Інтервал різниці F1 гібрида і SBERT": {
+    "S-prepared": {
+      "від": "−0,164",
+      "до": "0,230"
+    },
+    "M-prepared": {
+      "від": "0,050",
+      "до": "0,183"
+    },
+    "M-auto": {
+      "від": "0,008",
+      "до": "0,120"
+    },
+    "Eng-auto": {
+      "від": "−0,220",
+      "до": "0,048"
+    },
+    "Rent-prepared": {
+      "від": "−0,109",
+      "до": "0,295"
+    },
+    "Rent-auto": {
+      "від": "−0,069",
+      "до": "0,107"
+    }
+  },
+  "Внесок складових, F1 M-prepared": {
+    "Базова конфігурація": "0,471",
+    "Без компонентного послаблення": "0,380",
+    "Без зустрічного доданка «дія–умова»": "0,450"
+  },
+  "Середній час, с": {
+    "N": [
+      20,
+      60,
+      100,
+      150,
+      200,
+      300
+    ],
+    "TF-IDF": [
+      "0,005",
+      "0,013",
+      "0,020",
+      "0,028",
+      "0,038",
+      "0,062"
+    ],
+    "SBERT": [
+      "0,101",
+      "0,340",
+      "0,577",
+      "0,841",
+      "1,124",
+      "1,786"
+    ],
+    "SBERT + AOC": [
+      "0,246",
+      "0,752",
+      "1,204",
+      "1,707",
+      "2,199",
+      "3,374"
+    ]
   }
 }
 ```
 
 ## datasets
 
-| Dataset | Mode | Number of requirements | Components | Possible pairs | Ground-truth links |
+| Набір | Режим | Кількість вимог | Компонентів | Можливих пар | Еталонних зв’язків |
 | --- | --- | --- | --- | --- | --- |
 | S | prepared | 20 | 1 | 190 | 19 |
 | M | prepared | 60 | 4 | 1770 | 103 |
@@ -72,18 +220,18 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## transfer
 
-| Method | τ from M-auto | F1, Eng-auto | F1, Rent-auto | τ from M-prepared | F1, Rent-prepared |
+| Метод | τ з M-auto | F1, Eng-auto | F1, Rent-auto | τ з M-prepared | F1, Rent-prepared |
 | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0,10 | 0,067 | 0,192 | 0,10 | 0,192 |
 | SBERT | 0,50 | 0,200 | 0,345 | 0,50 | 0,345 |
 | AOC | 0,25 | 0,090 | 0,174 | 0,60 | 0,143 |
 | RAE | 0,50 | 0,000 | 0,167 | 0,55 | 0,250 |
-| Hybrid SBERT + AOC | 0,40 | 0,111 | 0,357 | 0,45 | 0,308 |
-| Hybrid SBERT + RAE | 0,45 | 0,125 | 0,345 | 0,50 | 0,364 |
+| Гібрид SBERT+AOC | 0,40 | 0,111 | 0,357 | 0,45 | 0,308 |
+| Гібрид SBERT+RAE | 0,45 | 0,125 | 0,345 | 0,50 | 0,364 |
 
 ## M-prepared
 
-| Method | Threshold τ* | TP | FP | FN | Precision P | Recall R | F1 score | FDR, % |
+| Метод | Поріг τ* | TP | FP | FN | Точність P | Повнота R | F1-міра | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0,10 | 55 | 246 | 48 | 0,183 | 0,534 | 0,272 | 81,7 |
 | SBERT | 0,50 | 41 | 88 | 62 | 0,318 | 0,398 | 0,353 | 68,2 |
@@ -94,7 +242,7 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## M-auto
 
-| Method | Threshold τ* | TP | FP | FN | Precision P | Recall R | F1 score | FDR, % |
+| Метод | Поріг τ* | TP | FP | FN | Точність P | Повнота R | F1-міра | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TF-IDF | 0,10 | 55 | 246 | 48 | 0,183 | 0,534 | 0,272 | 81,7 |
 | SBERT | 0,50 | 41 | 88 | 62 | 0,318 | 0,398 | 0,353 | 68,2 |
@@ -105,7 +253,7 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## other
 
-| Dataset | Mode | Method | Threshold τ* | Precision P | Recall R | F1 score | FDR, % |
+| Набір | Режим | Метод | Поріг τ* | Точність P | Повнота R | F1-міра | FDR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Eng | auto | SBERT | 0,55 | 0,429 | 0,167 | 0,240 | 57,1 |
 | Eng | auto | SBERT + AOC | 0,45 | 0,500 | 0,111 | 0,182 | 50,0 |
@@ -116,7 +264,7 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## cross_dataset
 
-| Dataset | Mode | TF-IDF | SBERT | AOC | RAE | SBERT + AOC | SBERT + RAE |
+| Набір | Режим | TF-IDF | SBERT | AOC | RAE | SBERT + AOC | SBERT + RAE |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S | prepared | 0,415 | 0,500 | 0,400 | 0,250 | 0,509 | 0,431 |
 | M | prepared | 0,272 | 0,353 | 0,339 | 0,283 | 0,471 | 0,408 |
@@ -127,7 +275,7 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## bootstrap
 
-| Dataset | Mode | SBERT | SBERT + AOC | SBERT + RAE | Difference between SBERT + AOC and SBERT |
+| Набір | Режим | SBERT | SBERT + AOC | SBERT + RAE | Різниця SBERT + AOC і SBERT |
 | --- | --- | --- | --- | --- | --- |
 | S | prepared | 0,231–0,667 | 0,340–0,656 | 0,250–0,590 | −0,164…0,230 |
 | M | prepared | 0,279–0,429 | 0,397–0,541 | 0,327–0,485 | 0,050…0,183 |
@@ -138,55 +286,55 @@ Environment: {"python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [M
 
 ## ablation
 
-| SBERT + AOC hybrid variant | τ*, M-prepared | F1, M-prepared | τ*, M-auto | F1, M-auto |
+| Варіант гібрида SBERT + AOC | τ*, M-prepared | F1, M-prepared | τ*, M-auto | F1, M-auto |
 | --- | --- | --- | --- | --- |
-| Base configuration | 0,45 | 0,471 | 0,40 | 0,415 |
-| Component attenuation disabled | 0,50 | 0,380 | 0,45 | 0,321 |
-| Cross action–condition term disabled | 0,50 | 0,450 | 0,45 | 0,391 |
-| Field weights varied by 0,10 | 0,45 | 0,441–0,457 | 0,40 | 0,388–0,407 |
-| Coefficients 0,85 and 0,15 varied by 0,10 | 0,45 | 0,452–0,474 | 0,40 | 0,406–0,416 |
-| Object threshold 0,38 | 0,45 | 0,426 | 0,40 | 0,370 |
-| Object threshold 0,58 | 0,45 | 0,476 | 0,40 | 0,435 |
+| Базова конфігурація | 0,45 | 0,471 | 0,40 | 0,415 |
+| Без компонентного послаблення | 0,50 | 0,380 | 0,45 | 0,321 |
+| Без зустрічного доданка «дія–умова» | 0,50 | 0,450 | 0,45 | 0,391 |
+| Ваги полів змінено на 0,10 | 0,45 | 0,441–0,457 | 0,40 | 0,388–0,407 |
+| Коефіцієнти 0,85 і 0,15 змінено на 0,10 | 0,45 | 0,452–0,474 | 0,40 | 0,406–0,416 |
+| Поріг об’єктів 0,38 | 0,45 | 0,426 | 0,40 | 0,370 |
+| Поріг об’єктів 0,58 | 0,45 | 0,476 | 0,40 | 0,435 |
 
 ## impact
 
-| Dataset | Mode | Scenario | Method | Candidates | TP | FP | FN | IR, % | SSR, % |
+| Набір | Режим | Сценарій | Метод | Кандидатів | TP | FP | FN | IR, % | SSR, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M | prepared | addition | TF-IDF | 0 | 0 | 0 | 5 | 0,0 | 100,0 |
-| M | prepared | addition | SBERT | 20 | 2 | 18 | 3 | 40,0 | 66,7 |
-| M | prepared | addition | AOC | 46 | 5 | 41 | 0 | 100,0 | 23,3 |
-| M | prepared | addition | SBERT + AOC | 31 | 5 | 26 | 0 | 100,0 | 48,3 |
-| M | auto | addition | TF-IDF | 0 | 0 | 0 | 5 | 0,0 | 100,0 |
-| M | auto | addition | SBERT | 20 | 2 | 18 | 3 | 40,0 | 66,7 |
-| M | auto | addition | AOC | 17 | 2 | 15 | 3 | 40,0 | 71,7 |
-| M | auto | addition | SBERT + AOC | 16 | 2 | 14 | 3 | 40,0 | 73,3 |
-| Eng | auto | addition | TF-IDF | 0 | 0 | 0 | 3 | 0,0 | 100,0 |
-| Eng | auto | addition | SBERT | 2 | 1 | 1 | 2 | 33,3 | 96,0 |
-| Eng | auto | addition | AOC | 12 | 0 | 12 | 3 | 0,0 | 76,0 |
-| Eng | auto | addition | SBERT + AOC | 3 | 1 | 2 | 2 | 33,3 | 94,0 |
-| M | prepared | modification | TF-IDF | 0 | 0 | 0 | 8 | 0,0 | 100,0 |
-| M | prepared | modification | SBERT | 15 | 2 | 13 | 6 | 25,0 | 74,6 |
-| M | prepared | modification | AOC | 50 | 8 | 42 | 0 | 100,0 | 15,3 |
-| M | prepared | modification | SBERT + AOC | 29 | 4 | 25 | 4 | 50,0 | 50,8 |
+| M | prepared | додавання | TF-IDF | 0 | 0 | 0 | 5 | 0,0 | 100,0 |
+| M | prepared | додавання | SBERT | 20 | 2 | 18 | 3 | 40,0 | 66,7 |
+| M | prepared | додавання | AOC | 46 | 5 | 41 | 0 | 100,0 | 23,3 |
+| M | prepared | додавання | SBERT + AOC | 31 | 5 | 26 | 0 | 100,0 | 48,3 |
+| M | auto | додавання | TF-IDF | 0 | 0 | 0 | 5 | 0,0 | 100,0 |
+| M | auto | додавання | SBERT | 20 | 2 | 18 | 3 | 40,0 | 66,7 |
+| M | auto | додавання | AOC | 17 | 2 | 15 | 3 | 40,0 | 71,7 |
+| M | auto | додавання | SBERT + AOC | 16 | 2 | 14 | 3 | 40,0 | 73,3 |
+| Eng | auto | додавання | TF-IDF | 0 | 0 | 0 | 3 | 0,0 | 100,0 |
+| Eng | auto | додавання | SBERT | 2 | 1 | 1 | 2 | 33,3 | 96,0 |
+| Eng | auto | додавання | AOC | 12 | 0 | 12 | 3 | 0,0 | 76,0 |
+| Eng | auto | додавання | SBERT + AOC | 3 | 1 | 2 | 2 | 33,3 | 94,0 |
+| M | prepared | модифікація | TF-IDF | 0 | 0 | 0 | 8 | 0,0 | 100,0 |
+| M | prepared | модифікація | SBERT | 15 | 2 | 13 | 6 | 25,0 | 74,6 |
+| M | prepared | модифікація | AOC | 50 | 8 | 42 | 0 | 100,0 | 15,3 |
+| M | prepared | модифікація | SBERT + AOC | 29 | 4 | 25 | 4 | 50,0 | 50,8 |
 
 ## impact_ablation
 
-| Impact scoring variant | M-prepared, addition | M-prepared, modification | M-auto, addition | Eng-auto, addition |
+| Варіант оцінки впливу | M-prepared, додавання | M-prepared, модифікація | M-auto, додавання | Eng-auto, додавання |
 | --- | --- | --- | --- | --- |
-| Formula (2.10) | 5 of 5, 31 | 4 of 8, 29 | 2 of 5, 16 | 1 of 3, 3 |
-| Component gate disabled | 4 of 5, 29 | 4 of 8, 22 | 2 of 5, 21 | 1 of 3, 2 |
-| Attenuation as in (2.5) | 3 of 5, 14 | 3 of 8, 17 | 2 of 5, 10 | 1 of 3, 1 |
-| GuardLink scoring disabled | 3 of 5, 14 | 2 of 8, 18 | 2 of 5, 12 | 1 of 3, 3 |
-| Gate threshold 0,32 | 5 of 5, 33 | 4 of 8, 29 | 3 of 5, 30 | 1 of 3, 3 |
-| Gate threshold 0,52 | 5 of 5, 13 | 4 of 8, 24 | 2 of 5, 10 | 1 of 3, 2 |
+| Формула (2.10) | 5 із 5, 31 | 4 із 8, 29 | 2 із 5, 16 | 1 із 3, 3 |
+| Без компонентного шлюзу | 4 із 5, 29 | 4 із 8, 22 | 2 із 5, 21 | 1 із 3, 2 |
+| Послаблення за зразком (2.5) | 3 із 5, 14 | 3 із 8, 17 | 2 із 5, 10 | 1 із 3, 1 |
+| Без оцінки GuardLink | 3 із 5, 14 | 2 із 8, 18 | 2 із 5, 12 | 1 із 3, 3 |
+| Поріг шлюзу 0,32 | 5 із 5, 33 | 4 із 8, 29 | 3 із 5, 30 | 1 із 3, 3 |
+| Поріг шлюзу 0,52 | 5 із 5, 13 | 4 із 8, 24 | 2 із 5, 10 | 1 із 3, 2 |
 
 ## timings
 
-| Number of requirements N | Pairs | TF-IDF, s | SBERT, s | Hybrid SBERT + AOC, s | Longest hybrid run, s |
+| N | Пар | TF-IDF, с | SBERT, с | Гібрид SBERT + AOC, с | Найдовший повтор гібрида, с |
 | --- | --- | --- | --- | --- | --- |
-| 20 | 190 | 0,006 ± 0,001 | 0,131 ± 0,034 | 0,266 ± 0,008 | 0,277 |
-| 60 | 1770 | 0,014 ± 0,001 | 0,369 ± 0,012 | 0,819 ± 0,022 | 0,832 |
-| 100 | 4950 | 0,023 ± 0,003 | 0,651 ± 0,064 | 1,306 ± 0,044 | 1,383 |
-| 150 | 11175 | 0,030 ± 0,003 | 0,913 ± 0,035 | 1,865 ± 0,022 | 1,896 |
-| 200 | 19900 | 0,041 ± 0,004 | 1,309 ± 0,105 | 2,403 ± 0,100 | 2,529 |
-| 300 | 44850 | 0,061 ± 0,003 | 1,852 ± 0,042 | 3,587 ± 0,118 | 3,785 |
+| 20 | 190 | 0,005 ± 0,000 | 0,101 ± 0,007 | 0,246 ± 0,011 | 0,275 |
+| 60 | 1770 | 0,013 ± 0,001 | 0,340 ± 0,022 | 0,752 ± 0,036 | 0,933 |
+| 100 | 4950 | 0,020 ± 0,002 | 0,577 ± 0,035 | 1,204 ± 0,059 | 1,485 |
+| 150 | 11175 | 0,028 ± 0,002 | 0,841 ± 0,059 | 1,707 ± 0,088 | 2,143 |
+| 200 | 19900 | 0,038 ± 0,004 | 1,124 ± 0,078 | 2,199 ± 0,130 | 2,803 |
+| 300 | 44850 | 0,062 ± 0,007 | 1,786 ± 0,314 | 3,374 ± 0,212 | 4,031 |

@@ -5,7 +5,8 @@
 Fails when: result arithmetic is inconsistent; a generated table is not present verbatim in
 part-4.md; a figure is missing or older than the snapshot; research inputs or core code changed
 after the snapshot (SHA-256); a chapter uses a decimal point instead of a comma; a key number
-from key_numbers.json is absent from the conclusions.
+from key_numbers.json is absent from the conclusions; a result number in the introduction or
+conclusions (decimal, «N із M», «серед N кандидатів») does not occur in the snapshot.
 """
 
 import json
@@ -36,6 +37,8 @@ CHAPTERS = [
     "summary.md",
 ]
 FIGURES = ["4-1-f1-comparison.png", "4-2-factor-grid.png", "4-3-runtime.png"]
+# Число результату в тексті: десяткова кома, можливий знак мінус (наприклад, 0,471, −0,164, 48,3).
+RESULT_NUMBER = re.compile(r"(?<![\d,])−?\d+,\d+(?![\d,])")
 
 
 def verify_manuscript(r, errors):
@@ -83,6 +86,40 @@ def verify_manuscript(r, errors):
                 f"Key number {value} is missing from the conclusions or introduction"
             )
 
+    # Зворотна перевірка: кожне число результату у вступі й висновках має бути у знімку,
+    # щоб застаріле значення (наприклад, після перевимірювання) не лишилося в тексті.
+    known_text = "\n".join(build_tables(r).values()) + "\n" + json.dumps(
+        k, ensure_ascii=False
+    )
+    known = set(RESULT_NUMBER.findall(known_text))
+    known_counts = set(re.findall(r"\d+ із \d+", known_text))
+    known_candidates = set(re.findall(r"кандидатів (\d+)", known_text))
+    for chapter in ["intro.md", "summary.md"]:
+        text = re.sub(r"\$[^$]*\$", "", (INPUT / chapter).read_text(encoding="utf-8"))
+        for line_no, line in enumerate(text.splitlines(), 1):
+            for value in RESULT_NUMBER.findall(line):
+                if value not in known:
+                    errors.append(
+                        f'{chapter}:{line_no}: number "{value}" is not in the snapshot'
+                    )
+            # Пару «середнє ± відхилення» звіряємо цілком: окремі її числа можуть випадково
+            # збігтися з іншими результатами (наприклад, 0,118 – це ще й різниця F1).
+            for value in re.findall(r"\d+,\d+ ± \d+,\d+", line):
+                if value not in known_text:
+                    errors.append(
+                        f'{chapter}:{line_no}: "{value}" is not in the snapshot'
+                    )
+            for value in re.findall(r"\d+ із \d+", line):
+                if value not in known_counts:
+                    errors.append(
+                        f'{chapter}:{line_no}: "{value}" is not in the impact results'
+                    )
+            for value in re.findall(r"серед (\d+) кандидат", line):
+                if value not in known_candidates:
+                    errors.append(
+                        f'{chapter}:{line_no}: "{value}" candidates is not in the impact results'
+                    )
+
 
 def main():
     errors = []
@@ -103,7 +140,7 @@ def main():
             assert x["tp"] + x["fp"] == x["predicted_count"], name
     for x in r["timings"]:
         for m in x["methods"].values():
-            assert len(m["samples"]) == 5
+            assert len(m["samples"]) == r.get("timing_repeats", 5)
 
     for rel, digest in r["hashes"].items():
         path = ROOT / rel

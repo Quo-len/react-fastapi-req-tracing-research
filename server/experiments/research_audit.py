@@ -7,7 +7,8 @@ The final, frozen snapshot lives in server/experiments/results/final/. A directo
 contains a FROZEN file is never overwritten: quality metrics are deterministic, but timing
 repeats differ between runs in the second decimal place, so the thesis is reconciled
 against one fixed snapshot only. Use AUDIT_OUT_DIR=<dir> for exploratory runs, or
---force to deliberately replace the frozen snapshot.
+--force to deliberately replace the frozen snapshot. --timings-only re-measures only the
+runtime series of a frozen snapshot and keeps every quality metric unchanged.
 """
 import os
 os.environ.setdefault('HF_HUB_OFFLINE', '1')
@@ -37,6 +38,7 @@ ALPHAS = [round(i / 10, 1) for i in range(0, 11, 2)]
 ALPHA = 0.6
 IMPACT_TAU = 0.42
 BOOTSTRAP_SAMPLES = 1000
+TIMING_REPEATS = 100
 BOOTSTRAP_SEED = 20261126
 MANIFEST = ['server/experiments/research_audit.py', 'server/experiments/engine.py',
             'server/experiments/datasets.py', 'server/logic/structuring.py',
@@ -131,7 +133,7 @@ def measure_timings(engine, report, save):
         times = {m: [] for m in methods}
         for m in methods:
             engine.run_method(reqs, m, .45, ALPHA)
-        for repeat in range(5):
+        for repeat in range(TIMING_REPEATS):
             for m in methods[repeat % 3:] + methods[:repeat % 3]:
                 times[m].append(engine.run_method(reqs, m, .45, ALPHA).execution_time)
         row = dict(n=size, pairs=size * (size - 1) // 2, methods={m: dict(samples=v,
@@ -154,7 +156,28 @@ def file_hashes():
     return hashes
 
 
+def remeasure_timings():
+    """Replace only the runtime series of the snapshot; quality metrics are deterministic and kept."""
+    path = OUT / 'measurements.json'
+    report = json.loads(path.read_text(encoding='utf-8'))
+    engine = ExperimentEngine()
+
+    def save():
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+
+    report['timings_started_utc'] = datetime.now(timezone.utc).isoformat()
+    report['timing_repeats'] = TIMING_REPEATS
+    measure_timings(engine, report, save)
+    report['timings_completed_utc'] = datetime.now(timezone.utc).isoformat()
+    report['hashes'][Path(__file__).resolve().relative_to(ROOT).as_posix()] = \
+        hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    save()
+    print('TIMINGS COMPLETE', path, flush=True)
+
+
 def main():
+    if '--timings-only' in sys.argv:
+        return remeasure_timings()
     if (OUT / 'FROZEN').exists() and '--force' not in sys.argv:
         sys.exit(f'{OUT} is frozen (see FROZEN). Final measurements are not re-run; '
                  'set AUDIT_OUT_DIR for an exploratory run or pass --force to replace them.')

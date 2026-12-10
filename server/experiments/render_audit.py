@@ -340,7 +340,7 @@ def build_tables(r):
         )
     t["timings"] = table(
         [
-            "Кількість вимог N",
+            "N",
             "Пар",
             "TF-IDF, с",
             "SBERT, с",
@@ -382,6 +382,41 @@ def key_numbers(r):
                 for m, x in d["methods"].items()
             }
             for name, d in imp.items()
+        },
+        # Нижче – числа для слайдів презентації (docs/presentation читає їх із key_numbers.json).
+        "Набори": {
+            name: {
+                "Вимог": d["n"],
+                "Компонентів": len(d["components"]),
+                "Еталонних зв’язків": d["positives"],
+            }
+            for name, d in ds.items()
+        },
+        "Різниця F1 гібрида і SBERT, M-prepared": num(
+            f1["hybrid_bert_aoc"] - f1["baseline_bert"]
+        ),
+        "F1 за наборами": {
+            name: {SHORT[m]: num(d["methods"][m]["best"]["f1"]) for m in NAMES}
+            for name, d in ds.items()
+        },
+        "Інтервал різниці F1 гібрида і SBERT": {
+            name: {
+                "від": num(d["bootstrap"]["diff"]["hybrid_bert_aoc-baseline_bert"]["lo"]),
+                "до": num(d["bootstrap"]["diff"]["hybrid_bert_aoc-baseline_bert"]["hi"]),
+            }
+            for name, d in ds.items()
+        },
+        "Внесок складових, F1 M-prepared": {
+            ABLATION_LABELS[a["variant"]]: num(a["best"]["f1"])
+            for a in r["ablation"]["M-prepared"]
+            if a["variant"] in ("base", "k_ij = 1", "без «дія–умова»")
+        },
+        "Середній час, с": {
+            "N": [x["n"] for x in r["timings"]],
+            **{
+                SHORT[m]: [num(x["methods"][m]["mean"]) for x in r["timings"]]
+                for m in ["baseline_tfidf", "baseline_bert", "hybrid_bert_aoc"]
+            },
         },
     }
     return k
