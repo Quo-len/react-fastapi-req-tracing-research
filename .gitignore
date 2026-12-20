@@ -91,4 +91,3 @@ dist/
 # Повторні запуски експериментів (just experiments)
 server/experiments/results/demo/
 
-/docs/

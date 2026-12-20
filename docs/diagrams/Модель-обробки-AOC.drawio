@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="aoc-model" name="Модель обробки AOC">
+    <mxGraphModel dx="1028" dy="563" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" parent="1" style="rounded=1;arcSize=6;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;verticalAlign=top;spacingTop=8;" value="Псевдодинамічна обробка (AOC)" vertex="1">
+          <mxGeometry height="250" width="681" x="119" as="geometry" />
+        </mxCell>
+        <mxCell id="cmp" parent="1" style="rounded=1;arcSize=6;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;verticalAlign=top;spacingTop=6;" value="Зіставлення полів вимоги i та вимоги j" vertex="1">
+          <mxGeometry height="198" width="277" x="410" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="txt" parent="1" style="rounded=1;arcSize=20;fillColor=#D9D9D9;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Текст&lt;br&gt;вимоги i&lt;br&gt;та вимоги j" vertex="1">
+          <mxGeometry height="70" width="93" x="20" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="ext" parent="1" style="rounded=0;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Виділення&lt;br&gt;ознак&lt;br&gt;(правиловий&lt;br&gt;екстрактор)" vertex="1">
+          <mxGeometry height="122" width="87" x="135" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="O" parent="1" style="rounded=1;arcSize=40;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Об’єкт" vertex="1">
+          <mxGeometry height="38" width="80" x="240" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="A" parent="1" style="rounded=1;arcSize=40;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Дія" vertex="1">
+          <mxGeometry height="38" width="80" x="240" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="C" parent="1" style="rounded=1;arcSize=40;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Умова" vertex="1">
+          <mxGeometry height="38" width="80" x="240" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="vec" parent="1" style="rounded=0;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;horizontal=0;" value="Векторизація SBERT" vertex="1">
+          <mxGeometry height="190" width="34" x="340" y="44" as="geometry" />
+        </mxCell>
+        <mxCell id="r0" parent="1" style="rounded=1;arcSize=30;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Об’єкт ↔ об’єкт × 0,45" vertex="1">
+          <mxGeometry height="40" width="253" x="422" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" parent="1" style="rounded=1;arcSize=30;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Дія ↔ умова: max(A&lt;sub&gt;i&lt;/sub&gt;–C&lt;sub&gt;j&lt;/sub&gt;, C&lt;sub&gt;i&lt;/sub&gt;–A&lt;sub&gt;j&lt;/sub&gt;) × 0,35" vertex="1">
+          <mxGeometry height="40" width="253" x="422" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" parent="1" style="rounded=1;arcSize=30;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Дія ↔ дія × 0,20" vertex="1">
+          <mxGeometry height="40" width="253" x="422" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="sum" parent="1" style="rounded=0;fillColor=#ffffff;whiteSpace=wrap;html=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=14;fontColor=#000000;" value="Зважена&lt;br&gt;структурна&lt;br&gt;оцінка пари&lt;br&gt;s&lt;sub&gt;AOC&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="88" width="80" x="709" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="txt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ext" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex0" edge="1" parent="1" source="ext" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;edgeStyle=none;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" target="O" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v0" edge="1" parent="1" source="O" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.1526;" target="vec" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex1" edge="1" parent="1" source="ext" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;edgeStyle=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v1" edge="1" parent="1" source="A" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.4263;" target="vec" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex2" edge="1" parent="1" source="ext" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;edgeStyle=none;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" target="C" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" edge="1" parent="1" source="C" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" target="vec" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="vi" edge="1" parent="1" source="vec" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.35;entryX=0;entryY=0.3662;" target="cmp" value="V&lt;sub&gt;i&lt;/sub&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="vj" edge="1" parent="1" source="vec" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.65;entryX=0;entryY=0.654;" target="cmp" value="V&lt;sub&gt;j&lt;/sub&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="es" edge="1" parent="1" source="cmp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#000000;jumpStyle=arc;jumpSize=8;fontFamily=Helvetica;fontSize=14;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.4444;entryX=0;entryY=0.5;" target="sum" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

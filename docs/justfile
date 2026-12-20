@@ -1,0 +1,30 @@
+# Thesis documentation recipes. Run `just` from `docs/` or any subfolder (e.g. `docs/input/`).
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+py := if os_family() == "windows" { "../server/venv/Scripts/python.exe" } else { "../server/venv/bin/python" }
+
+# List all thesis recipes
+default:
+    @just --list --unsorted
+
+# Sync thesis Markdown into Чорновик.docx (`just sync` for all, or `just sync 3`)
+sync part="all":
+    {{py}} scripts/sync_to_docx.py {{ if part == "all" { "--all" } else { "--part " + part } }}
+
+# Render all .drawio diagrams to PNG
+diagrams:
+    {{py}} scripts/render_drawio_to_png.py
+
+# Regenerate chapter 4 charts from the frozen snapshot
+charts:
+    {{py}} scripts/generate_charts.py
+
+# Check thesis Word layout and structure
+check-thesis docx="output/Чорновик.docx":
+    {{py}} scripts/verify_thesis.py --docx "{{docx}}"
+
+# Build defense presentations: output/Презентація.pptx and Презентація_розширена.pptx with UML slides (first run: `npm install` in presentation)
+presentation:
+    node presentation/build.js
+    node presentation/build.js --full

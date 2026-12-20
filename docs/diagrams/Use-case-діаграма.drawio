@@ -1,0 +1,126 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="usecase-diagram" name="Use case">
+    <mxGraphModel dx="2061" dy="676" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;align=center;spacingTop=6;fontStyle=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Середовище автоматизованого трасування вимог" vertex="1">
+          <mxGeometry height="330" width="840" x="-410" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontFamily=Helvetica;fontSize=14;" value="Аналітик&lt;br&gt;вимог" vertex="1">
+          <mxGeometry height="60" width="31" x="-15.5" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_proj" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Керування проєктами&lt;br&gt;та вимогами" vertex="1">
+          <mxGeometry height="71" width="149.4" x="-400" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_upload" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Завантаження&lt;br&gt;та сегментація вимог" vertex="1">
+          <mxGeometry height="62" width="138.5" x="-59.25" y="196" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_add" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Моделювання впливу&lt;br&gt;додавання вимоги" vertex="1">
+          <mxGeometry height="62" width="149.4" x="-149" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_mod" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Моделювання впливу&lt;br&gt;модифікації вимоги" vertex="1">
+          <mxGeometry height="62" width="157.6" x="-242" y="338" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_trace" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Запуск трасування&lt;br&gt;вимог" vertex="1">
+          <mxGeometry height="62" width="138.5" x="60" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_batch" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Пакетне порівняння&lt;br&gt;методів" vertex="1">
+          <mxGeometry height="62" width="138.5" x="59.99999999999999" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_view" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Перегляд матриці&lt;br&gt;та графа зв’язків" vertex="1">
+          <mxGeometry height="62" width="138.5" x="220" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_struct" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Структурування вимог&lt;br&gt;(AOC, RAE)" vertex="1">
+          <mxGeometry height="62" width="165.2" x="-300" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_params" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Налаштування&lt;br&gt;параметрів трасування" vertex="1">
+          <mxGeometry height="62" width="149.4" x="264" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_metrics" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Розрахунок метрик якості&lt;br&gt;(P, R, F1, FDR)" vertex="1">
+          <mxGeometry height="71" width="157.6" x="100.00000000000003" y="224.5" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_edit" parent="1" style="ellipse;whiteSpace=wrap;html=1;strokeColor=#000000;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Редагування зв’язків&lt;br&gt;між вимогами" vertex="1">
+          <mxGeometry height="62" width="149.4" x="270" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_proj" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_proj" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_upload" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_upload" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_add" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_add" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_mod" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_mod" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_trace" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_trace" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_batch" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_batch" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_uc_view" edge="1" parent="1" source="actor" style="rounded=0;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="uc_view" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i1" edge="1" parent="1" source="uc_upload" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_struct" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_i1" connectable="0" parent="i1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«include»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i2" edge="1" parent="1" source="uc_add" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_struct" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_i2" connectable="0" parent="i2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«include»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i3" edge="1" parent="1" source="uc_mod" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_struct" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_i3" connectable="0" parent="i3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«include»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="i4" edge="1" parent="1" source="uc_trace" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_params" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_i4" connectable="0" parent="i4" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«include»" vertex="1">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <mxPoint x="6" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x1" edge="1" parent="1" source="uc_metrics" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_trace" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_x1" connectable="0" parent="x1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«extend»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="27" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x2" edge="1" parent="1" source="uc_metrics" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_batch" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_x2" connectable="0" parent="x2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«extend»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="26" y="-3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x3" edge="1" parent="1" source="uc_edit" style="rounded=0;html=1;dashed=1;endArrow=open;endFill=0;endSize=10;strokeColor=#000000;strokeWidth=1;edgeStyle=none;" target="uc_view" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l_x3" connectable="0" parent="x3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Helvetica;fontSize=14;" value="«extend»" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="22" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

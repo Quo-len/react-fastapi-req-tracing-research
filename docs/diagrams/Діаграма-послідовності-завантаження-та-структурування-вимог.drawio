@@ -1,0 +1,197 @@
+<mxfile host="app.diagrams.net" modified="2026-11-23T12:00:00.000Z" agent="Antigravity" version="24.0.0" type="device"><diagram id="seq-diagram" name="Діаграма послідовності">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ll_usr" parent="1" style="shape=umlLifeline;participant=umlActor;labelBackgroundColor=#ffffff;perimeter=lifelinePerimeter;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;size=40;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="Аналітик вимог" vertex="1">
+          <mxGeometry height="1106" width="30" x="25" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_cli" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="&lt;u&gt;:Інтерфейс&lt;/u&gt;" vertex="1">
+          <mxGeometry height="1106" width="103" x="148.5" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_api" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="&lt;u&gt;:Контролер&lt;/u&gt;" vertex="1">
+          <mxGeometry height="1106" width="104" x="318" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_seg" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="&lt;u&gt;:Сегментатор&lt;/u&gt;" vertex="1">
+          <mxGeometry height="1106" width="119" x="480.5" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_nlp" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="&lt;u&gt;:Екстрактор&lt;/u&gt;" vertex="1">
+          <mxGeometry height="1106" width="106" x="657" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;strokeColor=#000000;strokeWidth=1;fillColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="&lt;u&gt;:БазаДаних&lt;/u&gt;" vertex="1">
+          <mxGeometry height="1106" width="105" x="807.5" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="act0" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="136" width="10" x="365" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="100" width="10" x="535" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="18" width="10" x="535" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="64" width="10" x="365" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="68" width="10" x="705" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="act5" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="242" width="10" x="535" y="462" as="geometry" />
+        </mxCell>
+        <mxCell id="act6" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="52" width="10" x="855" y="724" as="geometry" />
+        </mxCell>
+        <mxCell id="act7" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="52" width="10" x="855" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="act8" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="332" width="10" x="365" y="672" as="geometry" />
+        </mxCell>
+        <mxCell id="act9" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="966" width="10" x="35" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="act10" parent="1" style="html=1;points=[];perimeter=orthogonalPerimeter;strokeWidth=1;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="966" width="10" x="195" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="fr_alt" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;boundedLbl=1;verticalAlign=middle;align=left;spacingLeft=6;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="alt" vertex="1">
+          <mxGeometry height="736" width="766.7" x="163.3" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="g_alt1" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="[кодування не розпізнано]" vertex="1">
+          <mxGeometry height="22" width="190" x="390" y="293" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_sep" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#000000;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="163.3" y="424" as="sourcePoint" />
+            <mxPoint x="930" y="424" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g_alt2" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="[інакше]" vertex="1">
+          <mxGeometry height="22" width="70" x="390" y="426" as="geometry" />
+        </mxCell>
+        <mxCell id="fr_loop" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;boundedLbl=1;verticalAlign=middle;align=left;spacingLeft=6;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="loop" vertex="1">
+          <mxGeometry height="128" width="300.0" x="470" y="532" as="geometry" />
+        </mxCell>
+        <mxCell id="g_loop" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="[для кожної вимоги]" vertex="1">
+          <mxGeometry height="22" width="150" x="554" y="533" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="1: Вибір файлу вимог">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="45" y="120" as="sourcePoint" />
+            <mxPoint x="195" y="120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="2: Передача файлу">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205" y="156" as="sourcePoint" />
+            <mxPoint x="365" y="156" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="3: Розбір файлу">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="192" as="sourcePoint" />
+            <mxPoint x="535" y="192" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;align=left;spacingLeft=4;verticalAlign=middle;" value="4: Визначення&lt;br&gt;кодування">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="575" y="244" />
+              <mxPoint x="575" y="268" />
+            </Array>
+            <mxPoint x="545" y="244" as="sourcePoint" />
+            <mxPoint x="545" y="268" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="5: Помилка кодування">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="535" y="344" as="sourcePoint" />
+            <mxPoint x="375" y="344" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="6: Повідомлення&lt;br&gt;про помилку">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="396" as="sourcePoint" />
+            <mxPoint x="205" y="396" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;align=left;spacingLeft=4;verticalAlign=middle;" value="7: Поділ&lt;br&gt;на вимоги">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="575" y="486" />
+              <mxPoint x="575" y="510" />
+            </Array>
+            <mxPoint x="545" y="486" as="sourcePoint" />
+            <mxPoint x="545" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="8: Вилучення полів&lt;br&gt;AOC і RAE">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="598" as="sourcePoint" />
+            <mxPoint x="705" y="598" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="9: Поля AOC і RAE">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="705" y="634" as="sourcePoint" />
+            <mxPoint x="545" y="634" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="10: Вимоги зі&lt;br&gt;структурними полями">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="535" y="696" as="sourcePoint" />
+            <mxPoint x="375" y="696" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="11: Збереження вимог">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="732" as="sourcePoint" />
+            <mxPoint x="855" y="732" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="12: Підтвердження">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="855" y="768" as="sourcePoint" />
+            <mxPoint x="375" y="768" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="13: Кількість вимог&lt;br&gt;і компонентів">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="820" as="sourcePoint" />
+            <mxPoint x="205" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="14: Запит&lt;br&gt;списку вимог">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205" y="872" as="sourcePoint" />
+            <mxPoint x="365" y="872" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="15: Читання вимог проєкту">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="375" y="908" as="sourcePoint" />
+            <mxPoint x="855" y="908" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="16: Вимоги проєкту">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="855" y="944" as="sourcePoint" />
+            <mxPoint x="375" y="944" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="17: Список вимог&lt;br&gt;з полями AOC і RAE">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="365" y="996" as="sourcePoint" />
+            <mxPoint x="205" y="996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m18" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;rounded=0;strokeColor=#000000;strokeWidth=1;labelBackgroundColor=#ffffff;dashed=1;fontColor=#000000;fontFamily=Helvetica;fontSize=14;" value="18: Список вимог&lt;br&gt;або повідомлення">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="195" y="1070" as="sourcePoint" />
+            <mxPoint x="45" y="1070" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  </mxfile>
